@@ -53,7 +53,7 @@ with sync_playwright() as p:
  expect(z.locator('#request-friendship')).to_be_visible();z.locator('#player-profile-dialog form button').click()
  # Header order and laptop/phone geometry.
  for page in pages:
-  assert page.locator('.header-actions').evaluate("e=>[...e.children].map(x=>x.id)")==['friends-open','help','settings-open','timer-dial']
+  assert page.locator('.header-actions').evaluate("e=>[...e.children].map(x=>x.id)")==['leave','help','settings-open','friends-open','timer-dial']
   assert page.evaluate('document.documentElement.scrollHeight<=innerHeight && document.documentElement.scrollWidth<=innerWidth')
  n.locator('#start').click();n.wait_for_function("state.phase==='drawing'");z.wait_for_function("state.phase==='drawing'")
  answer=n.evaluate('state.answer');assert answer

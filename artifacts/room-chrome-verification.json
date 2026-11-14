@@ -1,0 +1,11 @@
+{
+  "version": "0.29.0",
+  "installed": true,
+  "headerThemeViewportRoleChecks": 273,
+  "equalTwoColumnStacks": true,
+  "largerLogoAndTinyVersion": true,
+  "hostAndGuestCanvasBanners": true,
+  "membershipNoticesOnlyInChat": true,
+  "cometIdFitsWithoutWrapping": true,
+  "copyId": true
+}

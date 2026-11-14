@@ -1,0 +1,45 @@
+/* Reference silver controls apply to play and its dialogs, never Connect/intro.
+   Pixel-art drawing tools, hint controls, scrollbars and log titles keep their art. */
+html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name)){
+ border:1px solid #858585!important;border-radius:4px!important;background:linear-gradient(#fff 0%,#f8f8f8 45%,#d5d5d5 53%,#f7f7f7 100%)!important;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #aaa,0 1px 1px #0004!important;color:#444!important;text-shadow:0 1px #fff!important;min-height:20px;padding:2px 8px;font-weight:700;line-height:14px;
+}
+html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name)):hover{filter:brightness(1.04)}
+html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name)):active{background:linear-gradient(#d5d5d5,#eee)!important;box-shadow:inset 1px 1px 1px #888!important}
+html:not(.connect-route) body button:disabled{color:#888!important;filter:grayscale(1);cursor:default}
+body.playing[data-layout=classic]{--game-brand-width:150px;--game-brand-height:58px;--nav-left:170px;--nav-width:112px;--info-left:420px;--info-top:5px;--game-header-height:64px}
+body.playing[data-layout=classic].is-artist{--game-header-height:108px}
+body.playing[data-layout=classic] header{height:var(--game-header-height)!important;flex:none}
+body.playing[data-layout=classic] .brand{left:8px;top:2px;width:var(--game-brand-width);height:var(--game-brand-height)}
+#game-version{position:absolute;left:0;top:calc(var(--game-brand-height) - 1px);color:#000;font:6px/8px Verdana,Arial,sans-serif;letter-spacing:0;white-space:nowrap;text-shadow:none}
+body.playing[data-layout=classic] .header-actions{display:grid!important;grid-template-columns:repeat(2,var(--nav-width));grid-template-rows:22px 22px;column-gap:8px;row-gap:6px;left:var(--nav-left)!important;right:auto!important;top:6px!important;height:50px!important;width:calc(2*var(--nav-width) + 8px);justify-content:initial;align-items:stretch}
+body.playing[data-layout=classic] .header-actions :is(#leave,#help,#settings-open,#friends-open){width:var(--nav-width);height:22px;min-height:22px;margin:0;padding:0 3px;font:700 10px/18px Verdana,Arial,sans-serif;white-space:nowrap}
+body.playing[data-layout=classic] #leave{grid-area:1/1}
+body.playing[data-layout=classic] #help{grid-area:2/1}
+body.playing[data-layout=classic] #settings-open{grid-area:1/2}
+body.playing[data-layout=classic] #friends-open{grid-area:2/2}
+body.playing[data-layout=classic] .header-actions #timer-dial{position:fixed;right:9px;top:6px;margin:0;width:42px;height:42px}
+body.playing[data-layout=classic] .room-heading,body.playing[data-layout=classic].is-artist .room-heading{left:var(--info-left)!important;right:70px!important;top:var(--info-top)!important;height:50px}
+body.playing[data-layout=classic] #hint-display{left:var(--info-left);top:45px;right:70px}
+body.playing[data-layout=classic] .color-panel{top:61px}
+body.playing[data-layout=classic] .stroke-panel{top:64px}
+body.playing[data-layout=classic] .drawing-panel{top:84px}
+#player-profile-dialog{width:min(820px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+.profile-id-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0;margin:8px 0 14px}
+#player-profile-ship{display:block;flex:1;min-width:0;white-space:nowrap;overflow-wrap:normal;word-break:normal;font:13px/1.5 monospace;user-select:text}
+#copy-player-ship{flex:none;width:32px;height:28px;padding:4px}
+#copy-player-ship svg{display:block;width:18px;height:18px}
+.friend-row{grid-template-columns:minmax(376px,1fr) minmax(0,1fr) 112px 64px}
+#friends-dialog .friend-name{font-weight:400}
+@media(max-width:700px){
+ body.playing[data-layout=classic]{--game-brand-width:96px;--game-brand-height:36px;--nav-left:110px;--nav-width:98px;--info-left:8px;--info-top:65px;--game-header-height:108px}
+ body.playing[data-layout=classic].is-artist{--game-header-height:108px}
+ body.playing[data-layout=classic] .header-actions :is(#leave,#help,#settings-open,#friends-open){font-size:9px}
+ body.playing[data-layout=classic] .header-actions #timer-dial{top:63px;width:32px;height:32px}
+ body.playing[data-layout=classic] .room-heading,body.playing[data-layout=classic].is-artist .room-heading{right:50px!important;height:32px}
+ body.playing[data-layout=classic] #hint-display{top:86px;left:8px;right:50px}
+ .friend-row{grid-template-columns:minmax(0,1fr) 112px 64px}
+}
+body.playing[data-layout=classic][data-mobile=true] #round-controls{position:static;transform:none;margin-left:5px;flex:none}
+body.playing[data-layout=classic][data-mobile=true].is-artist #guess-form{flex:1;width:auto;min-width:0}
+
+#friends-dialog .friend-filters button[aria-pressed=true]{background:linear-gradient(#c6d3df,#edf5fb)!important;box-shadow:inset 1px 1px 2px #777!important}

@@ -14,7 +14,7 @@ with sync_playwright() as p:
     before=page.evaluate('social.state.palsReady')
     assert page.locator('.browser-actions').evaluate("e=>[...e.children].map(c=>c.id)").index('browser-friends')<page.locator('.browser-actions').evaluate("e=>[...e.children].map(c=>c.id)").index('browser-help')
     page.locator('#browser-friends').click();expect(page.locator('#friends-dialog')).to_be_visible()
-    expect(page.locator('#ursketch-lounge')).to_have_attribute('href','https://invite.tlon.io/0vt7ss0.t4r7h.feu82.7jjj2.8g565')
+    expect(page.locator('#ursketch-lounge')).to_have_attribute('href','/apps/groups/group/~sarhut%2Fv1ptuanl')
     page.locator('#friends-dialog summary').click()
     expect(page.locator('#friends-dialog .pals-explainer')).to_contain_text('Other Urbit applications use')
     link=page.locator('#friends-dialog a[href="/pals"]')

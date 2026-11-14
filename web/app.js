@@ -29,7 +29,7 @@ function toast(message) { $('toast').textContent = message; $('toast').hidden = 
 function connection(text, good) { $('status').textContent = text; $('status-dot').classList.toggle('connected', good); connectionReady = good; renderPlayerTotal(); chatControls(); busyControls(); roomInputControls(); }
 function element(tag, className, text) { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; }
 function rejectedAction(action){
-  const detail={undo:'Only the current artist can undo an action in the active drawing turn.',admin:'Only the room owner can change settings. Choose 10–600 seconds and available word lists.', 'reset-timer':'Only the room owner can reset an active drawing round.', 'custom-words':'The owner can upload up to five lists with 101–5,000 unique plain-text entries each.',join:'The room may be full or no longer available.',guess:'The drawing turn may have changed, or you have already guessed correctly.',hint:'Only the artist can give hints, before the first correct guess and up to three times.',draw:'The drawing turn may have changed or its command limit was reached.',start:'The room owner can start the first game when at least two players are present. Later games start automatically.',skip:'Only the current artist can end this drawing turn.',chat:'The message may contain the secret word.',heartbeat:'Your membership may have expired. Use Rejoin to return.',warn:'Both players must still be in the room.',kick:'Only the room owner can remove another player who is still in the room.', 'global-chat':'Messages must be at most 240 bytes and at least one second apart.'};
+  const detail={undo:'Only the current artist can undo an action in the active drawing turn.',admin:'Only the room owner can change settings. Choose 10–600 seconds and available word lists.', 'reset-timer':'Only the room owner can reset an active drawing round.', 'custom-words':'The owner can upload up to five lists with 101–5,000 unique plain-text entries each.',join:'The room may be full or no longer available.',guess:'The drawing turn may have changed, or you have already guessed correctly.',hint:'Only the artist can give hints, before the first correct guess and up to three times.',draw:'The drawing turn may have changed or its command limit was reached.',start:'The room owner can start the first game when at least two players are present. Later games start automatically.',skip:'Only the current artist can end this drawing turn.',chat:'The message may contain the secret word.',heartbeat:'Your membership may have expired. Use Rejoin to return.',warn:'Both players must still be in the room.',kick:'Only the room owner can remove another player who is still in the room.', 'join-lounge':'Groups could not join the Lounge. Open Groups on your ship and try again.', 'global-chat':'Messages must be at most 240 bytes and at least one second apart.'};
   return new Error('The host could not accept this action. '+(detail[action]||'Check your room connection and try again.'));
 }
 class Eyre {
@@ -94,6 +94,14 @@ class Eyre {
       this.send({action:'poke',ship:SELF.slice(1),app,mark:'json',json:{action,room:target.room,host:target.host,request,name:activeName,avatar:activeCharacter,token:turnToken,...data}},{timeoutMs:action==='create'?180000:30000}).catch(e=>this.finish(waiter,e));
     });
     return result;
+  }
+  async nativePoke(app,mark,json){
+    await this.ensure();const id=this.next,request=`${this.uid}-${id}`;
+    return new Promise((resolve,reject)=>{
+      const waiter={id,request,action:'join-lounge',remote:false,resolve,reject};
+      waiter.timer=setTimeout(()=>this.finish(waiter,new Error('Groups has not confirmed the Lounge join yet. Open Groups and check before retrying.')),60000);
+      this.waiters.set(id,waiter);this.send({action:'poke',ship:SELF.slice(1),app,mark,json}).catch(e=>this.finish(waiter,e));
+    });
   }
   subscribe(path,handler,initial=false,targetHost=host,app='ursketch'){
     const id=this.next,localPath=targetHost===SELF?path:`/proxy/${targetHost}${path}`;
@@ -353,8 +361,9 @@ function appendRoomMessages(messages){
   return fresh;
 }
 function renderRoomMessages(){
-  renderMessages('messages',roomTimeline.filter(m=>!['chat','chat-close','warning','kick'].includes(m.kind)));
-  renderMessages('chat-messages',roomTimeline.filter(m=>['chat','chat-close','warning','kick'].includes(m.kind)||(m.kind==='system'&&m.text==='joined the room')));
+  const inChat=m=>['chat','chat-close','warning','kick'].includes(m.kind)||(m.kind==='system'&&/^(joined the room|left the room|disconnected\b)/.test(m.text));
+  renderMessages('messages',roomTimeline.filter(m=>!inChat(m)));
+  renderMessages('chat-messages',roomTimeline.filter(inChat));
 }
 const roomDrafts={game:'',chat:''};
 function roomInputControls(){
@@ -439,14 +448,15 @@ function renderRoom(data) {
   }
   drawing.render(data.lines,data.token);rememberRoom(data.title);void social?.presence({host,room:roomId,title:data.title});roomAdmin?.render(data);
   const waiting=['waiting','finished'].includes(data.phase)&&!data.celebrating;
-  $('room-notice').hidden=!waiting;
-  $('room-notice-text').textContent=data.started?'Waiting for another player. The next round starts automatically.':'Waiting for players. At least two players are needed.';
   const hostStart=data.owner===SELF&&waiting&&!data.started;
   const artistPrompt=isArtist()&&data.phase==='drawing'&&bannerDismissed!==data.token&&!data.lines.some(l=>l.kind!=='clear');
+  const guestWait=waiting&&!data.started&&data.owner!==SELF,autoWait=waiting&&data.started;
+  $('guest-wait').hidden=!guestWait;$('auto-wait').hidden=!autoWait;
+  $('waiting-host').textContent=data.players.find(p=>p.ship===data.owner)?.name||data.owner;
   $('host-start').hidden=!hostStart;$('start').disabled=data.players.length<2;
   $('artist-instructions').hidden=!artistPrompt;
   $('banner-word').textContent=isArtist()?data.answer:'';
-  $('artist-banner').hidden=!(hostStart||artistPrompt);
+  $('artist-banner').hidden=!(hostStart||guestWait||autoWait||artistPrompt);
   $('tools').hidden=!(isArtist()&&data.phase==='drawing');
   $('round-controls').hidden=!(isArtist()&&data.phase==='drawing');
   const hintCount=data.hintCount||0,solved=data.finishing||data.players.some(p=>p.solved);
@@ -545,6 +555,19 @@ $('profile-form').onsubmit=async event=>{
     rememberCharacter(characterBuilder.value,false);rememberProfile(name);location.assign('/apps/ursketch/play');
   }catch(error){$('connect-error').textContent=error.message||'Could not connect. Please try again.';button.disabled=false;button.textContent='Connect';}
 };
+function fitProfileId(){
+  const text=$('player-profile-ship');if(!text.getClientRects().length)return;
+  const context=document.createElement('canvas').getContext('2d');context.font='13px monospace';
+  const width=context.measureText(text.textContent).width;
+  text.style.fontSize=Math.min(13,13*Math.max(1,text.clientWidth-2)/Math.max(1,width))+'px';
+}
+new ResizeObserver(fitProfileId).observe($('player-profile-ship'));
+$('copy-player-ship').onclick=()=>run(async()=>{
+  const text=$('player-profile-ship').textContent;
+  try{if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(text);}
+  catch{const field=document.createElement('textarea');field.value=text;field.readOnly=true;field.style.cssText='position:fixed;left:-9999px';$('player-profile-dialog').append(field);field.select();const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Could not copy the Urbit ID. Select the ID to copy it.');}
+  toast('Urbit ID copied.');
+});
 function inspectPlayer(player){
   social?.inspect(player);
   $('player-profile-avatar').replaceChildren(createCharacter(player.avatar));
@@ -553,7 +576,7 @@ function inspectPlayer(player){
   button.onclick=()=>run(async()=>{button.disabled=true;try{await api.poke('warn',{player:player.ship});$('player-profile-dialog').close();}finally{button.disabled=false;}});
   const remove=$('remove-player');remove.hidden=!state||state.owner!==SELF||player.ship===SELF||!state.players.some(p=>p.ship===player.ship);remove.disabled=false;
   remove.onclick=()=>run(async()=>{remove.disabled=true;try{await api.poke('kick',{player:player.ship});$('player-profile-dialog').close();}finally{remove.disabled=false;}});
-  $('player-profile-dialog').showModal();
+  $('player-profile-dialog').showModal();requestAnimationFrame(fitProfileId);
 }
 function installClassicScrollbars(){
   for(const id of ['players','messages','chat-messages','browser-guide','room-list']){
@@ -609,6 +632,6 @@ const preferences=createSettings({notify:toast,onChange:prefs=>{if(lastTheme!==p
 if(!connectPage)gameAudio=createGameAudio({urls:URSKETCH_CUE_URLS,getPrefs:()=>preferences.values,notify:toast});
 if(!connectPage)finale=createFinale({surface:$('canvas').parentElement,layer:$('game-finale'),getAudio:()=>gameAudio,getPrefs:()=>preferences.values,onEnd:()=>{if(state?.phase==='finished'){state={...state,celebrating:false,remainingMs:0,seconds:0};renderRoom(state);}}});
 roomAdmin=createRoomAdmin({getState:()=>state,perform:(action,data)=>api.poke(action,data),notify:toast});
-social=createSocial({self:SELF,coordinator:GLOBAL_CHAT_HOST,perform:(action,data)=>api.poke(action,data,{host:SELF,room:''},'ursketch-social'),subscribe:handler=>api.subscribe('/friends',handler,true,SELF,'ursketch-social'),unsubscribe:id=>api.unsubscribe(id),profile:()=>({name:activeName,avatar:activeCharacter}),inspect:inspectPlayer,notify:toast,join:async target=>{if(roomId&&host===target.host&&roomId===target.room)return;if(roomId){await api.poke('leave');await api.unsubscribe(roomSub);localLeave();}await browse(target.host);await joinRoom(target.room,target.title||'A Clean Slate');}});
+social=createSocial({self:SELF,coordinator:GLOBAL_CHAT_HOST,perform:(action,data)=>api.poke(action,data,{host:SELF,room:''},'ursketch-social'),subscribe:handler=>api.subscribe('/friends',handler,true,SELF,'ursketch-social'),unsubscribe:id=>api.unsubscribe(id),profile:()=>({name:activeName,avatar:activeCharacter}),inspect:inspectPlayer,notify:toast,currentRoom:()=>state&&roomId?{host,room:roomId,title:state.title,players:state.players.map(p=>p.ship)}:null,joinLounge:()=>api.nativePoke('groups','group-join',{flag:URSKETCH_LOUNGE_GROUP,'join-all':true}),join:async target=>{if(roomId&&host===target.host&&roomId===target.room)return;if(roomId){await api.poke('leave');await api.unsubscribe(roomSub);localLeave();}await browse(target.host);await joinRoom(target.room,target.title||'A Clean Slate');}});
 renderProfiles();drawing=createDrawing({canvas:$('canvas'),colors,canDraw,send:(action,data)=>api.poke(action,action==='draw'&&roomStream?{encoding:1,lines:data.lines.map(l=>UrSketchWire.pack(l))}:data),error:e=>toast(e.message||String(e)),onDraw:dismissBanner,onSwitchChat:()=>selectChat(selectedChat==='game'?'chat':'game',true),storageKey:`ursketch.palettes.${SELF}`});restoreRecovery();
 if(!connectPage)run(async()=>{if(!SELF)throw new Error('Open urSketch through your Urbit ship at /apps/ursketch.');restoreKnownHosts();void connectGlobalChat();await api.ensure();void social.start();host=SELF;$('host').value='';history.replaceState(null,'',location.pathname);operation('browse-status','Search a ship to view its rooms.');$('room-list').replaceChildren(element('p','browser-empty','Search a ship to view rooms.'));busyControls();});

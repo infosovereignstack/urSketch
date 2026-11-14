@@ -226,9 +226,11 @@ with sync_playwright() as p:
     page.locator('#start').click()
     assert page.evaluate('startActions')==['start']
     page.evaluate("renderRoom({...state,owner:'~zod'})")
-    expect(page.locator('#artist-banner')).to_be_hidden()
+    expect(page.locator('#artist-banner')).to_be_visible()
+    expect(page.locator('#guest-wait')).to_contain_text('Waiting for the host (Guest) to start the game.')
     page.evaluate("renderRoom({...state,owner:SELF,started:true})")
-    expect(page.locator('#artist-banner')).to_be_hidden()
+    expect(page.locator('#host-start')).to_be_hidden()
+    expect(page.locator('#auto-wait')).to_be_visible()
     page.evaluate("()=>{api.poke=startPoke;renderRoom(startSnapshot)}")
     page.screenshot(path=str(artifacts/'host-start-banner.png'))
 

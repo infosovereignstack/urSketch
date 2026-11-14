@@ -37,7 +37,28 @@ async function openGroupsDm(ship){
   await wait(doc=>tab.location.pathname===path&&composer(doc));
   return tab;
 }
-function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,inspect,notify,join}){
+const URSKETCH_LOUNGE_GROUP='~sarhut/v1ptuanl';
+const URSKETCH_LOUNGE_ROUTE='/apps/groups/group/'+encodeURIComponent(URSKETCH_LOUNGE_GROUP);
+async function openGroupsLounge(join){
+  const tab=window.open('/apps/groups/','_blank');if(!tab)throw new Error('Allow pop-ups for your ship to open the Lounge.');tab.opener=null;
+  const deadline=Date.now()+120000;
+  async function member(){
+    const r=await fetch('/~/scry/groups/v3/groups.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if(!r.ok)throw new Error('Open Groups on your ship, then try the Lounge again.');
+    return Object.hasOwn(await r.json(),URSKETCH_LOUNGE_GROUP);
+  }
+  if(!await member()){
+    await join();
+    while(!await member()){
+      if(tab.closed)throw new Error('The Groups tab closed before the Lounge opened.');
+      if(Date.now()>deadline)throw new Error('The Lounge is still joining. Check Groups before retrying.');
+      await new Promise(resolve=>setTimeout(resolve,1000));
+    }
+  }
+  if(tab.closed)throw new Error('The Groups tab was closed. Open the Lounge again.');
+  tab.location.replace(URSKETCH_LOUNGE_ROUTE);return tab;
+}
+function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,inspect,notify,join,currentRoom=()=>null,joinLounge=async()=>{throw new Error('Lounge joining is unavailable.');}}){
   const $=id=>document.getElementById(id);
   let data={peers:[]},sub=null,opening=null,inspected=null,signature='',presenceAt=0,presenceKey='',slateNonce=null,slateTimer=null,joiningSlate=false;
   function endSlate(){clearTimeout(slateTimer);slateTimer=null;slateNonce=null;$('clean-slate-join').disabled=false;$('clean-slate-join').classList.remove('friend-pulse');}
@@ -81,11 +102,11 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
       const list=$('friend-list');list.replaceChildren();
       for(const p of data.peers.filter(p=>p.stage==='friend'&&(friendsFilter==='all'||p.tags?.includes('urSketch')))){
         const row=node('div','friend-row');row.dataset.ship=p.ship;const status=node('span','friend-presence');status.dataset.peer=p.ship;
-        const enter=node('button','friend-join','Join');enter.type='button';enter.dataset.joinPeer=p.ship;
+        const enter=node('button','friend-join','Join game');enter.type='button';enter.dataset.joinPeer=p.ship;
         enter.onclick=async()=>{
-          const current=peer(p.ship)?.presence;if(!livePresence(current)||joiningFriends.has(p.ship))return;
+          const current=peer(p.ship)?.presence;if(sameRoom(p.ship,current)||!livePresence(current)||joiningFriends.has(p.ship))return;
           joiningFriends.add(p.ship);enter.disabled=true;enter.textContent='Joining…';enter.classList.add('friend-pulse');
-          try{await join({host:current.host,room:current.room,title:current.title});$('friends-dialog').close();}catch(error){notify(error.message);}finally{joiningFriends.delete(p.ship);enter.textContent='Join';enter.disabled=false;enter.classList.remove('friend-pulse');render();}
+          try{await join({host:current.host,room:current.room,title:current.title});$('friends-dialog').close();}catch(error){notify(error.message);}finally{joiningFriends.delete(p.ship);enter.textContent='Join game';enter.disabled=false;enter.classList.remove('friend-pulse');render();}
         };
         row.append(profileButton(p),status,enter,dmButton(p));list.append(row);
       }
@@ -93,8 +114,9 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
       const outgoing=data.peers.filter(p=>p.outgoing&&p.stage!=='friend'&&!p.incoming&&p.stage!=='denied');$('outgoing-section').hidden=!outgoing.length;$('friend-outgoing').replaceChildren(...outgoing.map(p=>{const row=node('div','friend-request');row.append(profileButton(p),node('span',busy(p)?'friend-pulse':'',p.stage==='pending'?'Friendship requested. Pending their approval':busy(p)?'Requesting friendship…':p.error||'Request not completed.'));if(p.stage==='error')row.append(actionButton('Retry','request',p));return row;}));
     }
     for(const e of $('friend-list').querySelectorAll('[data-peer]')){const present=peer(e.dataset.peer)?.presence;e.textContent=livePresence(present)?present.title:'';e.title=e.textContent;}
-    for(const e of $('friend-list').querySelectorAll('[data-join-peer]'))e.hidden=!livePresence(peer(e.dataset.joinPeer)?.presence);
+    for(const e of $('friend-list').querySelectorAll('[data-join-peer]')){const ship=e.dataset.joinPeer,present=peer(ship)?.presence,same=sameRoom(ship,present);e.hidden=!same&&!livePresence(present);e.disabled=same||joiningFriends.has(ship);e.textContent=joiningFriends.has(ship)?'Joining…':same?'In your room':'Join game';}
   }
+  function sameRoom(ship,present){const current=currentRoom();return !!current&&(current.players?.includes(ship)||livePresence(present)&&current.host===present.host&&current.room===present.room);}
   function livePresence(p){return p?.title&&p?.host&&p?.room&&p.expires>Date.now();}
   for(const [id,filter] of [['friends-ursketch','ursketch'],['friends-all','all']])$(id).onclick=()=>{
     friendsFilter=filter;for(const [id,value] of [['friends-ursketch','ursketch'],['friends-all','all']])$(id).setAttribute('aria-pressed',String(filter===value));render();
@@ -116,8 +138,13 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
   async function reconnect(){const old=sub;sub=null;if(old!==null)void unsubscribe(old).catch(()=>{});try{await start();}catch{}}
   async function open(){signature='';$('friends-dialog').showModal();render();try{await start();}catch{}}
   for(const id of ['friends-open','browser-friends'])$(id).onclick=open;
+  let loungeOpening=false;
+  $('ursketch-lounge').onclick=async event=>{
+    event.preventDefault();if(loungeOpening)return;loungeOpening=true;const b=$('ursketch-lounge'),content=[...b.childNodes];b.textContent='Joining Lounge…';b.setAttribute('aria-busy','true');b.setAttribute('aria-disabled','true');b.classList.add('friend-pulse');
+    try{await openGroupsLounge(joinLounge);}catch(error){notify(error.message);}finally{loungeOpening=false;b.replaceChildren(...content);b.removeAttribute('aria-busy');b.removeAttribute('aria-disabled');b.classList.remove('friend-pulse');}
+  };
   $('friends-close').onclick=()=>$('friends-dialog').close();
   $('clean-slate-join').onclick=async()=>{if(slateNonce)return;slateNonce=crypto.randomUUID();$('clean-slate-join').disabled=true;$('clean-slate-join').classList.add('friend-pulse');$('clean-slate-status').textContent='Opening A Clean Slate…';slateTimer=setTimeout(()=>{if(joiningSlate)return;endSlate();notify('The shared room is taking too long to respond. Please retry.');},125000);try{await start();await perform('clean-slate',{nonce:slateNonce,...profile()});}catch(error){endSlate();notify(error.message);}};
   setInterval(()=>{if($('friends-dialog').open)render();},10000);
-  return{start:()=>start().catch(()=>{}),reconnect,inspect:p=>{inspected=p;renderProfile();},presence:async room=>{const key=JSON.stringify([room,profile()]);if(key===presenceKey&&Date.now()-presenceAt<30000)return;presenceKey=key;presenceAt=Date.now();try{await perform('presence',{...profile(),...(room||{title:'',room:'',host:self})});}catch{presenceAt=0;}},get state(){return data;}};
+  return{start:()=>start().catch(()=>{}),reconnect,inspect:p=>{inspected=p;renderProfile();},presence:async room=>{render();const key=JSON.stringify([room,profile()]);if(key===presenceKey&&Date.now()-presenceAt<30000)return;presenceKey=key;presenceAt=Date.now();try{await perform('presence',{...profile(),...(room||{title:'',room:'',host:self})});}catch{presenceAt=0;}},get state(){return data;}};
 }

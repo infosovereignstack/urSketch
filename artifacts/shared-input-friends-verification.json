@@ -1,5 +1,5 @@
 {
-  "version": "0.28.0",
+  "version": "0.29.0",
   "installed": true,
   "oneComposer": true,
   "separateDrafts": true,
@@ -8,6 +8,7 @@
   "tagsFilterDefaultsToUrSketch": true,
   "profileAvatarOnlyInProfile": true,
   "presenceJoinAndExpiry": true,
+  "sameRoomJoinDisabled": true,
   "loungeInviteAndExternalArrows": true,
   "thirtyCharacterThemeViewportChecks": 52
 }

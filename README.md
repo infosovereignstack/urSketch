@@ -579,3 +579,14 @@ other tags. Friends and DMs defaults to that category; All Friends removes the
 filter. Existing mutual urSketch friendships are tagged during the state upgrade.
 The compact list keeps portraits in View Profile and offers Join for current
 friend room presence. The Lounge link opens the supplied public ~sarhut invite.
+
+## Reference header and direct Lounge joining (0.29.0)
+
+The game header places two equal button stacks beside the larger logo and tiny
+version label. Room notices live in Chat; waiting instructions sit in the yellow
+canvas banner. Profiles keep full Urbit IDs on one line and include Copy. Friends
+already in the same room show In your room instead of an active Join game button.
+
+The Lounge action joins `~sarhut/v1ptuanl` through Groups on the player's own ship
+and opens that group, reusing an existing membership. It sends no chat message.
+Intro and Connect styling remain unchanged.
