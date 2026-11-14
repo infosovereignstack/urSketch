@@ -2,26 +2,26 @@
   "passes": [
     {
       "samples": 20,
-      "peakRms": 0.20055407785328289,
-      "maxDrift": 0.021599000000000146,
+      "peakRms": 0.2010293138954588,
+      "maxDrift": 0.01693300000000031,
       "minBrightness": 1,
       "paused": false
     },
     {
       "samples": 20,
-      "peakRms": 0.22015810816660106,
-      "maxDrift": 0.018918999999999908,
+      "peakRms": 0.200404630520115,
+      "maxDrift": 0.015577999999999648,
       "minBrightness": 1,
       "paused": false
     },
     {
       "samples": 8,
-      "peakRms": 0.15982187469577053,
-      "maxDrift": 0.016531000000000073,
+      "peakRms": 0.15822880457074723,
+      "maxDrift": 0.020192999999999905,
       "minBrightness": 1,
       "paused": false
     }
   ],
   "callbackTime": 39.208334,
-  "videoTime": 2.401306
+  "videoTime": 2.402646
 }

@@ -1,8 +1,8 @@
 {
-  "version": "0.29.1",
+  "version": "0.30.0",
   "installed": false,
   "palsLocalRoute": "/pals",
   "absentPalsShowsInstallGuidance": true,
   "headerRoleThemeViewportChecks": 208,
-  "savedAndDraggedPalettesClearNavigation": true
+  "defaultPalettesClearNavigationAndCustomCanOverlap": true
 }

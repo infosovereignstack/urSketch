@@ -9,3 +9,41 @@
 #settings-dialog .settings-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;border-top:1px solid currentColor;padding-top:10px}
 #settings-dialog .settings-footer p{margin:0}
 @media(max-width:600px){#settings-dialog .settings-columns{grid-template-columns:minmax(0,1fr);gap:0}#settings-dialog .output-controls{flex-wrap:wrap}#settings-dialog .output-controls select{flex-basis:100%}#settings-dialog[open]{gap:10px}}
+/* Accessible settings tabs share the same panel on every screen size. */
+#settings-dialog .settings-tabs{display:flex;flex:none;gap:8px;flex-wrap:wrap;border-bottom:1px solid #888;padding-bottom:8px}
+#settings-dialog .settings-tabs button{min-height:32px;padding:5px 16px}
+#settings-dialog .settings-tabs button[aria-selected=true]{box-shadow:inset 1px 1px 3px #777!important;background:linear-gradient(#c9d5df,#eef5fb)!important;color:#111!important}
+#settings-dialog .settings-panels{flex:1;min-height:0;overflow:auto;padding:2px 5px}
+#settings-dialog [role=tabpanel]{max-width:960px;margin:0 auto}
+#settings-dialog [role=tabpanel][hidden]{display:none}
+#settings-dialog [role=tabpanel] fieldset{min-width:0;margin:0 0 18px}
+.remember-tools-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.default-stroke-controls{display:flex;align-items:center;gap:15px;max-width:480px}
+#settings-dialog #default-stroke-width{flex:1;width:100px;min-width:50px}
+#default-stroke-preview{display:grid;place-items:center;flex:none;width:34px;height:34px;border:2px inset #eee;background:#fff}
+#default-stroke-preview:after{content:'';display:block;width:var(--stroke-size,6px);height:var(--stroke-size,6px);border-radius:50%;background:#000}
+.arrangement-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#settings-dialog .arrangement-card{padding:8px;display:grid;gap:8px;min-width:0;text-align:center;font:12px Verdana,Arial,sans-serif}
+#settings-dialog .arrangement-card[aria-pressed=true]{outline:2px solid #44789a;outline-offset:2px}
+#settings-dialog .arrangement-card:disabled[aria-pressed=true]{opacity:1;filter:none;color:#111!important}
+.arrangement-preview{display:block;position:relative;aspect-ratio:1.65;border:1px solid #777;background:repeating-linear-gradient(#ddd 0 1px,#eee 1px 3px);overflow:hidden}
+.arrangement-preview i{position:absolute;display:block;border:1px solid #777;box-sizing:border-box}
+.mini-game{left:3%;top:30%;width:42%;height:65%;background:#ffffdc}
+.mini-canvas{left:48%;top:30%;width:49%;height:65%;background:#fff}
+.mini-stroke{left:57%;top:6%;width:15%;height:16%;background:linear-gradient(90deg,#b9daed 15%,#ddd 15% 50%,#8f9da7 51% 53%,#ddd 54%)}
+.mini-colors{left:77%;top:6%;width:20%;height:16%;background:repeating-linear-gradient(90deg,#3451bd 0 12%,#19a43e 12% 24%,#ffff00 24% 36%,#f82319 36% 48%,#ae27a9 48% 60%)}
+.mini-tools{left:39%;top:31%;width:6%;height:40%;background:repeating-linear-gradient(#666 0 1px,#ccc 1px 5px)}
+.preview-top .mini-tools{left:33%;top:6%;width:19%;height:16%}
+.preview-bottom .mini-tools{left:51%;top:76%;width:14%;height:16%}
+.preview-bottom .mini-stroke{left:67%;top:76%;width:12%}
+.preview-bottom .mini-colors{left:81%;top:76%;width:15%}
+.preview-custom .mini-tools{left:58%;top:41%;width:6%;height:40%}
+.preview-custom .mini-stroke{left:13%;top:66%;width:18%}
+.preview-custom .mini-colors{left:73%;top:55%;width:20%}
+@media(max-width:600px){#settings-dialog .settings-tabs{gap:5px}#settings-dialog .settings-tabs button{padding:5px 8px;font-size:11px}.arrangement-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#settings-dialog .settings-footer{gap:6px;font-size:10px}}
+#settings-dialog [role=tabpanel] fieldset{margin-bottom:12px;padding:10px 13px}
+#settings-dialog [role=tabpanel] p{margin:8px 0}
+#settings-dialog .arrangement-preview{height:100px;aspect-ratio:auto}
+#settings-dialog #default-stroke-width{appearance:none;height:24px;background:repeating-linear-gradient(90deg,#888 0 1px,transparent 1px 4px) top/100% 6px no-repeat}
+#default-stroke-width::-webkit-slider-thumb{appearance:none;width:10px;height:20px;border:1px solid #7d9db9;background:linear-gradient(90deg,#b5d3eb,#e9f5ff,#96b9d8);border-radius:4px}
+#default-stroke-width::-moz-range-thumb{width:10px;height:20px;border:1px solid #7d9db9;background:linear-gradient(90deg,#b5d3eb,#e9f5ff,#96b9d8);border-radius:4px}

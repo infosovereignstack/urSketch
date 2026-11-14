@@ -1,8 +1,8 @@
 /* Browser-local preferences and the audio output used by game sounds. */
-function createSettings({notify,onChange}) {
+function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=>{}}) {
   const $=id=>document.getElementById(id),key='ursketch.settings.v1';
   const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man'];
-  const defaults={theme:'classic',volume:70,muted:false,output:'',reduceMotion:false,largeChat:false,themeQuiet:false,themeDisabled:false,layout:'auto'};
+  const defaults={theme:'classic',volume:70,muted:false,output:'',reduceMotion:false,largeChat:false,themeQuiet:false,themeDisabled:false,layout:'auto',rememberTools:true,toolsRevision:0,defaultWidth:6,toolArrangement:'default'};
   function readPrefs(){
     const next={...defaults};
     try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved){
@@ -10,6 +10,11 @@ function createSettings({notify,onChange}) {
       next.volume=Number.isFinite(saved.volume)?Math.max(0,Math.min(100,saved.volume)):70;
       for(const name of ['muted','reduceMotion','largeChat','themeQuiet','themeDisabled'])next[name]=saved[name]===true;
       next.layout=['auto','desktop','mobile'].includes(saved.layout)?saved.layout:'auto';
+      next.rememberTools=saved.rememberTools!==false;
+      next.toolsRevision=Number.isFinite(saved.toolsRevision)?saved.toolsRevision:0;
+      next.defaultWidth=Number.isFinite(saved.defaultWidth)?Math.max(1,Math.min(40,Math.round(saved.defaultWidth))):6;
+      next.toolArrangement=['default','top','bottom','custom'].includes(saved.toolArrangement)?saved.toolArrangement:'default';
+      if(!next.rememberTools&&next.toolArrangement==='custom')next.toolArrangement='default';
       next.output=typeof saved.output==='string'?saved.output:'';
     }}catch{}
     return next;
@@ -24,6 +29,9 @@ function createSettings({notify,onChange}) {
     const mobile=navigator.userAgentData?.mobile||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches&&screen.width<=1024);
     document.body.dataset.mobile=String(prefs.layout==='mobile'||prefs.layout==='auto'&&mobile);
     $('mobile-layout').value=prefs.layout;
+    $('remember-tools').checked=prefs.rememberTools;$('default-stroke-width').value=prefs.defaultWidth;$('default-stroke-value').value=prefs.defaultWidth;
+    $('default-stroke-preview').style.setProperty('--stroke-size',Math.min(28,prefs.defaultWidth)+'px');
+    for(const button of document.querySelectorAll('[data-arrangement]')){button.setAttribute('aria-pressed',String(button.dataset.arrangement===prefs.toolArrangement));button.disabled=button.dataset.arrangement==='custom';}
     audio.volume=prefs.volume/100;audio.muted=prefs.muted;
     if($('spider-man-preview'))$('spider-man-preview').hidden=prefs.theme!=='spider-man'||!$('lobby');
     $('theme-select').value=prefs.theme;$('sound-volume').value=prefs.volume;$('volume-value').value=prefs.volume+'%';
@@ -51,6 +59,14 @@ function createSettings({notify,onChange}) {
     await audio.setSinkId(id);prefs.output=id;save();$('audio-output').value=id;message('Audio output selected. Use Test sound to check it.');
   }
   $('settings-open').onclick=()=>{$('settings-dialog').showModal();void outputs();};
+  const tabs=[...document.querySelectorAll('.settings-tabs [role=tab]')];
+  function selectTab(tab){for(const button of tabs){const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;}}
+  for(const [i,tab] of tabs.entries()){tab.onclick=()=>selectTab(tab);tab.onkeydown=e=>{let index;if(e.key==='ArrowRight')index=(i+1)%tabs.length;else if(e.key==='ArrowLeft')index=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=tabs.length-1;else return;e.preventDefault();selectTab(tabs[index]);tabs[index].focus();};}
+  $('remember-tools').onchange=e=>{prefs.rememberTools=e.target.checked;save();};
+  $('default-stroke-width').oninput=e=>{prefs.defaultWidth=Number(e.target.value);save();onStrokeWidth(prefs.defaultWidth);};
+  $('reset-stroke-width').onclick=()=>{prefs.defaultWidth=6;save();onStrokeWidth(6);};
+  $('reset-drawing-tools').onclick=()=>{prefs.toolsRevision=Date.now();prefs.defaultWidth=6;prefs.toolArrangement='default';save();onResetDrawing();$('drawing-settings-status').textContent='Drawing tools reset: black pen, stroke width 6, default arrangement.';};
+  for(const button of document.querySelectorAll('[data-arrangement]'))button.onclick=()=>{if(button.dataset.arrangement==='custom')return;prefs.toolArrangement=button.dataset.arrangement;save();};
   $('settings-close').onclick=()=>$('settings-dialog').close();
   $('mobile-layout').onchange=e=>{prefs.layout=e.target.value;save();};
   $('theme-select').onchange=e=>{prefs.theme=e.target.value;save();};
@@ -76,9 +92,9 @@ function createSettings({notify,onChange}) {
     audio.src=url;await audio.play();
   }
   $('test-sound').onclick=()=>{if(prefs.muted||prefs.volume===0){message('Unmute and raise the volume to hear the test sound.');return;}play(tone()).catch(()=>message('Sound could not play. Check your browser audio permissions.'));};
-  $('settings-reset').onclick=()=>{prefs={...defaults};save();void setOutput('').catch(()=>{});void outputs();};
+  $('settings-reset').onclick=()=>{prefs={...defaults,toolsRevision:Date.now()};save();onResetDrawing();void setOutput('').catch(()=>{});void outputs();};
   navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if($('settings-dialog').open)void outputs();});
   window.addEventListener('storage',e=>{if(e.key===key)notify('Settings changed in another tab. Reload to use those preferences here.');});
   apply();
-  return {play,refresh(){prefs=readPrefs();apply();},get values(){return {...prefs};},get audio(){return audio;}};
+  return {play,setToolArrangement(value){if(!['default','top','bottom','custom'].includes(value)||prefs.toolArrangement===value)return;prefs.toolArrangement=value;save();},refresh(){prefs=readPrefs();apply();},get values(){return {...prefs};},get audio(){return audio;}};
 }

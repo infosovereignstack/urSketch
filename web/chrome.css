@@ -59,3 +59,21 @@ body.playing[data-layout=classic] #players li{border-bottom:0}
  body.playing[data-layout=classic] .stroke-panel{top:110px}
  body.playing[data-layout=classic] .drawing-panel{top:155px}
 }
+/* Dialog surfaces use the game room's selected background. */
+html:not(.connect-route) body dialog{background:inherit!important;background-attachment:fixed!important}
+.external-arrow{display:inline-flex;align-items:center;justify-content:center;width:.8em;height:.8em;font:inherit;vertical-align:baseline;flex:none}
+.external-arrow svg{width:100%;height:100%;display:block;overflow:visible}
+.profile-id-row{justify-content:flex-start}
+#player-profile-ship{flex:0 1 auto;max-width:calc(100% - 42px)}
+#profile-copy-status{margin:0 0 8px;font-size:12px;font-weight:bold;min-height:1.5em}
+/* Floating palettes sit above game UI and may overlap the drawing canvas. */
+body.playing[data-layout=classic] .palette-panel{z-index:1000}
+body.playing[data-layout=classic] .palette-grip{touch-action:none;user-select:none;cursor:move}
+body.playing[data-layout=classic] .palette-panel.classic-positioned{position:fixed!important;left:var(--classic-x)!important;top:var(--classic-y)!important;right:auto!important;transform:none!important;margin:0}
+body.playing[data-layout=classic] .drawing-panel.classic-rotated{width:150px}
+body.playing[data-layout=classic] .drawing-panel.classic-rotated .tool-grid{grid-template-columns:repeat(6,21px);grid-template-rows:repeat(2,22px)}
+body.playing[data-layout=classic] .classic-rotated #undo{grid-area:1/6}
+body.playing[data-layout=classic][data-tool-arrangement=top].is-artist .room-heading{right:var(--tool-info-right,580px)!important;overflow:hidden}
+body.playing[data-layout=classic][data-mobile=true] .palette-grip{display:block!important;min-width:8px;min-height:14px}
+body.playing[data-layout=classic][data-mobile=true] .palette-panel.classic-positioned .palette-grip{display:block!important}
+body.playing[data-layout=classic][data-mobile=true] .drawing-panel.classic-positioned{width:max-content}

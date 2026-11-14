@@ -590,3 +590,12 @@ already in the same room show In your room instead of an active Join game button
 The Lounge action joins `~sarhut/v1ptuanl` through Groups on the player's own ship
 and opens that group, reusing an existing membership. It sends no chat message.
 Intro and Connect styling remain unchanged.
+
+## Tabbed settings and movable tools (0.30.0)
+
+Settings separates General, Drawing Tools, Sound and Themes. Drawing tool
+choices and custom positions are remembered by default; turn this off to start
+each drawing turn with the black pen and your default stroke width. Visual
+Default, Top and Bottom presets sit beside a Custom indicator for manual
+arrangements. All palette grips support mouse/touch movement over the canvas
+and rotation, with positions constrained only by the browser window.

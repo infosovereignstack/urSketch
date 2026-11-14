@@ -67,7 +67,7 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
   const peer=ship=>data.peers.find(p=>p.ship===ship);
   let friendsFilter='ursketch';
   const openingDms=new Set(),joiningFriends=new Set();
-  const arrow=()=>node('span','external-arrow','↗');
+  const arrow=()=>{const el=node('span','external-arrow');el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 11 1M2 1h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter"/></svg>';return el;};
   function dmButton(p){
     const b=node('button','friend-dm',openingDms.has(p.ship)?'Opening DM…':'DM');b.type='button';if(!openingDms.has(p.ship))b.append(' ',arrow());b.disabled=openingDms.has(p.ship);b.classList.toggle('friend-pulse',b.disabled);b.setAttribute('aria-label',`DM ${p.name||p.ship} in Groups`);
     b.onclick=async()=>{if(openingDms.has(p.ship))return;openingDms.add(p.ship);b.disabled=true;b.textContent='Opening DM…';b.classList.add('friend-pulse');try{await openGroupsDm(p.ship);}catch(error){notify(error.message);}finally{openingDms.delete(p.ship);signature='';render();}};

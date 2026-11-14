@@ -99,7 +99,7 @@ with sync_playwright() as p:
  assert page.evaluate("()=>{const v=document.querySelector('video'),c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(v,1590,10,1,1,0,0,1,1);const d=x.getImageData(0,0,1,1).data;return getComputedStyle(document.body).backgroundColor===`rgb(${d[0]}, ${d[1]}, ${d[2]})`;}")
  fit(page,1280,900);page.screenshot(path=str(ROOT/'artifacts/intro-desktop.png'))
  page.locator('#intro-instructions').click();expect(page.locator('#intro-help')).to_be_visible();page.locator('#intro-help button').click()
- page.locator('#settings-open').click();slider(page,100)
+ page.locator('#settings-open').click();page.locator('#tab-sound').click();slider(page,100)
  assert abs(song(page,'music.volume')-1)<.01
  page.locator('#theme-song-quarter').check();assert abs(song(page,'music.volume')-.25)<.01
  page.locator('#theme-song-disabled').check();assert song(page,'music.paused')
@@ -109,13 +109,13 @@ with sync_playwright() as p:
  for width,height in [(1024,600),(390,844),(320,568)]:fit(page,width,height)
  page.screenshot(path=str(ROOT/'artifacts/intro-mobile.png'))
  page.locator('#intro-play').click();page.wait_for_url('**/apps/ursketch/connect');page.evaluate('characterReady');expect(page.locator('#player-name')).to_have_value(page.evaluate('activeName'));page.locator('#connect-submit').click();page.wait_for_url('**/apps/ursketch/play');expect(page.locator('#host-search')).to_be_enabled(timeout=30000)
- page.locator('#browser-settings').click();expect(page.locator('#theme-song-quarter')).to_be_checked();expect(page.locator('#theme-song-disabled')).to_be_checked()
+ page.locator('#browser-settings').click();page.locator('#tab-sound').click();expect(page.locator('#theme-song-quarter')).to_be_checked();expect(page.locator('#theme-song-disabled')).to_be_checked()
  page.locator('#theme-song-disabled').uncheck();page.locator('#settings-close').click()
  page.goto(ORIGIN+'/apps/ursketch');page.wait_for_function('!testAudios[0].paused && testAudios[0].currentTime>0')
  assert abs(song(page,'music.volume')-.25)<.01
  # Preferences changed in the game must be re-applied after back/forward-cache restoration.
  page.evaluate("()=>{const s=JSON.parse(localStorage.getItem('ursketch.settings.v1'));s.themeDisabled=true;localStorage.setItem('ursketch.settings.v1',JSON.stringify(s));window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));}")
- assert song(page,'music.paused');page.locator('#settings-open').click();expect(page.locator('#theme-song-disabled')).to_be_checked();page.locator('#settings-close').click()
+ assert song(page,'music.paused');page.locator('#settings-open').click();page.locator('#tab-sound').click();expect(page.locator('#theme-song-disabled')).to_be_checked();page.locator('#settings-close').click()
  # Disable means no automatic music request, including on a fresh intro page.
  disabled=browser.new_context();prepare(disabled);disabled.add_init_script("localStorage.setItem('ursketch.settings.v1',JSON.stringify({themeDisabled:true}))")
  dp=disabled.new_page();requested=[];dp.on('request',lambda r:requested.append(r.url));dp.goto(ORIGIN+'/apps/ursketch');dp.wait_for_function("document.body.classList.contains('art-ready')")

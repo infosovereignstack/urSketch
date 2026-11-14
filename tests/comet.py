@@ -132,10 +132,10 @@ with sync_playwright() as p:
     assert page.locator('#app-version').bounding_box()['y']>page.locator('#browser-logo').bounding_box()['y']+60
     assert page.evaluate('document.documentElement.scrollHeight<=innerHeight')
     assert page.locator('#browser-player-total').inner_text().startswith('Rooms (')
-    page.locator('#browser-settings').click();expect(page.locator('#settings-dialog')).to_be_visible();page.locator('#theme-select').select_option('classic');page.locator('#settings-close').click()
+    page.locator('#browser-settings').click();expect(page.locator('#settings-dialog')).to_be_visible();page.locator('#tab-themes').click();page.locator('#theme-select').select_option('classic');page.locator('#settings-close').click()
     assert page.locator('#hide-full-rooms').evaluate('el=>getComputedStyle(el).borderRadius')=='50%'
     assert page.locator('.browser-version').evaluate('el=>getComputedStyle(el).color')=='rgb(0, 0, 0)'
-    page.locator('#browser-settings').click();page.locator('#theme-select').select_option('classic');page.locator('#settings-close').click()
+    page.locator('#browser-settings').click();page.locator('#tab-themes').click();page.locator('#theme-select').select_option('classic');page.locator('#settings-close').click()
     page.locator('#browser-help').click();expect(page.locator('#help-dialog')).to_be_visible();page.locator('#close-help').click()
     page.goto('http://127.0.0.1/apps/ursketch/play?host=~zod&room=room-old-invite')
     page.wait_for_function("connectionReady && location.search===''")
@@ -255,7 +255,7 @@ with sync_playwright() as p:
     assert page.locator('#hint-letters').text_content()=='c _ t   _ a t'
     assert '/' not in page.locator('#hint-letters').text_content()
     for theme,width,height in [('classic',1280,720),('classic',1024,600),('blingee',1280,720),('classic',960,560)]:
-        page.locator('#settings-open').click();page.locator('#theme-select').select_option(theme);page.locator('#settings-close').click()
+        page.locator('#settings-open').click();page.locator('#tab-themes').click();page.locator('#theme-select').select_option(theme);page.locator('#settings-close').click()
         page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(100)
         canvas=page.locator('#canvas').bounding_box();panel=page.locator('.canvas-wrap').bounding_box()
         assert all(abs(canvas[key]-panel[key])<2 for key in ('x','y','width','height')),(theme,canvas,panel)
@@ -296,10 +296,10 @@ with sync_playwright() as p:
     assert pixels!=page.locator('#game-finale>canvas').evaluate('c=>c.toDataURL()'), 'Fireworks did not animate'
     page.set_viewport_size({'width':1024,'height':600});page.wait_for_timeout(100)
     page.screenshot(path=str(artifacts/'finale-laptop.png'))
-    page.locator('#settings-open').click();page.locator('#reduce-motion').check();page.locator('#settings-close').click();page.wait_for_timeout(100)
+    page.locator('#settings-open').click();page.locator('#tab-general').click();page.locator('#reduce-motion').check();page.locator('#settings-close').click();page.wait_for_timeout(100)
     assert page.locator('#game-finale>canvas').evaluate("c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]!==0)return false;return true;}"),'Reduced motion still animates fireworks'
     expect(page.locator('.finale-winner')).to_have_text('Alice & Zoe')
-    page.locator('#settings-open').click();page.locator('#reduce-motion').uncheck();page.locator('#settings-close').click()
+    page.locator('#settings-open').click();page.locator('#tab-general').click();page.locator('#reduce-motion').uncheck();page.locator('#settings-close').click()
     page.evaluate("()=>{api.poke=savedPoke;renderRoom(waitingSnapshot);}")
     page.set_viewport_size({'width':1280,'height':720})
     ship = page.evaluate('SELF')

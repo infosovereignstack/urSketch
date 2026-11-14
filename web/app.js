@@ -417,7 +417,7 @@ function renderRoom(data) {
   state=data;clockSeconds=(data.remainingMs??data.seconds*1000)/1000;clockAt=performance.now();
   roomSounds(before,data,fresh);
   if(changedTurn||before?.phase==='drawing'&&data.phase!=='drawing')drawing?.cancel();
-  if(data.players[0]?.ship===SELF&&data.phase==='drawing'&&(!before||before.phase!=='drawing'||before.token!==data.token||before.players[0]?.ship!==SELF))drawing?.resetTools();
+  if(data.players[0]?.ship===SELF&&data.phase==='drawing'&&(!before||before.phase!=='drawing'||before.token!==data.token||before.players[0]?.ship!==SELF))drawing?.beginTurn();
   $('room-title').textContent=data.title;
   document.body.classList.toggle('is-artist',isArtist()&&data.phase==='drawing');
   document.body.classList.toggle('is-guesser',!isArtist()&&data.phase==='drawing');
@@ -558,17 +558,20 @@ $('profile-form').onsubmit=async event=>{
 function fitProfileId(){
   const text=$('player-profile-ship');if(!text.getClientRects().length)return;
   const context=document.createElement('canvas').getContext('2d');context.font='13px monospace';
-  const width=context.measureText(text.textContent).width;
-  text.style.fontSize=Math.min(13,13*Math.max(1,text.clientWidth-2)/Math.max(1,width))+'px';
+  const width=context.measureText(text.textContent).width,available=text.parentElement.clientWidth-$('copy-player-ship').getBoundingClientRect().width-10;
+  text.style.fontSize=Math.min(13,13*Math.max(1,available)/Math.max(1,width))+'px';
 }
 new ResizeObserver(fitProfileId).observe($('player-profile-ship'));
-$('copy-player-ship').onclick=()=>run(async()=>{
+$('copy-player-ship').onclick=async()=>{
+  try{
   const text=$('player-profile-ship').textContent;
   try{if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(text);}
   catch{const field=document.createElement('textarea');field.value=text;field.readOnly=true;field.style.cssText='position:fixed;left:-9999px';$('player-profile-dialog').append(field);field.select();const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Could not copy the Urbit ID. Select the ID to copy it.');}
-  toast('Urbit ID copied.');
-});
+  $('profile-copy-status').textContent='Urbit ID copied.';
+  }catch(error){$('profile-copy-status').textContent=error.message||'Could not copy the Urbit ID. Select the ID to copy it.';}
+};
 function inspectPlayer(player){
+  $('profile-copy-status').textContent='';
   social?.inspect(player);
   $('player-profile-avatar').replaceChildren(createCharacter(player.avatar));
   $('player-profile-name').textContent=player.name||player.ship;$('player-profile-ship').textContent=player.ship;
@@ -628,10 +631,10 @@ characterReady=(async()=>{
   }catch{}
 })();
 installClassicScrollbars();
-const preferences=createSettings({notify:toast,onChange:prefs=>{if(lastTheme!==prefs.theme){drawing?.resetView();lastTheme=prefs.theme;}gameAudio?.settings();syncThemeLayout();requestAnimationFrame(fitCanvas);}});
+const preferences=createSettings({notify:toast,onResetDrawing:()=>drawing?.resetTools(),onStrokeWidth:value=>drawing?.setWidth(value),onChange:prefs=>{drawing?.configure(prefs);if(lastTheme!==prefs.theme){drawing?.resetView();lastTheme=prefs.theme;}gameAudio?.settings();syncThemeLayout();requestAnimationFrame(fitCanvas);}});
 if(!connectPage)gameAudio=createGameAudio({urls:URSKETCH_CUE_URLS,getPrefs:()=>preferences.values,notify:toast});
 if(!connectPage)finale=createFinale({surface:$('canvas').parentElement,layer:$('game-finale'),getAudio:()=>gameAudio,getPrefs:()=>preferences.values,onEnd:()=>{if(state?.phase==='finished'){state={...state,celebrating:false,remainingMs:0,seconds:0};renderRoom(state);}}});
 roomAdmin=createRoomAdmin({getState:()=>state,perform:(action,data)=>api.poke(action,data),notify:toast});
 social=createSocial({self:SELF,coordinator:GLOBAL_CHAT_HOST,perform:(action,data)=>api.poke(action,data,{host:SELF,room:''},'ursketch-social'),subscribe:handler=>api.subscribe('/friends',handler,true,SELF,'ursketch-social'),unsubscribe:id=>api.unsubscribe(id),profile:()=>({name:activeName,avatar:activeCharacter}),inspect:inspectPlayer,notify:toast,currentRoom:()=>state&&roomId?{host,room:roomId,title:state.title,players:state.players.map(p=>p.ship)}:null,joinLounge:()=>api.nativePoke('groups','group-join',{flag:URSKETCH_LOUNGE_GROUP,'join-all':true}),join:async target=>{if(roomId&&host===target.host&&roomId===target.room)return;if(roomId){await api.poke('leave');await api.unsubscribe(roomSub);localLeave();}await browse(target.host);await joinRoom(target.room,target.title||'A Clean Slate');}});
-renderProfiles();drawing=createDrawing({canvas:$('canvas'),colors,canDraw,send:(action,data)=>api.poke(action,action==='draw'&&roomStream?{encoding:1,lines:data.lines.map(l=>UrSketchWire.pack(l))}:data),error:e=>toast(e.message||String(e)),onDraw:dismissBanner,onSwitchChat:()=>selectChat(selectedChat==='game'?'chat':'game',true),storageKey:`ursketch.palettes.${SELF}`});restoreRecovery();
+renderProfiles();drawing=createDrawing({canvas:$('canvas'),colors,canDraw,send:(action,data)=>api.poke(action,action==='draw'&&roomStream?{encoding:1,lines:data.lines.map(l=>UrSketchWire.pack(l))}:data),error:e=>toast(e.message||String(e)),onDraw:dismissBanner,onSwitchChat:()=>selectChat(selectedChat==='game'?'chat':'game',true),getPrefs:()=>preferences.values,onArrangementChange:value=>preferences.setToolArrangement(value),storageKey:`ursketch.palettes.${SELF}`});restoreRecovery();
 if(!connectPage)run(async()=>{if(!SELF)throw new Error('Open urSketch through your Urbit ship at /apps/ursketch.');restoreKnownHosts();void connectGlobalChat();await api.ensure();void social.start();host=SELF;$('host').value='';history.replaceState(null,'',location.pathname);operation('browse-status','Search a ship to view its rooms.');$('room-list').replaceChildren(element('p','browser-empty','Search a ship to view rooms.'));busyControls();});

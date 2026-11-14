@@ -1,4 +1,4 @@
-"""Local room recovery and a navigation band clear of the artist's palettes."""
+"""Local room recovery, default header clearance and freely movable palettes."""
 import json,os,re,runpy,sys,time,urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
@@ -20,7 +20,6 @@ with sync_playwright() as p:
         a=next(a for a in build['assets'].values() if route.request.url.endswith(a['url']))
         route.fulfill(content_type=a['mime'],body=a['data'])
     if preview:context.route('**/apps/ursketch/media/**',media)
-    context.add_init_script("localStorage.setItem("+json.dumps(f'ursketch.palettes.{ship}.classic')+",JSON.stringify({color:{x:.65,y:0},stroke:{x:.35,y:0},drawing:{x:.48,y:0}}))")
     page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto('http://127.0.0.1/apps/ursketch/play');page.wait_for_function("connectionReady && social.state.kind==='friends'")
     report={'version':build['VERSION'],'installed':not preview}
     if not preview:
@@ -69,8 +68,9 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':1280,'height':720});page.locator('#theme-select').evaluate('e=>{e.value="classic";e.dispatchEvent(new Event("change"));}');page.locator('#mobile-layout').evaluate('e=>{e.value="desktop";e.dispatchEvent(new Event("change"));}');page.evaluate('renderRoom({...fixture,token:++fixture.token})');page.wait_for_timeout(100)
     page.locator('#settings-open').click();expect(page.locator('#settings-dialog')).to_be_visible();page.locator('#settings-close').click()
     page.drag_and_drop('.color-panel .palette-grip','#friends-open')
-    assert page.locator('.color-panel').bounding_box()['y']>=page.locator('#timer-dial').bounding_box()['y']+page.locator('#timer-dial').bounding_box()['height']+7
+    assert page.evaluate("preferences.values.toolArrangement==='custom'")
+    assert page.locator('.color-panel').bounding_box()['y']<64
     page.screenshot(path=str(ROOT/'artifacts/header-navigation-safe.png'))
-    report.update({'palsLocalRoute':'/pals','absentPalsShowsInstallGuidance':True,'headerRoleThemeViewportChecks':checks,'savedAndDraggedPalettesClearNavigation':True})
+    report.update({'palsLocalRoute':'/pals','absentPalsShowsInstallGuidance':True,'headerRoleThemeViewportChecks':checks,'defaultPalettesClearNavigationAndCustomCanOverlap':True})
     page.evaluate("state=null;roomId='';localStorage.removeItem(recoveryKey)");assert not errors,errors
     (ROOT/'artifacts/local-room-header-verification.json').write_text(json.dumps(report,indent=2)+'\n');browser.close();print('PASS:',report)

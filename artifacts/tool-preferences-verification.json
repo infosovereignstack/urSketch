@@ -1,0 +1,16 @@
+{
+  "version": "0.30.0",
+  "installed": true,
+  "fourAccessibleTabs": true,
+  "rememberToolsEnabledByDefault": true,
+  "toolChoicesAndCustomPositionsSurviveReload": true,
+  "rememberDisabledResetsNextTurn": true,
+  "strokeDefaultAndReset": true,
+  "allArrangementPresets": true,
+  "themeViewportArrangementChecks": 156,
+  "dragOverCanvasHitTest": true,
+  "settingsFitLaptopAndMobile": true,
+  "dialogMatchesGameBackground": true,
+  "copyAdjacentWithVisibleFeedback": true,
+  "introResetAppliesOnReturnToGame": true
+}

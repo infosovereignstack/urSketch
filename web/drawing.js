@@ -9,10 +9,12 @@ const UrSketchWire={
   }
 };
 /* Replayable drawing tools. The host stores commands; every viewer renders them. */
-function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,onSwitchChat=()=>{}}) {
+function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:6,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
   const ctx=canvas.getContext('2d'), board=document.createElement('canvas');
   board.width=1000;board.height=700;
   const base=board.getContext('2d',{willReadFrequently:true});
+  let restoring=true,toolPrefs=getPrefs(),arrangement=null;
+  function rememberTools(){if(restoring)return;try{if(toolPrefs.rememberTools)localStorage.setItem(storageKey+'.tools',JSON.stringify({revision:toolPrefs.toolsRevision||0,selected,color,width:Number($('width').value),filled}));else localStorage.removeItem(storageKey+'.tools');}catch{}}
   let selected='pen', color='#000000', filled=true, gesture=null, space=false;
   let pending=[],optimistic=new Map(),sending=null,sequence=0,action=0,undoing=false,serverCount=0,serverLast='',serverToken=null;
   let zoom=1,panX=0,panY=0;
@@ -42,7 +44,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     const name=definitions.find(d=>d[0]===next)?.[1]||next;
     $('tool-status').textContent=name+(['rectangle','circle'].includes(next)?(filled?' — filled':' — outline'):'');
     for(const name of ['rectangle','circle']){const svg=$(name)?.querySelector('svg');if(svg)svg.classList.toggle('outline',!filled);}
-    canvas.dataset.tool=selected;preview();repaint();
+    canvas.dataset.tool=selected;preview();repaint();rememberTools();
     if(document.activeElement?.closest('#tool-grid'))$(next)?.focus({preventScroll:true});
   }
   for(const [id,name,key] of definitions){
@@ -52,11 +54,11 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     $('tool-grid').append(b);
   }
   for(const [value,name] of colors){const b=document.createElement('button');b.type='button';b.className='swatch';b.style.background=value;b.title=name;b.dataset.color=value;b.setAttribute('aria-label',name);b.onclick=()=>setColor(value);$('palette').append(b);}
-  function setColor(next){color=next.toLowerCase();for(const b of $('palette').children){const active=b.dataset.color===color;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));}$('custom-color').value=color;$('color-preview').firstElementChild.style.background=color;preview();}
+  function setColor(next){color=next.toLowerCase();for(const b of $('palette').children){const active=b.dataset.color===color;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));}$('custom-color').value=color;$('color-preview').firstElementChild.style.background=color;preview();rememberTools();}
   function brighten(step){const rgb=color.slice(1).match(/../g).map(v=>Math.max(0,Math.min(255,parseInt(v,16)+step)));setColor('#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join(''));}
-  function setWidth(value){$('width').value=Math.max(1,Math.min(40,value));preview();}
+  function setWidth(value){$('width').value=Math.max(1,Math.min(40,value));preview();rememberTools();}
   function preview(){const size=Number($('width').value);$('width-value').value=String(size);const dot=$('brush-preview').firstElementChild;dot.style.width=`${Math.min(26,size)}px`;dot.style.height=`${Math.min(26,size)}px`;dot.style.borderRadius=selected==='eraser'?'0':'50%';dot.style.background=color;dot.style.opacity=selected==='brush'?'.35':'1';}
-  $('width').oninput=preview;$('lighter').onclick=()=>brighten(16);$('darker').onclick=()=>brighten(-16);
+  $('width').oninput=()=>{preview();rememberTools();};$('lighter').onclick=()=>brighten(16);$('darker').onclick=()=>brighten(-16);
   $('color-preview').onclick=()=>{$('advanced-palette').hidden=!$('advanced-palette').hidden;};
   $('custom-color').oninput=e=>setColor(e.target.value);
   function flood(target,x,y,hex){
@@ -135,26 +137,69 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     else if(key==='alt')event.preventDefault();
   }
   document.addEventListener('keydown',keydown);document.addEventListener('keyup',e=>{if(e.code==='Space')space=false;});window.addEventListener('blur',()=>{space=false;gesture=null;repaint();});
-  let dragged=null,dragOffset={x:0,y:0},classicLayout={};
+  let classicLayout={},moving=null,zIndex=1000;
   const palettes=$('drawing-palettes');
-  try{classicLayout=JSON.parse(localStorage.getItem(storageKey+'.classic')||'{}')||{};}catch{}
-  const isClassic=()=>document.body.dataset.layout==='classic';
+  try{if(toolPrefs.rememberTools)classicLayout=JSON.parse(localStorage.getItem(storageKey+'.classic')||'{}')||{};}catch{}
+  // Keep pre-preset arrangements when upgrading from the old draggable palettes.
+  try{const saved=JSON.parse(localStorage.getItem('ursketch.settings.v1')||'{}');if(toolPrefs.rememberTools&&!Object.hasOwn(saved,'toolArrangement')&&Object.keys(classicLayout).length){toolPrefs={...toolPrefs,toolArrangement:'custom'};onArrangementChange('custom');}}catch{}
   function placeClassic(panel,x,y){
-    const box=panel.getBoundingClientRect(),board=canvas.parentElement.getBoundingClientRect();
-    const navigation=document.querySelector('.header-actions'),timer=document.getElementById('timer-dial');
-    const reservedTop=Math.max(2,navigation?.getBoundingClientRect().bottom+8||0,timer?.getBoundingClientRect().bottom+8||0);
-    x=Math.max(2,Math.min(innerWidth-box.width-2,x));y=Math.max(reservedTop,Math.min(innerHeight-box.height-2,y));
-    if(x+box.width>board.left&&x<board.right&&y+box.height>board.top&&y<board.bottom)x=Math.max(2,board.left-box.width-4);
+    panel.classList.add('classic-positioned');const box=panel.getBoundingClientRect();
+    x=Math.max(0,Math.min(Math.max(0,innerWidth-box.width),x));y=Math.max(0,Math.min(Math.max(0,innerHeight-box.height),y));
     panel.classList.add('classic-positioned');panel.style.setProperty('--classic-x',x+'px');panel.style.setProperty('--classic-y',y+'px');
     return {x:x/innerWidth,y:y/innerHeight,rotated:panel.classList.contains('classic-rotated')};
   }
-  function saveClassic(){try{localStorage.setItem(storageKey+'.classic',JSON.stringify(classicLayout));}catch{}}
-  function fitClassic(){if(!isClassic())return;for(const panel of palettes.children){const saved=classicLayout[panel.dataset.palette];if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){panel.classList.toggle('classic-rotated',saved.rotated===true);placeClassic(panel,saved.x*innerWidth,saved.y*innerHeight);}}}
-  document.addEventListener('dragover',e=>{if(isClassic()&&dragged)e.preventDefault();});
-  document.addEventListener('drop',e=>{if(!isClassic()||!dragged)return;e.preventDefault();classicLayout[dragged.dataset.palette]=placeClassic(dragged,e.clientX-dragOffset.x,e.clientY-dragOffset.y);saveClassic();});
-  function saveLayout(){try{localStorage.setItem(storageKey,JSON.stringify([...palettes.children].map(p=>({name:p.dataset.palette,rotated:p.classList.contains('rotated')}))));}catch{}}
-  for(const panel of palettes.children){const grip=panel.querySelector('.palette-grip');grip.ondblclick=()=>{if(isClassic()){const box=panel.getBoundingClientRect();panel.classList.toggle('classic-rotated');classicLayout[panel.dataset.palette]=placeClassic(panel,box.x,box.y);saveClassic();}else{panel.classList.toggle('rotated');saveLayout();}};grip.ondragstart=e=>{dragged=panel;const box=panel.getBoundingClientRect();dragOffset={x:e.clientX-box.left,y:e.clientY-box.top};e.dataTransfer.setData('text/plain',panel.dataset.palette);};grip.ondragend=()=>{dragged=null;if(!isClassic())saveLayout();};panel.ondragover=e=>{e.preventDefault();if(!isClassic()&&dragged&&dragged!==panel){const r=panel.getBoundingClientRect();palettes.insertBefore(dragged,e.clientX<r.left+r.width/2?panel:panel.nextSibling);}};}
-  try{for(const entry of JSON.parse(localStorage.getItem(storageKey)||'[]')){const panel=[...palettes.children].find(p=>p.dataset.palette===entry.name);if(panel){panel.classList.toggle('rotated',!!entry.rotated);palettes.append(panel);}}}catch{}
-  canvas.tabIndex=0;resetBase();repaint();setColor(color);select('pen',{toggle:false});
-  return {render,flushAll,clear,resetView(){setZoom(1);},resetTools(){setColor('#000000');select('pen',{toggle:false});setZoom(1);},fit(){transform();fitClassic();},cancel(){gesture=null;pending=[];optimistic.clear();setZoom(1);repaint();},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
+  function saveClassic(){try{if(toolPrefs.rememberTools)localStorage.setItem(storageKey+'.classic',JSON.stringify(classicLayout));else localStorage.removeItem(storageKey+'.classic');}catch{}}
+  function custom(panel,x,y){
+    for(const other of palettes.children){if(arrangement!=='custom'||!classicLayout[other.dataset.palette]){const box=other.getBoundingClientRect();classicLayout[other.dataset.palette]=placeClassic(other,box.x,box.y);}}
+    classicLayout[panel.dataset.palette]=placeClassic(panel,x,y);arrangement='custom';document.body.dataset.toolArrangement='custom';
+    document.body.style.removeProperty('--tool-info-right');saveClassic();onArrangementChange('custom');
+  }
+  function resetPositions(){for(const panel of palettes.children){panel.classList.remove('classic-positioned','classic-rotated','rotated');panel.style.removeProperty('--classic-x');panel.style.removeProperty('--classic-y');}document.body.style.removeProperty('--tool-info-right');}
+  function fitClassic(){
+    if(!document.body.classList.contains('playing')||!canDraw())return;
+    if(arrangement==='custom'){
+      for(const panel of palettes.children){const saved=classicLayout[panel.dataset.palette];if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){panel.classList.toggle('classic-rotated',saved.rotated===true);placeClassic(panel,saved.x*innerWidth,saved.y*innerHeight);}}
+      return;
+    }
+    if(!['top','bottom'].includes(arrangement))return;
+    const drawingPanel=palettes.querySelector('.drawing-panel'),strokePanel=palettes.querySelector('.stroke-panel'),colorPanel=palettes.querySelector('.color-panel');
+    drawingPanel.classList.add('classic-rotated');
+    if(arrangement==='top'&&document.body.dataset.mobile!=='true'){
+      const stroke=strokePanel.getBoundingClientRect(),drawingBox=drawingPanel.getBoundingClientRect();
+      const pos=placeClassic(drawingPanel,stroke.left-drawingBox.width-10,6);
+      document.body.style.setProperty('--tool-info-right',(innerWidth-pos.x*innerWidth+8)+'px');
+    }else{
+      const board=canvas.parentElement.getBoundingClientRect(),panels=[drawingPanel,strokePanel,colorPanel],gap=8;
+      for(const panel of panels)panel.classList.add('classic-positioned');
+      const rows=[{panels:[],width:0,height:0}],available=Math.max(1,board.width-16);
+      for(const panel of panels){const box=panel.getBoundingClientRect();let row=rows.at(-1);if(row.panels.length&&row.width+gap+box.width>available){row={panels:[],width:0,height:0};rows.push(row);}row.width+=(row.panels.length?gap:0)+box.width;row.height=Math.max(row.height,box.height);row.panels.push(panel);}
+      const height=rows.reduce((n,r)=>n+r.height,0)+gap*(rows.length-1);
+      let y=arrangement==='bottom'?board.bottom-height-10:board.top+8;
+      for(const row of rows){let x=board.left+Math.max(0,(board.width-row.width)/2);for(const panel of row.panels){placeClassic(panel,x,y);x+=panel.getBoundingClientRect().width+gap;}y+=row.height+gap;}
+    }
+  }
+  function configure(prefs){
+    const previous=toolPrefs;toolPrefs={...prefs};
+    if(!previous.rememberTools&&prefs.rememberTools)rememberTools();
+    if(previous.rememberTools&&!prefs.rememberTools){try{localStorage.removeItem(storageKey+'.tools');localStorage.removeItem(storageKey+'.classic');}catch{}}
+    if(arrangement!==prefs.toolArrangement){arrangement=prefs.toolArrangement;document.body.dataset.toolArrangement=arrangement;if(arrangement!=='custom'){resetPositions();classicLayout={};saveClassic();}requestAnimationFrame(fitClassic);}
+  }
+  function resetTools(){
+    restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||6);setZoom(1);restoring=false;
+    classicLayout={};resetPositions();arrangement='default';document.body.dataset.toolArrangement='default';saveClassic();rememberTools();onArrangementChange('default');
+  }
+  function beginTurn(){setZoom(1);if(!toolPrefs.rememberTools){restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||6);restoring=false;}}
+  for(const panel of palettes.children){
+    const grip=panel.querySelector('.palette-grip');grip.draggable=false;
+    grip.ondblclick=()=>{const box=panel.getBoundingClientRect();panel.classList.toggle('classic-rotated');custom(panel,box.x,box.y);};
+    panel.addEventListener('pointerdown',()=>panel.style.zIndex=String(++zIndex));
+    grip.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();const box=panel.getBoundingClientRect();moving={panel,x:e.clientX-box.left,y:e.clientY-box.top,startX:e.clientX,startY:e.clientY,moved:false};grip.setPointerCapture(e.pointerId);};
+    grip.onpointermove=e=>{if(!moving||moving.panel!==panel)return;if(!moving.moved&&Math.hypot(e.clientX-moving.startX,e.clientY-moving.startY)<3)return;moving.moved=true;custom(panel,e.clientX-moving.x,e.clientY-moving.y);};
+    const finish=e=>{if(moving?.panel===panel){moving=null;if(grip.hasPointerCapture(e.pointerId))grip.releasePointerCapture(e.pointerId);}};
+    grip.onpointerup=finish;grip.onpointercancel=finish;
+  }
+  canvas.tabIndex=0;resetBase();repaint();setColor(color);select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||6);
+  try{const saved=toolPrefs.rememberTools&&JSON.parse(localStorage.getItem(storageKey+'.tools')||'null');if(saved&&(saved.revision||0)===(toolPrefs.toolsRevision||0)){filled=saved.filled!==false;if(/^#[0-9a-f]{6}$/i.test(saved.color))setColor(saved.color);if(Number.isFinite(saved.width))setWidth(saved.width);if(definitions.some(d=>d[0]===saved.selected&&!['clear','undo'].includes(d[0])))select(saved.selected,{toggle:false});}}catch{}
+  restoring=false;configure(toolPrefs);
+  return {render,flushAll,clear,resetView(){setZoom(1);},configure,resetTools,beginTurn,fit(){transform();fitClassic();},cancel(){gesture=null;pending=[];optimistic.clear();setZoom(1);repaint();},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
 }
