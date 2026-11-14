@@ -7,7 +7,6 @@ html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palett
 html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name)):active{background:linear-gradient(#d5d5d5,#eee)!important;box-shadow:inset 1px 1px 1px #888!important}
 html:not(.connect-route) body button:disabled{color:#888!important;filter:grayscale(1);cursor:default}
 body.playing[data-layout=classic]{--game-brand-width:150px;--game-brand-height:58px;--nav-left:170px;--nav-width:112px;--info-left:420px;--info-top:5px;--game-header-height:64px}
-body.playing[data-layout=classic].is-artist{--game-header-height:108px}
 body.playing[data-layout=classic] header{height:var(--game-header-height)!important;flex:none}
 body.playing[data-layout=classic] .brand{left:8px;top:2px;width:var(--game-brand-width);height:var(--game-brand-height)}
 #game-version{position:absolute;left:0;top:calc(var(--game-brand-height) - 1px);color:#000;font:6px/8px Verdana,Arial,sans-serif;letter-spacing:0;white-space:nowrap;text-shadow:none}
@@ -20,9 +19,9 @@ body.playing[data-layout=classic] #friends-open{grid-area:2/2}
 body.playing[data-layout=classic] .header-actions #timer-dial{position:fixed;right:9px;top:6px;margin:0;width:42px;height:42px}
 body.playing[data-layout=classic] .room-heading,body.playing[data-layout=classic].is-artist .room-heading{left:var(--info-left)!important;right:70px!important;top:var(--info-top)!important;height:50px}
 body.playing[data-layout=classic] #hint-display{left:var(--info-left);top:45px;right:70px}
-body.playing[data-layout=classic] .color-panel{top:61px}
-body.playing[data-layout=classic] .stroke-panel{top:64px}
-body.playing[data-layout=classic] .drawing-panel{top:84px}
+body.playing[data-layout=classic] .color-panel{top:6px}
+body.playing[data-layout=classic] .stroke-panel{top:9px}
+body.playing[data-layout=classic] .drawing-panel{top:64px}
 #player-profile-dialog{width:min(820px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
 .profile-id-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0;margin:8px 0 14px}
 #player-profile-ship{display:block;flex:1;min-width:0;white-space:nowrap;overflow-wrap:normal;word-break:normal;font:13px/1.5 monospace;user-select:text}
@@ -43,3 +42,20 @@ body.playing[data-layout=classic][data-mobile=true] #round-controls{position:sta
 body.playing[data-layout=classic][data-mobile=true].is-artist #guess-form{flex:1;width:auto;min-width:0}
 
 #friends-dialog .friend-filters button[aria-pressed=true]{background:linear-gradient(#c6d3df,#edf5fb)!important;box-shadow:inset 1px 1px 2px #777!important}
+
+/* Artist controls share the fixed header; taking a turn never shifts the board. */
+body.playing[data-layout=classic].is-artist .room-heading{right:420px!important}
+body.playing[data-layout=classic] #players li{border-bottom:0}
+@media(min-width:701px) and (max-width:1100px){
+ body.playing[data-layout=classic]{--game-brand-width:120px;--game-brand-height:50px;--nav-left:138px;--nav-width:80px;--info-left:320px}
+ body.playing[data-layout=classic] .header-actions :is(#leave,#help,#settings-open,#friends-open){font-size:8px}
+ body.playing[data-layout=classic].is-artist .room-heading{right:320px!important}
+ body.playing[data-layout=classic] .color-panel{right:62px;transform:scale(.75);transform-origin:top right}
+ body.playing[data-layout=classic] .stroke-panel{right:210px;transform:scale(.75);transform-origin:top right}
+}
+@media(max-width:700px){
+ body.playing[data-layout=classic].is-artist .room-heading{right:50px!important}
+ body.playing[data-layout=classic] .color-panel{top:110px}
+ body.playing[data-layout=classic] .stroke-panel{top:110px}
+ body.playing[data-layout=classic] .drawing-panel{top:155px}
+}

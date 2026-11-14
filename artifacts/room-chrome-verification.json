@@ -1,8 +1,11 @@
 {
-  "version": "0.29.0",
+  "version": "0.29.1",
   "installed": true,
   "headerThemeViewportRoleChecks": 273,
   "equalTwoColumnStacks": true,
+  "headerHeightStableAcrossRoles": true,
+  "desktopPalettesShareHeader": true,
+  "playerSeparatorsRemoved": true,
   "largerLogoAndTinyVersion": true,
   "hostAndGuestCanvasBanners": true,
   "membershipNoticesOnlyInChat": true,
