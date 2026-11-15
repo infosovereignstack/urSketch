@@ -77,3 +77,19 @@ body.playing[data-layout=classic][data-tool-arrangement=top].is-artist .room-hea
 body.playing[data-layout=classic][data-mobile=true] .palette-grip{display:block!important;min-width:8px;min-height:14px}
 body.playing[data-layout=classic][data-mobile=true] .palette-panel.classic-positioned .palette-grip{display:block!important}
 body.playing[data-layout=classic][data-mobile=true] .drawing-panel.classic-positioned{width:max-content}
+#game-version{font-size:7px;line-height:8px}
+body.playing[data-layout=classic] .stroke-panel{min-height:46px}
+body.playing[data-layout=classic] .stroke-panel.classic-rotated{min-height:0}
+body.playing[data-layout=classic] .message.rename{color:#f00}
+#free-draw-note{font-size:12px;font-weight:bold;margin-top:3px}
+html:not(.connect-route) body dialog .settings-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+html:not(.connect-route) body dialog .settings-heading>button{width:30px;height:28px;min-height:28px;padding:0;display:grid;place-items:center;line-height:1;flex:none}
+html:not(.connect-route) body dialog .dialog-actions,html:not(.connect-route) body dialog form[method=dialog]{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:16px}
+html:not(.connect-route) body dialog form[method=dialog] button{min-width:80px;min-height:28px;padding:4px 12px;text-align:center}
+html:not(.connect-route) body dialog .settings-heading h2{margin:0}
+html:not(.connect-route) body dialog .dialog-actions button{min-height:28px;min-width:80px;padding:4px 12px;line-height:18px}
+#admin-form>button[type=submit],#close-help{display:block;margin:14px 0 0 auto;min-height:28px;padding:4px 12px}
+body.playing[data-layout=classic] :is(.stroke-panel,.color-panel):not(.classic-rotated){min-height:48px;box-sizing:border-box}
+body.extra-theme #game-version{color:var(--theme-text)}
+#copy-player-ship{display:grid;place-items:center;padding:0}
+@media(min-width:701px){body.playing[data-layout=classic] .stroke-panel:not(.classic-positioned){top:6px}}

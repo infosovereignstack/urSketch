@@ -16,8 +16,9 @@
 +$  state-11  [%11 rooms=(map @t room-v11) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar)]
 +$  state-12  [%12 rooms=(map @t room-v12) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar)]
 +$  state-13  [%13 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar)]
++$  state-14  [%14 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json)]
 --
-=|  state-13
+=|  state-14
 =*  state  -
 ^-  agent:gall
 =<
@@ -30,6 +31,7 @@
   ++  on-save  !>(state)
   ++  on-load
     |=  old=vase
+    =/  v14=(unit state-14)  (mole |.(!<(state-14 old)))
     =/  v13=(unit state-13)  (mole |.(!<(state-13 old)))
     =/  v12=(unit state-12)  (mole |.(!<(state-12 old)))
     =/  v11=(unit state-11)  (mole |.(!<(state-11 old)))
@@ -44,21 +46,22 @@
     =/  v2=(unit state-2)  (mole |.(!<(state-2 old)))
     =/  v1=(unit state-1)  (mole |.(!<(state-1 old)))
     =.  state
-      ?^  v13  u.v13
-      ?^  v12  [%13 (~(run by rooms.u.v12) upgrade-v12:ursketch-game) proxies.u.v12 names.u.v12 leases.u.v12 global-chat.u.v12 avatars.u.v12]
-      ?^  v11  [%13 (~(run by rooms.u.v11) upgrade-v11:ursketch-game) proxies.u.v11 names.u.v11 leases.u.v11 global-chat.u.v11 avatars.u.v11]
-      ?^  v10  [%13 (~(run by rooms.u.v10) migrate-v10:ursketch-game) proxies.u.v10 names.u.v10 leases.u.v10 global-chat.u.v10 avatars.u.v10]
-      ?^  v9  [%13 (~(run by rooms.u.v9) migrate-v10:ursketch-game) proxies.u.v9 names.u.v9 leases.u.v9 global-chat.u.v9 ~]
-      ?^  v8  [%13 (~(run by rooms.u.v8) migrate-v8:ursketch-game) proxies.u.v8 names.u.v8 leases.u.v8 global-chat.u.v8 ~]
-      ?^  v7  [%13 (~(run by rooms.u.v7) migrate-v7:ursketch-game) proxies.u.v7 names.u.v7 leases.u.v7 global-chat.u.v7 ~]
-      ?^  v6  [%13 (~(run by rooms.u.v6) migrate-v6:ursketch-game) proxies.u.v6 names.u.v6 leases.u.v6 global-chat.u.v6 ~]
-      ?^  v5  [%13 (~(run by rooms.u.v5) |=(r=room-v5 (migrate-v5:ursketch-game r now.bowl))) proxies.u.v5 names.u.v5 leases.u.v5 global-chat.u.v5 ~]
-      ?^  v4  [%13 (~(run by rooms.u.v4) |=(r=room-v5 (migrate-v5:ursketch-game r now.bowl))) proxies.u.v4 names.u.v4 leases.u.v4 ~ ~]
-      ?^  v3  [%13 (~(run by rooms.u.v3) migrate-v3:ursketch-game) proxies.u.v3 names.u.v3 leases.u.v3 ~ ~]
-      ?^  v2  [%13 (~(run by rooms.u.v2) migrate-room:ursketch-game) proxies.u.v2 names.u.v2 ~ ~ ~]
-      ?^  v1  [%13 (~(run by rooms.u.v1) migrate-room:ursketch-game) proxies.u.v1 ~ ~ ~ ~]
+      ?^  v14  u.v14
+      ?^  v13  [%14 rooms.u.v13 proxies.u.v13 names.u.v13 leases.u.v13 global-chat.u.v13 avatars.u.v13 ~]
+      ?^  v12  [%14 (~(run by rooms.u.v12) upgrade-v12:ursketch-game) proxies.u.v12 names.u.v12 leases.u.v12 global-chat.u.v12 avatars.u.v12 ~]
+      ?^  v11  [%14 (~(run by rooms.u.v11) upgrade-v11:ursketch-game) proxies.u.v11 names.u.v11 leases.u.v11 global-chat.u.v11 avatars.u.v11 ~]
+      ?^  v10  [%14 (~(run by rooms.u.v10) migrate-v10:ursketch-game) proxies.u.v10 names.u.v10 leases.u.v10 global-chat.u.v10 avatars.u.v10 ~]
+      ?^  v9  [%14 (~(run by rooms.u.v9) migrate-v10:ursketch-game) proxies.u.v9 names.u.v9 leases.u.v9 global-chat.u.v9 ~ ~]
+      ?^  v8  [%14 (~(run by rooms.u.v8) migrate-v8:ursketch-game) proxies.u.v8 names.u.v8 leases.u.v8 global-chat.u.v8 ~ ~]
+      ?^  v7  [%14 (~(run by rooms.u.v7) migrate-v7:ursketch-game) proxies.u.v7 names.u.v7 leases.u.v7 global-chat.u.v7 ~ ~]
+      ?^  v6  [%14 (~(run by rooms.u.v6) migrate-v6:ursketch-game) proxies.u.v6 names.u.v6 leases.u.v6 global-chat.u.v6 ~ ~]
+      ?^  v5  [%14 (~(run by rooms.u.v5) |=(r=room-v5 (migrate-v5:ursketch-game r now.bowl))) proxies.u.v5 names.u.v5 leases.u.v5 global-chat.u.v5 ~ ~]
+      ?^  v4  [%14 (~(run by rooms.u.v4) |=(r=room-v5 (migrate-v5:ursketch-game r now.bowl))) proxies.u.v4 names.u.v4 leases.u.v4 ~ ~ ~]
+      ?^  v3  [%14 (~(run by rooms.u.v3) migrate-v3:ursketch-game) proxies.u.v3 names.u.v3 leases.u.v3 ~ ~ ~]
+      ?^  v2  [%14 (~(run by rooms.u.v2) migrate-room:ursketch-game) proxies.u.v2 names.u.v2 ~ ~ ~ ~]
+      ?^  v1  [%14 (~(run by rooms.u.v1) migrate-room:ursketch-game) proxies.u.v1 ~ ~ ~ ~ ~]
       =/  previous=state-0  !<(state-0 old)
-      [%13 (~(run by rooms.previous) migrate-room:ursketch-game) ~ ~ ~ ~ ~]
+      [%14 (~(run by rooms.previous) migrate-room:ursketch-game) ~ ~ ~ ~ ~ ~]
     on-init
   ++  on-poke
     |=  [=mark =vase]
@@ -91,7 +94,7 @@
 --
 |_  =bowl:gall
 ++  init
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   =.  rooms  (~(run by rooms) resume-turn)
   =/  keys=(list lease-key)
     %-  zing
@@ -124,12 +127,20 @@
   (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp views (welp turns presence)))
 ++  poke
   |=  [=mark =vase]
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   ?+  mark  ~|('unsupported mark' !!)
     %handle-http-request
       =/  req  !<([id=@ta req=inbound-request:eyre] vase)
       ?.  authenticated.req.req
         (respond id.req 303 'text/plain' 'Log into your ship first.')
+      ?:  ?&(=(method.request.req.req 'POST') ?|(=(url.request.req.req '/apps/ursketch/preferences') =(url.request.req.req '/apps/ursketch/profile')))
+        ?.  (lien header-list.request.req.req |=([key=@t value=@t] ?&(=((crip (cass (trip key))) 'x-ursketch-preferences') =(value '1'))))
+          (respond id.req 403 'text/plain' 'Use urSketch to save preferences.')
+        (save-personal id.req url.request.req.req body.request.req.req)
+      ?:  =(url.request.req.req '/apps/ursketch/preferences.js')
+        (respond id.req 200 'application/javascript; charset=utf-8' (cat 3 'window.URSKETCH_SAVED_DATA=' (cat 3 (en:json:html personal-data) ';')))
+      ?:  =(url.request.req.req '/apps/ursketch/preferences')
+        (respond id.req 200 'application/json; charset=utf-8' (en:json:html personal-data))
       ?:  =(url.request.req.req '/apps/ursketch/profile')
         (respond id.req 200 'application/json; charset=utf-8' (en:json:html (obj ~[['name' s+(player-name our.bowl)] ['avatar' (avatar-json our.bowl)]])))
       ?:  =(url.request.req.req '/apps/ursketch/character')
@@ -146,7 +157,11 @@
             =(url.request.req.req '/apps/ursketch')
             =(url.request.req.req '/apps/ursketch/')
           ==
+        ?:  (pref-flag 'skipIntro')
+          (redirect id.req ?:((pref-flag 'skipConnect') '/apps/ursketch/play' '/apps/ursketch/connect'))
         (respond id.req 200 'text/html; charset=utf-8' intro:ursketch-assets)
+      ?:  ?&(=(url.request.req.req '/apps/ursketch/connect') (pref-flag 'skipConnect'))
+        (redirect id.req '/apps/ursketch/play')
       (respond id.req 200 'text/html; charset=utf-8' (index:ursketch-assets our.bowl))
     %json
       =/  j=json  !<(json vase)
@@ -158,9 +173,10 @@
         ?>  =(src.bowl our.bowl)
         =/  request=@t  (text j 'request')
         [~[[%pass /relay/[request] %agent [target %ursketch] %poke %json !>(j)]] state]
+      =/  previous-name=@t  (player-name src.bowl)
       =/  provided=(unit json)  (~(get by p.j) 'name')
       =.  names
-        ?:  ?&(=(src.bowl our.bowl) !=(act 'profile') (~(has by names) our.bowl))  names
+        ?:  ?&(=(src.bowl our.bowl) !=(act 'profile') !=(act 'rename') (~(has by names) our.bowl))  names
         ?~  provided  names
         =/  label=@t  (so:dejs:format u.provided)
         ?>  (lte (met 3 label) 96)
@@ -186,7 +202,18 @@
         [~[global-chat-card] state]
       ?:  =(act 'profile')
         ?>  =(src.bowl our.bowl)
-        [~[lobby-card] state]
+        =/  changed=(list [@t room])
+          ?:  =(previous-name (player-name src.bowl))  ~
+          %+  skim  ~(tap by rooms)
+          |=  [id=@t r=room]
+          (member:ursketch-game r src.bowl)
+        =.  rooms
+          %-  ~(run by rooms)
+          |=  r=room
+          ?:  ?|(=(previous-name (player-name src.bowl)) !(member:ursketch-game r src.bowl))  r
+          (say:ursketch-game r '' (cat 3 previous-name (cat 3 ' is now known as ' (cat 3 (player-name src.bowl) '.'))) 'rename')
+        =/  cards=(list card)  (zing (turn changed |=([id=@t r=room] (publish id))))
+        [(snoc cards lobby-card) state]
       =/  rid=@t  (text j 'room')
       ?>  ?&((gth (lent (trip rid)) 0) (lte (lent (trip rid)) 40))
       ?>  (levy (trip rid) |=(c=@tD ?|(?&((gte c 'a') (lte c 'z')) ?&((gte c '0') (lte c '9')) =(c '-'))))
@@ -227,7 +254,7 @@
       ?:  =(act 'sync')
         [(welp presence ~[(stream-card rid src.bowl %.y)]) state]
       ?:  =(act 'draw')
-        ?>  ?&(?=(%drawing phase.r) =(src.bowl who:(head players.r)) =(token.r (number j 'token')))
+        ?>  ?&(?|(?&(?=(%waiting phase.r) !started.r) ?&(?=(%drawing phase.r) =(src.bowl who:(head players.r)))) =(token.r (number j 'token')))
         =/  raw=(list json)  (array j 'lines')
         ?>  ?&((gth (lent raw) 0) (lte (lent raw) 80))
         =/  start=@ud  (lent lines.r)
@@ -258,11 +285,14 @@
             ?>  (gte (lent players.r) 2)
             ?>  !(gth deadline.r now.bowl)
             (new-game:ursketch-game r now.bowl)
+          %rename
+            ?:  =(previous-name (player-name src.bowl))  r
+            (say:ursketch-game r '' (cat 3 previous-name (cat 3 ' is now known as ' (cat 3 (player-name src.bowl) '.'))) 'rename')
           %hint
             ?>  ?&(?=(%drawing phase.r) is-drawer =(token.r (number j 'token')))
             (hint:ursketch-game r now.bowl)
           %undo
-            ?>  ?&(?=(%drawing phase.r) is-drawer =(token.r (number j 'token')))
+            ?>  ?&(?|(?&(?=(%waiting phase.r) !started.r) ?&(?=(%drawing phase.r) is-drawer)) =(token.r (number j 'token')))
             (undo:ursketch-game r)
           %reset-timer
             ?>  ?&(?=(%drawing phase.r) =(src.bowl owner.r))
@@ -348,7 +378,7 @@
   ==
 ++  watch
   |=  =path
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   ?:  ?=([%http-response *] path)  [~ state]
   ?:  ?=([%proxy @ *] path)
     ?>  =(src.bowl our.bowl)
@@ -377,7 +407,7 @@
   [~[(view-card rid viewer)] state]
 ++  leave
   |=  =path
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   ?.  ?=([%proxy @ *] path)  [~ state]
   ?:  (lien ~(tap by sup.bowl) |=([d=duct who=ship p=(list @ta)] =(p path)))
     [~ state]
@@ -390,7 +420,7 @@
   ~
 ++  agent
   |=  [=wire =sign:agent:gall]
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   ?:  ?=([%proxy @ *] wire)
     ?+  -.sign  [~ state]
       %fact
@@ -419,7 +449,7 @@
   [~[[%give %fact ~[/relay] %json !>(payload)]] state]
 ++  arvo
   |=  [=wire =sign-arvo]
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   ?:  ?=([%presence @ @ ~] wire)
     ?.  ?=([%behn %wake *] sign-arvo)  [~ state]
     (expire i.t.wire (slav %p i.t.t.wire))
@@ -443,7 +473,7 @@
   [cards state]
 ++  fail
   |=  [=term =tang]
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   ~&  tang
   [~ state]
 ++  text
@@ -465,7 +495,7 @@
   p.value
 ++  touch
   |=  [rid=@t who=@p]
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   =/  exists=?  (~(has by leases) [rid who])
   =/  until=@da  (add now.bowl ~m2)
   =.  leases  (~(put by leases) [rid who] until)
@@ -478,7 +508,7 @@
   [%pass /presence/[rid]/[(scot %p who)] %arvo %b %wait (max until (add now.bowl ~s1))]
 ++  expire
   |=  [rid=@t who=@p]
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   =/  until=(unit @da)  (~(get by leases) [rid who])
   ?~  until  [~ state]
   ?:  (gth u.until now.bowl)
@@ -508,11 +538,59 @@
   |=  [rid=@t r=room]
   ^-  card
   [%pass /turn/[rid]/[(scot %ud token.r)] %arvo %b %wait deadline.r]
+++  save-personal
+  |=  [id=@ta url=@t body=(unit octs)]
+  ^-  (quip card state-14)
+  ?~  body  (respond id 400 'text/plain' 'Missing preferences.')
+  ?:  (gth p.u.body 65.536)  (respond id 413 'text/plain' 'Preferences are too large.')
+  =/  decoded=(unit json)  (de:json:html q.u.body)
+  ?~  decoded  (respond id 400 'text/plain' 'Invalid preferences.')
+  ?.  ?=(%o -.u.decoded)  (respond id 400 'text/plain' 'Expected preference updates.')
+  ?:  =(url '/apps/ursketch/profile')
+    =/  j=json  [%o (~(put by (~(put by p.u.decoded) 'action' s+'profile')) 'host' s+(scot %p our.bowl))]
+    =^  cards  state  (poke %json !>(j))
+    =^  reply  state  (respond id 200 'application/json; charset=utf-8' (en:json:html personal-data))
+    [(welp cards reply) state]
+  =/  updates=(list [key=@t value=json])  ~(tap by p.u.decoded)
+  ?>  (lte (lent updates) 64)
+  |-  ^-  (quip card state-14)
+  ?~  updates
+    ?>  ?&((lte ~(wyt by preferences) 128) (lte (met 3 (en:json:html [%o preferences])) 262.144))
+    (respond id 200 'application/json; charset=utf-8' (en:json:html personal-data))
+  ?>  ?&((lte (met 3 key.i.updates) 256) =((cut 3 [0 9] key.i.updates) 'ursketch.'))
+  =.  preferences
+    ?~  value.i.updates  (~(del by preferences) key.i.updates)
+    ?>  ?&(?=(%s -.value.i.updates) (lte (met 3 p.value.i.updates) 32.768))
+    (~(put by preferences) key.i.updates value.i.updates)
+  $(updates t.updates)
+++  personal-data
+  ^-  json
+  (obj ~[['ship' s+(scot %p our.bowl)] ['name' s+(player-name our.bowl)] ['avatar' (avatar-json our.bowl)] ['data' [%o preferences]]])
+++  pref-flag
+  |=  key=@t
+  ^-  ?
+  =/  saved=(unit json)  (~(get by preferences) 'ursketch.settings.v1')
+  ?~  saved  %.n
+  ?.  ?=(%s -.u.saved)  %.n
+  =/  decoded=(unit json)  (de:json:html p.u.saved)
+  ?~  decoded  %.n
+  ?.  ?=(%o -.u.decoded)  %.n
+  =/  value=(unit json)  (~(get by p.u.decoded) key)
+  ?~  value  %.n
+  =([%b %.y] u.value)
+++  redirect
+  |=  [id=@ta destination=@t]
+  ^-  (quip card state-14)
+  :_  state
+  :~  [%give %fact ~[/http-response/[id]] %http-response-header !>([303 ~[['Location' destination] ['Cache-Control' 'no-store']]])]
+      [%give %fact ~[/http-response/[id]] %http-response-data !>(`[0 ''])]
+      [%give %kick ~[/http-response/[id]] ~]
+  ==
 ++  respond
   |=  [id=@ta code=@ud mime=@t body=@t]
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   =/  headers=(list [@t @t])
-    ~[['Content-Type' mime] ['Cache-Control' 'no-store'] ['X-Content-Type-Options' 'nosniff']]
+    ~[['Content-Type' mime] ['Cache-Control' 'no-store'] ['X-Content-Type-Options' 'nosniff'] ['Cross-Origin-Resource-Policy' 'same-origin']]
   =.  headers
     ?:  =(303 code)  [['Location' '/~/login?redirect=/apps/ursketch'] headers]
     headers
@@ -523,7 +601,7 @@
   ==
 ++  respond-media
   |=  [id=@ta mime=@t etag=@t body=octs]
-  ^-  (quip card state-13)
+  ^-  (quip card state-14)
   =/  headers=(list [@t @t])
     :~  ['Content-Type' mime]
         ['Cache-Control' 'private, max-age=31536000, immutable']
@@ -669,6 +747,8 @@
       ['artistName' s+(player-name artist.r)]
       ['phase' s+phase.r]
       ['started' b+started.r]
+      ['freeDraw' b+?&(?=(%waiting phase.r) !started.r)]
+      ['profileUpdates' b+%.y]
       ['turn' (numb turn.r)]
       ['rounds' (numb rounds.r)]
       ['capacity' (numb 25)]

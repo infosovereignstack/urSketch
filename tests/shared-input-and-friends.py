@@ -9,6 +9,8 @@ code=re.search(r'[a-z]{6}(?:-[a-z]{6}){3}',json.load(urllib.request.urlopen(r,ti
 with sync_playwright() as p:
  b=p.chromium.launch();c=b.new_context(viewport={'width':1280,'height':720});assert c.request.post('http://127.0.0.1/~/login',form={'password':code}).ok;code=None
  current=c.request.get('http://127.0.0.1/apps/ursketch/play').text();ship=re.search(r"window.URSKETCH_SHIP='([^']+)'",current).group(1)
+ from ship_store_fixture import isolate_preferences
+ isolate_preferences(c,ship)
  if not installed:c.route('**/apps/ursketch/play',lambda route:route.fulfill(content_type='text/html',body=build['html'].replace('URSKETCH_SHIP_VALUE',json.dumps(ship))))
  else:assert (ROOT/'web/social.js').read_text() in current
  def media(route):
@@ -48,6 +50,6 @@ with sync_playwright() as p:
  page.evaluate('renderRoom({...view,players:[view.players[1],view.players[0]]})');expect(page.locator('#guess')).to_be_disabled();page.locator('#select-chat-chat').click();expect(page.locator('#guess')).to_be_enabled();page.locator('#guess').fill('artist chat');page.locator('#guess').press('Enter');expect(page.locator('#guess')).to_have_value('');assert page.evaluate('sent.pop().action')=='chat'
  assert page.locator('#guess').evaluate('e=>{const a=e.getBoundingClientRect(),b=document.getElementById("round-controls").getBoundingClientRect();return a.right<=b.left;}')
  page.screenshot(path=str(ROOT/'artifacts/shared-room-input.png'))
- page.evaluate('state=null;roomId="";localStorage.removeItem(recoveryKey)');assert not errors,errors
+ page.evaluate('state=null;roomId="";UrSketchStore.removeItem(recoveryKey)');assert not errors,errors
  result={'version':build['VERSION'],'installed':installed,'oneComposer':True,'separateDrafts':True,'selectedChannelRoutesSubmission':True,'artistCanChat':True,'tagsFilterDefaultsToUrSketch':True,'profileAvatarOnlyInProfile':True,'presenceJoinAndExpiry':True,'sameRoomJoinDisabled':True,'loungeInviteAndExternalArrows':True,'thirtyCharacterThemeViewportChecks':checks}
  (ROOT/'artifacts/shared-input-friends-verification.json').write_text(json.dumps(result,indent=2)+'\n');print('PASS:',result);b.close()

@@ -12,6 +12,8 @@ with sync_playwright() as p:
     assert context.request.post('http://127.0.0.1/~/login',form={'password':code}).ok;code=None
     current=context.request.get('http://127.0.0.1/apps/ursketch/play').text()
     ship=re.search(r"window.URSKETCH_SHIP='([^']+)'",current).group(1)
+    from ship_store_fixture import isolate_preferences
+    isolate_preferences(context,ship)
     html=build['html'].replace('URSKETCH_SHIP_VALUE',json.dumps(ship))
     installed=os.environ.get('URSKETCH_INSTALLED')=='1'
     if installed:assert (ROOT/'web/social.js').read_text() in current,'Installed DM client differs from source'
@@ -33,14 +35,14 @@ with sync_playwright() as p:
     # Friends are a local UI fixture, not a change to the comet's Pals records.
     page.evaluate("""async()=>{
       await social.start();
-      for(const [id,handler] of api.handlers)api.handlers.set(id,data=>data.kind==='friends'?undefined:handler(data));
-      window.dmFixture=createSocial({self:SELF,perform:async()=>{},unsubscribe:async()=>{},profile:()=>({name:SELF,avatar:null}),inspect:()=>{},notify:toast,join:async()=>{},subscribe:async receive=>{receive({kind:'friends',peers:['~nec','~bud'].map(ship=>({ship,name:ship,stage:'friend',tags:['urSketch'],avatar:null}))});return 999999;}});
-      await dmFixture.start();
+      const fixture={kind:'friends',peers:['~nec','~bud'].map(ship=>({ship,name:ship,stage:'friend',tags:['urSketch'],avatar:null}))};
+      for(const [id,handler] of api.handlers){try{handler(fixture);}catch{}api.handlers.set(id,data=>data.kind==='friends'?undefined:handler(data));}
     }""")
     page.locator('#browser-friends').click();results=[]
     for target in ['~nec','~bud','~nec']:
         button=page.locator(f'.friend-row[data-ship="{target}"] .friend-dm')
         with page.expect_popup() as opening:button.click()
+        assert button.inner_text().strip()=='DM' and 'friend-pulse' not in (button.get_attribute('class') or '')
         tab=opening.value
         for attempt in range(6):
             try:

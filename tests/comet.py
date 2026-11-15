@@ -51,6 +51,11 @@ with sync_playwright() as p:
             asset=next(a for a in render['assets'].values() if route.request.url.endswith(a['url']))
             route.fulfill(status=200,content_type=asset['mime'],body=asset['data'])
         page.route('**/apps/ursketch/media/**',preview_media)
+    current=context.request.get('http://127.0.0.1/apps/ursketch/play').text()
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from ship_store_fixture import isolate_preferences
+    isolate_preferences(context,re.search(r"window.URSKETCH_SHIP='([^']+)'",current).group(1))
     page.set_viewport_size({'width':1280,'height':720})
     response = page.goto('http://127.0.0.1/apps/ursketch/connect')
     if not preview:
@@ -94,7 +99,7 @@ with sync_playwright() as p:
     # The full ship ID is valid, including a comet longer than the old 24-char limit.
     page.locator('#connect-submit').click();page.wait_for_url('**/apps/ursketch/play')
     expect(page.locator('#profile-current')).to_have_text('Playing as '+initial_name)
-    page.locator('.player-summary a').click();page.wait_for_url('**/apps/ursketch/connect')
+    page.locator('.player-summary a').click();page.wait_for_url('**/apps/ursketch/connect*')
     expect(page.locator('#player-name')).to_have_value(initial_name)
     page.locator('#player-name').fill(initial_name)
     page.locator('#connect-submit').click();page.wait_for_url('**/apps/ursketch/play')

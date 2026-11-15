@@ -34,7 +34,6 @@ async function openGroupsDm(ship){
     const input=[...doc.querySelectorAll('input')].find(e=>visible(e)&&e.placeholder==='Filter by nickname or id');
     return input&&input.value===ship&&exact(input.closest('[role=dialog]')||doc,ship);
   })).click();
-  await wait(doc=>tab.location.pathname===path&&composer(doc));
   return tab;
 }
 const URSKETCH_LOUNGE_GROUP='~sarhut/v1ptuanl';
@@ -69,8 +68,8 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
   const openingDms=new Set(),joiningFriends=new Set();
   const arrow=()=>{const el=node('span','external-arrow');el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 11 1M2 1h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter"/></svg>';return el;};
   function dmButton(p){
-    const b=node('button','friend-dm',openingDms.has(p.ship)?'Opening DM…':'DM');b.type='button';if(!openingDms.has(p.ship))b.append(' ',arrow());b.disabled=openingDms.has(p.ship);b.classList.toggle('friend-pulse',b.disabled);b.setAttribute('aria-label',`DM ${p.name||p.ship} in Groups`);
-    b.onclick=async()=>{if(openingDms.has(p.ship))return;openingDms.add(p.ship);b.disabled=true;b.textContent='Opening DM…';b.classList.add('friend-pulse');try{await openGroupsDm(p.ship);}catch(error){notify(error.message);}finally{openingDms.delete(p.ship);signature='';render();}};
+    const b=node('button','friend-dm','DM');b.type='button';b.append(' ',arrow());b.setAttribute('aria-label',`DM ${p.name||p.ship} in Groups`);
+    b.onclick=()=>{if(openingDms.has(p.ship))return;openingDms.add(p.ship);void openGroupsDm(p.ship).catch(error=>notify(error.message)).finally(()=>openingDms.delete(p.ship));};
     return b;
   }
   function profileButton(p){const b=node('button','friend-name',p.name||p.ship);b.type='button';b.title='View profile: '+(p.name||p.ship);b.setAttribute('aria-label','View profile: '+(p.name||p.ship));b.onclick=()=>{$('friends-dialog').close();inspect(p);};return b;}

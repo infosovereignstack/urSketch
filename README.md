@@ -599,3 +599,15 @@ each drawing turn with the black pen and your default stroke width. Visual
 Default, Top and Bottom presets sit beside a Custom indicator for manual
 arrangements. All palette grips support mouse/touch movement over the canvas
 and rotation, with positions constrained only by the browser window.
+
+## Ship preferences and shared pre-game drawing (0.31.0)
+
+Settings, player/character choices, drawing preferences and previous-room
+references are saved on the player's ship and restored on other devices.
+Existing browser values migrate without replacing saved ship values. General
+settings can skip either opening page, change the display name, restore the
+Urbit ID, or open character editing.
+
+Updated room hosts offer a shared vector canvas before the first game. The
+host's Start clears it and restores the normal drawing turn. Older hosts keep
+their existing pre-game behavior. Rename notices appear in Chat only.

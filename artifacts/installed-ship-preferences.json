@@ -1,0 +1,8 @@
+{
+  "version": "0.31.0",
+  "installed": true,
+  "authenticatedPrivatePreferencesApi": true,
+  "privateBootstrapScript": true,
+  "installedShipStoreMatchesSource": true,
+  "preferenceWritesDuringCheck": 0
+}

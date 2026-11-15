@@ -47,3 +47,10 @@
 #settings-dialog #default-stroke-width{appearance:none;height:24px;background:repeating-linear-gradient(90deg,#888 0 1px,transparent 1px 4px) top/100% 6px no-repeat}
 #default-stroke-width::-webkit-slider-thumb{appearance:none;width:10px;height:20px;border:1px solid #7d9db9;background:linear-gradient(90deg,#b5d3eb,#e9f5ff,#96b9d8);border-radius:4px}
 #default-stroke-width::-moz-range-thumb{width:10px;height:20px;border:1px solid #7d9db9;background:linear-gradient(90deg,#b5d3eb,#e9f5ff,#96b9d8);border-radius:4px}
+.settings-footer-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#settings-dialog .settings-footer button{min-height:28px;min-width:112px;padding:4px 12px;text-align:center;line-height:18px}
+#settings-dialog .settings-heading>button{display:grid;place-items:center;width:30px;height:28px;padding:0;line-height:1}
+.settings-name-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#settings-dialog .settings-name-controls input{flex:1;min-width:160px;width:auto;max-width:360px}
+#settings-dialog .settings-name-controls button{min-height:30px;min-width:100px;padding:5px 10px}
+@media(max-width:600px){#settings-dialog .settings-footer{flex-wrap:wrap}.settings-footer-actions{gap:8px}#settings-dialog .settings-footer button{min-width:98px}#settings-dialog .settings-name-controls input{flex-basis:100%;max-width:none}}

@@ -14,7 +14,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   board.width=1000;board.height=700;
   const base=board.getContext('2d',{willReadFrequently:true});
   let restoring=true,toolPrefs=getPrefs(),arrangement=null;
-  function rememberTools(){if(restoring)return;try{if(toolPrefs.rememberTools)localStorage.setItem(storageKey+'.tools',JSON.stringify({revision:toolPrefs.toolsRevision||0,selected,color,width:Number($('width').value),filled}));else localStorage.removeItem(storageKey+'.tools');}catch{}}
+  function rememberTools(){if(restoring)return;try{if(toolPrefs.rememberTools)UrSketchStore.setItem(storageKey+'.tools',JSON.stringify({revision:toolPrefs.toolsRevision||0,selected,color,width:Number($('width').value),filled}));else UrSketchStore.removeItem(storageKey+'.tools');}catch{}}
   let selected='pen', color='#000000', filled=true, gesture=null, space=false;
   let pending=[],optimistic=new Map(),sending=null,sequence=0,action=0,undoing=false,serverCount=0,serverLast='',serverToken=null;
   let zoom=1,panX=0,panY=0;
@@ -115,7 +115,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   window.addEventListener('blur',()=>{gesture=null;space=false;repaint();});
   canvas.ondblclick=()=>{if(selected==='zoom')setZoom(1);};
   setInterval(()=>{if(gesture?.tool==='spray'&&canDraw())queue(command('spray',gesture.last,gesture.last));},80);
-  function flush(){if(sending)return sending;if(!pending.length)return Promise.resolve();if(!canDraw()){pending=[];optimistic.clear();repaint();return Promise.resolve();}const batch=pending.splice(0,80);sending=send('draw',{lines:batch}).catch(e=>{pending=[];optimistic.clear();repaint();error(e);}).finally(()=>{sending=null;});return sending;}
+  function flush(){if(sending)return sending;if(!pending.length)return Promise.resolve();if(!canDraw()){pending=[];optimistic.clear();repaint();return Promise.resolve();}const batch=pending.splice(0,80),batchToken=serverToken;sending=send('draw',{lines:batch}).catch(e=>{if(serverToken===batchToken){pending=[];optimistic.clear();repaint();error(e);}}).finally(()=>{sending=null;});return sending;}
   async function flushAll(){while(pending.length||sending)await flush();}
   async function clear(useColor){if(!canDraw())return;action++;await flushAll();const l=command('clear',{x:0,y:0},{x:1000,y:700});l.color=useColor?color:'#ffffff';queue(l);await flushAll();}
   async function undo(){if(!canDraw()||undoing)return;undoing=true;gesture=null;try{await flushAll();await send('undo',{});}finally{undoing=false;}}
@@ -139,16 +139,16 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   document.addEventListener('keydown',keydown);document.addEventListener('keyup',e=>{if(e.code==='Space')space=false;});window.addEventListener('blur',()=>{space=false;gesture=null;repaint();});
   let classicLayout={},moving=null,zIndex=1000;
   const palettes=$('drawing-palettes');
-  try{if(toolPrefs.rememberTools)classicLayout=JSON.parse(localStorage.getItem(storageKey+'.classic')||'{}')||{};}catch{}
+  try{if(toolPrefs.rememberTools)classicLayout=JSON.parse(UrSketchStore.getItem(storageKey+'.classic')||'{}')||{};}catch{}
   // Keep pre-preset arrangements when upgrading from the old draggable palettes.
-  try{const saved=JSON.parse(localStorage.getItem('ursketch.settings.v1')||'{}');if(toolPrefs.rememberTools&&!Object.hasOwn(saved,'toolArrangement')&&Object.keys(classicLayout).length){toolPrefs={...toolPrefs,toolArrangement:'custom'};onArrangementChange('custom');}}catch{}
+  try{const saved=JSON.parse(UrSketchStore.getItem('ursketch.settings.v1')||'{}');if(toolPrefs.rememberTools&&!Object.hasOwn(saved,'toolArrangement')&&Object.keys(classicLayout).length){toolPrefs={...toolPrefs,toolArrangement:'custom'};onArrangementChange('custom');}}catch{}
   function placeClassic(panel,x,y){
     panel.classList.add('classic-positioned');const box=panel.getBoundingClientRect();
     x=Math.max(0,Math.min(Math.max(0,innerWidth-box.width),x));y=Math.max(0,Math.min(Math.max(0,innerHeight-box.height),y));
     panel.classList.add('classic-positioned');panel.style.setProperty('--classic-x',x+'px');panel.style.setProperty('--classic-y',y+'px');
     return {x:x/innerWidth,y:y/innerHeight,rotated:panel.classList.contains('classic-rotated')};
   }
-  function saveClassic(){try{if(toolPrefs.rememberTools)localStorage.setItem(storageKey+'.classic',JSON.stringify(classicLayout));else localStorage.removeItem(storageKey+'.classic');}catch{}}
+  function saveClassic(){try{if(toolPrefs.rememberTools)UrSketchStore.setItem(storageKey+'.classic',JSON.stringify(classicLayout));else UrSketchStore.removeItem(storageKey+'.classic');}catch{}}
   function custom(panel,x,y){
     for(const other of palettes.children){if(arrangement!=='custom'||!classicLayout[other.dataset.palette]){const box=other.getBoundingClientRect();classicLayout[other.dataset.palette]=placeClassic(other,box.x,box.y);}}
     classicLayout[panel.dataset.palette]=placeClassic(panel,x,y);arrangement='custom';document.body.dataset.toolArrangement='custom';
@@ -181,7 +181,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   function configure(prefs){
     const previous=toolPrefs;toolPrefs={...prefs};
     if(!previous.rememberTools&&prefs.rememberTools)rememberTools();
-    if(previous.rememberTools&&!prefs.rememberTools){try{localStorage.removeItem(storageKey+'.tools');localStorage.removeItem(storageKey+'.classic');}catch{}}
+    if(previous.rememberTools&&!prefs.rememberTools){try{UrSketchStore.removeItem(storageKey+'.tools');UrSketchStore.removeItem(storageKey+'.classic');}catch{}}
     if(arrangement!==prefs.toolArrangement){arrangement=prefs.toolArrangement;document.body.dataset.toolArrangement=arrangement;if(arrangement!=='custom'){resetPositions();classicLayout={};saveClassic();}requestAnimationFrame(fitClassic);}
   }
   function resetTools(){
@@ -199,7 +199,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     grip.onpointerup=finish;grip.onpointercancel=finish;
   }
   canvas.tabIndex=0;resetBase();repaint();setColor(color);select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||6);
-  try{const saved=toolPrefs.rememberTools&&JSON.parse(localStorage.getItem(storageKey+'.tools')||'null');if(saved&&(saved.revision||0)===(toolPrefs.toolsRevision||0)){filled=saved.filled!==false;if(/^#[0-9a-f]{6}$/i.test(saved.color))setColor(saved.color);if(Number.isFinite(saved.width))setWidth(saved.width);if(definitions.some(d=>d[0]===saved.selected&&!['clear','undo'].includes(d[0])))select(saved.selected,{toggle:false});}}catch{}
+  try{const saved=toolPrefs.rememberTools&&JSON.parse(UrSketchStore.getItem(storageKey+'.tools')||'null');if(saved&&(saved.revision||0)===(toolPrefs.toolsRevision||0)){filled=saved.filled!==false;if(/^#[0-9a-f]{6}$/i.test(saved.color))setColor(saved.color);if(Number.isFinite(saved.width))setWidth(saved.width);if(definitions.some(d=>d[0]===saved.selected&&!['clear','undo'].includes(d[0])))select(saved.selected,{toggle:false});}}catch{}
   restoring=false;configure(toolPrefs);
   return {render,flushAll,clear,resetView(){setZoom(1);},configure,resetTools,beginTurn,fit(){transform();fitClassic();},cancel(){gesture=null;pending=[];optimistic.clear();setZoom(1);repaint();},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
 }

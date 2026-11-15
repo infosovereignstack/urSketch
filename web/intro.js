@@ -106,7 +106,7 @@
   $('intro-instructions').onclick=()=>{resumeHelp=!visualPaused;void setVisualPaused(true);$('intro-help').showModal();};
   $('intro-help').addEventListener('close',()=>{if(resumeHelp)void setVisualPaused(!!prefs.reduceMotion||systemMotion.matches);});
   function leave(){leaving=true;video.pause();music.pause();}
-  play.addEventListener('click',leave);$('intro-fallback').addEventListener('click',leave);
+  play.addEventListener('click',event=>{event.preventDefault();leave();void UrSketchStore.flush().then(()=>location.assign(preferences.values.skipConnect?'/apps/ursketch/play':'/apps/ursketch/connect')).catch(()=>{status('Your ship could not save the settings. Please retry.');leaving=false;});});$('intro-fallback').addEventListener('click',leave);
   document.addEventListener('visibilitychange',async()=>{if(document.hidden){video.pause();music.pause();}else{if(pendingMusic)await pendingMusic;refreshPrefs();if(!visualPaused)void setVisualPaused(false);}});
   window.addEventListener('storage',event=>{if(event.key===settingsKey)refreshPrefs();});
   window.addEventListener('pagehide',event=>{leave();if(!event.persisted&&videoUrl)URL.revokeObjectURL(videoUrl);});

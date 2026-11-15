@@ -1,0 +1,14 @@
+{
+  "version": "0.31.0",
+  "twoNativeShips": true,
+  "privateAuthenticatedPreferences": true,
+  "freshDeviceRestoresSettingsToolsCharacterAndRoom": true,
+  "staleBrowserCannotOverrideShip": true,
+  "sharedCanvasBeforeStart": true,
+  "freeDrawClearsOnStart": true,
+  "drawingPermissionsAfterStart": true,
+  "localAndRemoteRenameNoticesOnlyInChat": true,
+  "shipEnforcesPageSkipFlags": true,
+  "equalPaletteHeights": true,
+  "alignedSettingsActions": true
+}

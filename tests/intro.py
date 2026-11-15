@@ -16,6 +16,9 @@ if PREVIEW:
 def authenticate(context):assert context.request.post(ORIGIN+'/~/login',form={'password':code()}).ok
 def prepare(context):
  authenticate(context)
+ current=context.request.get(ORIGIN+'/apps/ursketch/play').text();ship=re.search(r"window.URSKETCH_SHIP='([^']+)'",current).group(1)
+ from ship_store_fixture import isolate_preferences
+ isolate_preferences(context,ship)
  if render:
   current=context.request.get(ORIGIN+'/apps/ursketch/play').text();ship=re.search(r"window.URSKETCH_SHIP='([^']+)'",current).group(1)
   context.route('**/apps/ursketch',lambda route:route.fulfill(status=200,content_type='text/html',body=render['intro']))
@@ -103,7 +106,7 @@ with sync_playwright() as p:
  assert abs(song(page,'music.volume')-1)<.01
  page.locator('#theme-song-quarter').check();assert abs(song(page,'music.volume')-.25)<.01
  page.locator('#theme-song-disabled').check();assert song(page,'music.paused')
- assert page.evaluate("JSON.parse(localStorage.getItem('ursketch.settings.v1')).themeDisabled")
+ assert page.evaluate("JSON.parse(UrSketchStore.getItem('ursketch.settings.v1')).themeDisabled")
  page.screenshot(path=str(ROOT/'artifacts/intro-settings.png'))
  page.locator('#settings-close').click()
  for width,height in [(1024,600),(390,844),(320,568)]:fit(page,width,height)
@@ -114,7 +117,7 @@ with sync_playwright() as p:
  page.goto(ORIGIN+'/apps/ursketch');page.wait_for_function('!testAudios[0].paused && testAudios[0].currentTime>0')
  assert abs(song(page,'music.volume')-.25)<.01
  # Preferences changed in the game must be re-applied after back/forward-cache restoration.
- page.evaluate("()=>{const s=JSON.parse(localStorage.getItem('ursketch.settings.v1'));s.themeDisabled=true;localStorage.setItem('ursketch.settings.v1',JSON.stringify(s));window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));}")
+ page.evaluate("()=>{const s=JSON.parse(UrSketchStore.getItem('ursketch.settings.v1'));s.themeDisabled=true;UrSketchStore.setItem('ursketch.settings.v1',JSON.stringify(s));window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));}")
  assert song(page,'music.paused');page.locator('#settings-open').click();page.locator('#tab-sound').click();expect(page.locator('#theme-song-disabled')).to_be_checked();page.locator('#settings-close').click()
  # Disable means no automatic music request, including on a fresh intro page.
  disabled=browser.new_context();prepare(disabled);disabled.add_init_script("localStorage.setItem('ursketch.settings.v1',JSON.stringify({themeDisabled:true}))")
