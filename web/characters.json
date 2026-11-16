@@ -65,6 +65,15 @@
         "y": 35,
         "width": 471.34,
         "height": 364.92
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "asset": "characters/body/pink.svg",
+        "x": 0,
+        "y": 35,
+        "width": 471.34,
+        "height": 364.92
       }
     ],
     "face": [
@@ -157,6 +166,15 @@
         "y": 157,
         "width": 294.49,
         "height": 209.2
+      },
+      {
+        "id": "arlene",
+        "label": "Arlene",
+        "asset": "characters/face/arlene.svg",
+        "x": 109.3,
+        "y": 180,
+        "width": 221.40307,
+        "height": 247.92396
       }
     ],
     "hat": [
@@ -253,6 +271,15 @@
         "y": 23.2,
         "width": 141.05,
         "height": 176.8
+      },
+      {
+        "id": "nerd-glasses",
+        "label": "Nerd Glasses",
+        "asset": "characters/hat/nerd-glasses.svg",
+        "x": 90,
+        "y": 210,
+        "width": 260,
+        "height": 124.61188
       }
     ]
   }

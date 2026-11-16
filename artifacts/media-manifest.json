@@ -95,6 +95,12 @@
     "bytes": 8801,
     "sha256": "ccdbff6cf1e0f4798f73acbbe2e7540499353ed0bb27842603fbc732fc680f20"
   },
+  "characters/body/pink.svg": {
+    "url": "/apps/ursketch/media/1d174097fe51d45e/characters/body/pink.svg",
+    "mime": "image/svg+xml",
+    "bytes": 2589,
+    "sha256": "1d174097fe51d45ec3f5b1e07774c0a6e1ca15ca11387a0b33a5b01f4d2c9a46"
+  },
   "characters/body/white.svg": {
     "url": "/apps/ursketch/media/9e158edf65370425/characters/body/white.svg",
     "mime": "image/svg+xml",
@@ -106,6 +112,12 @@
     "mime": "image/svg+xml",
     "bytes": 1222,
     "sha256": "3956118106603b65265d77d30cdf3835cf7aaf9f77717df51987c08c5f8c5193"
+  },
+  "characters/face/arlene.svg": {
+    "url": "/apps/ursketch/media/6c7b73e51002e384/characters/face/arlene.svg",
+    "mime": "image/svg+xml",
+    "bytes": 6683,
+    "sha256": "6c7b73e51002e38428789d13392e54863bcb32f69334e7badd20454d00081f7b"
   },
   "characters/face/excited.svg": {
     "url": "/apps/ursketch/media/40e2e7105eb6bf0b/characters/face/excited.svg",
@@ -202,6 +214,12 @@
     "mime": "image/svg+xml",
     "bytes": 1555,
     "sha256": "78bcc8ea5c85198648c78879f9da8227e2b210e2c1fc2d5205e62449ee924695"
+  },
+  "characters/hat/nerd-glasses.svg": {
+    "url": "/apps/ursketch/media/a46feccff3a3e56a/characters/hat/nerd-glasses.svg",
+    "mime": "image/svg+xml",
+    "bytes": 895,
+    "sha256": "a46feccff3a3e56a3022fc1295d86983c6957017114b1724c19a44c52f005a03"
   },
   "characters/hat/party-hat.svg": {
     "url": "/apps/ursketch/media/f2529c4cbb7f0181/characters/hat/party-hat.svg",
