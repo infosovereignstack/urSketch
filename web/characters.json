@@ -87,6 +87,15 @@
         "height": 129.9
       },
       {
+        "id": "garfield",
+        "label": "Garfield",
+        "asset": "characters/face/garfield.svg",
+        "x": 92.695,
+        "y": 180,
+        "width": 254.61,
+        "height": 204.52934
+      },
+      {
         "id": "mischief",
         "label": "Mischief",
         "asset": "characters/face/mischief.svg",

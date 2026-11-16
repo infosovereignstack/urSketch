@@ -113,6 +113,12 @@
     "bytes": 3365,
     "sha256": "40e2e7105eb6bf0ba4b7c31bb8a7cfb5461aea18af762783b7f69edcbf06e8ca"
   },
+  "characters/face/garfield.svg": {
+    "url": "/apps/ursketch/media/5ca143ca6428cd7d/characters/face/garfield.svg",
+    "mime": "image/svg+xml",
+    "bytes": 6376,
+    "sha256": "5ca143ca6428cd7d0908840bee4390716541f070dd0c5df7ece59e1474abfa3e"
+  },
   "characters/face/mischief.svg": {
     "url": "/apps/ursketch/media/ee1c727eb5b88ebf/characters/face/mischief.svg",
     "mime": "image/svg+xml",

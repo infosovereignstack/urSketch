@@ -41,6 +41,8 @@
     `['image/svg+xml' '"3956118106603b65265d77d30cdf3835cf7aaf9f77717df51987c08c5f8c5193"' /['media']/['characters']/['face']/['alien']/['svg']]
   ?:  =(url '/apps/ursketch/media/40e2e7105eb6bf0b/characters/face/excited.svg')
     `['image/svg+xml' '"40e2e7105eb6bf0ba4b7c31bb8a7cfb5461aea18af762783b7f69edcbf06e8ca"' /['media']/['characters']/['face']/['excited']/['svg']]
+  ?:  =(url '/apps/ursketch/media/5ca143ca6428cd7d/characters/face/garfield.svg')
+    `['image/svg+xml' '"5ca143ca6428cd7d0908840bee4390716541f070dd0c5df7ece59e1474abfa3e"' /['media']/['characters']/['face']/['garfield']/['svg']]
   ?:  =(url '/apps/ursketch/media/ee1c727eb5b88ebf/characters/face/mischief.svg')
     `['image/svg+xml' '"ee1c727eb5b88ebf3e1e27c74c8a769acb936f5c67879d2f16e2e6e582d72997"' /['media']/['characters']/['face']/['mischief']/['svg']]
   ?:  =(url '/apps/ursketch/media/3e2169ab9970d634/characters/face/neutral.svg')

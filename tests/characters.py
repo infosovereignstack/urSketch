@@ -26,7 +26,7 @@ with sync_playwright() as p:
    page.locator(f'[data-character-part={part}][data-step="1"]').click()
  page.wait_for_timeout(200);page.screenshot(path=str(ROOT/'artifacts/character-connect-reference.png'))
  # Every supplied layer is browser-decodable and cycles back to the same stable ID.
- for part,count in [('body',6),('face',9),('hat',11)]:
+ for part,count in [('body',6),('face',len(json.loads((ROOT/'web/characters.json').read_text())['parts']['face'])),('hat',11)]:
   before=page.evaluate('(part)=>characterBuilder.value[part]',part)
   for i in range(count):
    page.locator(f'[data-character-part={part}][data-step="1"]').click()
@@ -62,5 +62,5 @@ with sync_playwright() as p:
  g.evaluate("async room=>{await browse('~zod');await joinRoom(room)}",arg=rid);expect(g.locator('#game')).to_be_visible(timeout=30000);g.wait_for_function("(avatar)=>state.players.some(p=>p.name==='Cat Tester' && JSON.stringify(p.avatar)===JSON.stringify(avatar))",arg=expected)
  for q in (g,page):q.locator('#leave').click();expect(q.locator('#lobby')).to_be_visible()
  assert not errors,errors
- (ROOT/'artifacts/character-verification.json').write_text(json.dumps({'bodyCount':6,'faceCount':9,'hatCount':10,'noHatOption':True,'allSVGsDecode':True,'stableIDs':True,'shipPersistenceAcrossBrowsers':True,'futureIDsPreserved':True,'noAutomaticRoomSearch':True,'peerAvatarPropagation':True,'laptopAndPhoneFit':True},indent=2)+'\n')
+ (ROOT/'artifacts/character-verification.json').write_text(json.dumps({'bodyCount':6,'faceCount':len(json.loads((ROOT/'web/characters.json').read_text())['parts']['face']),'hatCount':10,'noHatOption':True,'allSVGsDecode':True,'stableIDs':True,'shipPersistenceAcrossBrowsers':True,'futureIDsPreserved':True,'noAutomaticRoomSearch':True,'peerAvatarPropagation':True,'laptopAndPhoneFit':True},indent=2)+'\n')
  browser.close();print('PASS: layered SVGs, all parts, stable/future IDs, ship persistence across browsers, no automatic room discovery, peer propagation and screen fit')
