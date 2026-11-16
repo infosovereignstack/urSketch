@@ -74,6 +74,42 @@
         "y": 35,
         "width": 471.34,
         "height": 364.92
+      },
+      {
+        "id": "siamese",
+        "label": "Siamese",
+        "asset": "characters/body/siamese.svg",
+        "x": 0,
+        "y": 35,
+        "width": 471.34,
+        "height": 364.92
+      },
+      {
+        "id": "pumpkin",
+        "label": "Pumpkin",
+        "asset": "characters/body/pumpkin.svg",
+        "x": 0,
+        "y": 35,
+        "width": 471.34,
+        "height": 364.92
+      },
+      {
+        "id": "tortie",
+        "label": "Tortie",
+        "asset": "characters/body/tortie.svg",
+        "x": 0,
+        "y": 35,
+        "width": 471.34,
+        "height": 364.92
+      },
+      {
+        "id": "tuxedo",
+        "label": "Tuxedo",
+        "asset": "characters/body/tuxedo.svg",
+        "x": 0,
+        "y": 35,
+        "width": 471.34,
+        "height": 364.92
       }
     ],
     "face": [
@@ -175,6 +211,15 @@
         "y": 180,
         "width": 221.40307,
         "height": 247.92396
+      },
+      {
+        "id": "nermal",
+        "label": "Nermal",
+        "asset": "characters/face/nermal.svg",
+        "x": 93.8113,
+        "y": 180,
+        "width": 252.3774,
+        "height": 204.52934
       }
     ],
     "hat": [
@@ -280,6 +325,33 @@
         "y": 210,
         "width": 260,
         "height": 124.61188
+      },
+      {
+        "id": "fedora",
+        "label": "Fedora",
+        "asset": "characters/hat/fedora.svg",
+        "x": 124.305,
+        "y": 100.86,
+        "width": 191.39,
+        "height": 99.14
+      },
+      {
+        "id": "cake-hat",
+        "label": "Cake Hat",
+        "asset": "characters/hat/cake-hat.svg",
+        "x": 158.01,
+        "y": 79.39,
+        "width": 123.98,
+        "height": 120.61
+      },
+      {
+        "id": "daisy",
+        "label": "Daisy",
+        "asset": "characters/hat/daisy.svg",
+        "x": 173.525,
+        "y": 78.01,
+        "width": 92.95,
+        "height": 121.99
       }
     ]
   }

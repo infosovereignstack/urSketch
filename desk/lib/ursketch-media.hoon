@@ -37,6 +37,14 @@
     `['image/svg+xml' '"ccdbff6cf1e0f4798f73acbbe2e7540499353ed0bb27842603fbc732fc680f20"' /['media']/['characters']/['body']/['orange']/['svg']]
   ?:  =(url '/apps/ursketch/media/1d174097fe51d45e/characters/body/pink.svg')
     `['image/svg+xml' '"1d174097fe51d45ec3f5b1e07774c0a6e1ca15ca11387a0b33a5b01f4d2c9a46"' /['media']/['characters']/['body']/['pink']/['svg']]
+  ?:  =(url '/apps/ursketch/media/d5b0aaa719d9f025/characters/body/pumpkin.svg')
+    `['image/svg+xml' '"d5b0aaa719d9f0252cd3a4e8fd93874d65af2866fc1d4b161f675268fafdc66a"' /['media']/['characters']/['body']/['pumpkin']/['svg']]
+  ?:  =(url '/apps/ursketch/media/a939e2ebf38a3557/characters/body/siamese.svg')
+    `['image/svg+xml' '"a939e2ebf38a3557cfc483a45c32249345613bbe2633fbd6a479836aadda13a5"' /['media']/['characters']/['body']/['siamese']/['svg']]
+  ?:  =(url '/apps/ursketch/media/bf8e095c457884b9/characters/body/tortie.svg')
+    `['image/svg+xml' '"bf8e095c457884b92cb82f739552c62c374287c9458a7ae63e36304a2506d1ea"' /['media']/['characters']/['body']/['tortie']/['svg']]
+  ?:  =(url '/apps/ursketch/media/fb61cd8de213b109/characters/body/tuxedo.svg')
+    `['image/svg+xml' '"fb61cd8de213b1099127fd33657d81227a44efad2f505412ec95379ff531a9d5"' /['media']/['characters']/['body']/['tuxedo']/['svg']]
   ?:  =(url '/apps/ursketch/media/9e158edf65370425/characters/body/white.svg')
     `['image/svg+xml' '"9e158edf65370425d347eaefc83f5f599a80a227670b8663a70b3c3a09293da8"' /['media']/['characters']/['body']/['white']/['svg']]
   ?:  =(url '/apps/ursketch/media/3956118106603b65/characters/face/alien.svg')
@@ -49,6 +57,8 @@
     `['image/svg+xml' '"5ca143ca6428cd7d0908840bee4390716541f070dd0c5df7ece59e1474abfa3e"' /['media']/['characters']/['face']/['garfield']/['svg']]
   ?:  =(url '/apps/ursketch/media/ee1c727eb5b88ebf/characters/face/mischief.svg')
     `['image/svg+xml' '"ee1c727eb5b88ebf3e1e27c74c8a769acb936f5c67879d2f16e2e6e582d72997"' /['media']/['characters']/['face']/['mischief']/['svg']]
+  ?:  =(url '/apps/ursketch/media/9bcba38caa8d665f/characters/face/nermal.svg')
+    `['image/svg+xml' '"9bcba38caa8d665f6f793d016356ec07bff93dec9149f4125eb3cf0ffdc16611"' /['media']/['characters']/['face']/['nermal']/['svg']]
   ?:  =(url '/apps/ursketch/media/3e2169ab9970d634/characters/face/neutral.svg')
     `['image/svg+xml' '"3e2169ab9970d6347ccfaa996c5efc944243d664151ae4ad9140a5c9c655d8e9"' /['media']/['characters']/['face']/['neutral']/['svg']]
   ?:  =(url '/apps/ursketch/media/28c63531e79b43f3/characters/face/raspberry.svg')
@@ -69,10 +79,16 @@
     `['image/svg+xml' '"b08f01539866d75807f9fff249e9ad0b965e5661671247045e10534b46f26f6a"' /['media']/['characters']/['hat']/['beret']/['svg']]
   ?:  =(url '/apps/ursketch/media/53255780c42b5fd9/characters/hat/bow.svg')
     `['image/svg+xml' '"53255780c42b5fd9fb438b5865587b5dfd6f7f2d5df44147ff1dd5a70b98b7c6"' /['media']/['characters']/['hat']/['bow']/['svg']]
+  ?:  =(url '/apps/ursketch/media/178100f5f95a3104/characters/hat/cake-hat.svg')
+    `['image/svg+xml' '"178100f5f95a3104d720ac2fc0e5be1d245f598021d59bb12f62a218d2a7fd92"' /['media']/['characters']/['hat']/['cake-hat']/['svg']]
   ?:  =(url '/apps/ursketch/media/c114d4fc96f10827/characters/hat/crown.svg')
     `['image/svg+xml' '"c114d4fc96f10827593e666f99677d33a92763035c6b6603c9f1abb7c16f5f79"' /['media']/['characters']/['hat']/['crown']/['svg']]
   ?:  =(url '/apps/ursketch/media/7620416c5ddee280/characters/hat/curly-thing.svg')
     `['image/svg+xml' '"7620416c5ddee280eba28244d15c5f66c2051d99c0a99445b73f826b77ddd892"' /['media']/['characters']/['hat']/['curly-thing']/['svg']]
+  ?:  =(url '/apps/ursketch/media/2bac87bbfac4246a/characters/hat/daisy.svg')
+    `['image/svg+xml' '"2bac87bbfac4246a3d339b10d063c416f0e0756337af1ad49f495096e2b76c63"' /['media']/['characters']/['hat']/['daisy']/['svg']]
+  ?:  =(url '/apps/ursketch/media/4a751cda79752522/characters/hat/fedora.svg')
+    `['image/svg+xml' '"4a751cda7975252296b9607e5d86eb5dc29e47baa814491ace303e64e1931783"' /['media']/['characters']/['hat']/['fedora']/['svg']]
   ?:  =(url '/apps/ursketch/media/78bcc8ea5c851986/characters/hat/halo-wings.svg')
     `['image/svg+xml' '"78bcc8ea5c85198648c78879f9da8227e2b210e2c1fc2d5205e62449ee924695"' /['media']/['characters']/['hat']/['halo-wings']/['svg']]
   ?:  =(url '/apps/ursketch/media/a46feccff3a3e56a/characters/hat/nerd-glasses.svg')

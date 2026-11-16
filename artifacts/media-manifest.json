@@ -101,6 +101,30 @@
     "bytes": 2589,
     "sha256": "1d174097fe51d45ec3f5b1e07774c0a6e1ca15ca11387a0b33a5b01f4d2c9a46"
   },
+  "characters/body/pumpkin.svg": {
+    "url": "/apps/ursketch/media/d5b0aaa719d9f025/characters/body/pumpkin.svg",
+    "mime": "image/svg+xml",
+    "bytes": 342068,
+    "sha256": "d5b0aaa719d9f0252cd3a4e8fd93874d65af2866fc1d4b161f675268fafdc66a"
+  },
+  "characters/body/siamese.svg": {
+    "url": "/apps/ursketch/media/a939e2ebf38a3557/characters/body/siamese.svg",
+    "mime": "image/svg+xml",
+    "bytes": 224636,
+    "sha256": "a939e2ebf38a3557cfc483a45c32249345613bbe2633fbd6a479836aadda13a5"
+  },
+  "characters/body/tortie.svg": {
+    "url": "/apps/ursketch/media/bf8e095c457884b9/characters/body/tortie.svg",
+    "mime": "image/svg+xml",
+    "bytes": 368887,
+    "sha256": "bf8e095c457884b92cb82f739552c62c374287c9458a7ae63e36304a2506d1ea"
+  },
+  "characters/body/tuxedo.svg": {
+    "url": "/apps/ursketch/media/fb61cd8de213b109/characters/body/tuxedo.svg",
+    "mime": "image/svg+xml",
+    "bytes": 3941,
+    "sha256": "fb61cd8de213b1099127fd33657d81227a44efad2f505412ec95379ff531a9d5"
+  },
   "characters/body/white.svg": {
     "url": "/apps/ursketch/media/9e158edf65370425/characters/body/white.svg",
     "mime": "image/svg+xml",
@@ -136,6 +160,12 @@
     "mime": "image/svg+xml",
     "bytes": 1436,
     "sha256": "ee1c727eb5b88ebf3e1e27c74c8a769acb936f5c67879d2f16e2e6e582d72997"
+  },
+  "characters/face/nermal.svg": {
+    "url": "/apps/ursketch/media/9bcba38caa8d665f/characters/face/nermal.svg",
+    "mime": "image/svg+xml",
+    "bytes": 6742,
+    "sha256": "9bcba38caa8d665f6f793d016356ec07bff93dec9149f4125eb3cf0ffdc16611"
   },
   "characters/face/neutral.svg": {
     "url": "/apps/ursketch/media/3e2169ab9970d634/characters/face/neutral.svg",
@@ -197,6 +227,12 @@
     "bytes": 1740,
     "sha256": "53255780c42b5fd9fb438b5865587b5dfd6f7f2d5df44147ff1dd5a70b98b7c6"
   },
+  "characters/hat/cake-hat.svg": {
+    "url": "/apps/ursketch/media/178100f5f95a3104/characters/hat/cake-hat.svg",
+    "mime": "image/svg+xml",
+    "bytes": 8486,
+    "sha256": "178100f5f95a3104d720ac2fc0e5be1d245f598021d59bb12f62a218d2a7fd92"
+  },
   "characters/hat/crown.svg": {
     "url": "/apps/ursketch/media/c114d4fc96f10827/characters/hat/crown.svg",
     "mime": "image/svg+xml",
@@ -208,6 +244,18 @@
     "mime": "image/svg+xml",
     "bytes": 750,
     "sha256": "7620416c5ddee280eba28244d15c5f66c2051d99c0a99445b73f826b77ddd892"
+  },
+  "characters/hat/daisy.svg": {
+    "url": "/apps/ursketch/media/2bac87bbfac4246a/characters/hat/daisy.svg",
+    "mime": "image/svg+xml",
+    "bytes": 2264,
+    "sha256": "2bac87bbfac4246a3d339b10d063c416f0e0756337af1ad49f495096e2b76c63"
+  },
+  "characters/hat/fedora.svg": {
+    "url": "/apps/ursketch/media/4a751cda79752522/characters/hat/fedora.svg",
+    "mime": "image/svg+xml",
+    "bytes": 1634,
+    "sha256": "4a751cda7975252296b9607e5d86eb5dc29e47baa814491ace303e64e1931783"
   },
   "characters/hat/halo-wings.svg": {
     "url": "/apps/ursketch/media/78bcc8ea5c851986/characters/hat/halo-wings.svg",
