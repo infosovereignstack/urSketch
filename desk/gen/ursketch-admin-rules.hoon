@@ -2,7 +2,7 @@
 :-  %say
 |=  *
 =/  now=@da  ~2026.11.6
-?>  =(2.000 (lent default:ursketch-words))
+?>  =(1.732 (lent default:ursketch-words))
 ?>  =(500 (lent easy:ursketch-words))
 ?>  =(500 (lent hard:ursketch-words))
 ?>  =(500 (lent urbit:ursketch-words))
@@ -48,4 +48,4 @@
 ?>  ?&(?=(%drawing phase.following) =(~nec artist.following) =(turn.following 1))
 =/  serialized=vase  !>(returned)
 ?>  =(returned !<(room [p.serialized (cue (jam q.serialized))]))
-[%noun 'PASS: 2000/500/500/500 banks, removed words, v11 migration, reconnect score/seat/solve retention, new-game reset, global and artist difficulty, configurable duration, whole-action undo and preserved reveal canvas']
+[%noun 'PASS: 1732/500/500/500 banks, removed words, v11 migration, reconnect score/seat/solve retention, new-game reset, global and artist difficulty, configurable duration, whole-action undo and preserved reveal canvas']
