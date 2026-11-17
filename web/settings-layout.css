@@ -54,3 +54,5 @@
 #settings-dialog .settings-name-controls input{flex:1;min-width:160px;width:auto;max-width:360px}
 #settings-dialog .settings-name-controls button{min-height:30px;min-width:100px;padding:5px 10px}
 @media(max-width:600px){#settings-dialog .settings-footer{flex-wrap:wrap}.settings-footer-actions{gap:8px}#settings-dialog .settings-footer button{min-width:98px}#settings-dialog .settings-name-controls input{flex-basis:100%;max-width:none}}
+
+#settings-feedback select,#settings-feedback textarea{box-sizing:border-box;width:100%;max-width:600px;display:block;margin:6px 0 12px}#settings-feedback textarea{font:inherit;padding:8px;resize:vertical;min-height:85px;max-height:220px}#settings-feedback a[aria-disabled=true]{opacity:.5;cursor:default}#settings-feedback .friend-dm{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:4px 12px}#settings-feedback [hidden]{display:none!important}#settings-feedback button{min-height:30px;padding:4px 12px}

@@ -67,8 +67,9 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   window.addEventListener('ursketch:save-status',e=>$('settings-save-status').textContent=e.detail);
   $('settings-save-status').textContent=UrSketchStore.status;
   window.addEventListener('ursketch:ship-sync',e=>{prefs=readPrefs();apply();if(document.activeElement!==$('settings-player-name'))$('settings-player-name').value=e.detail.name||playerName;});
+  UrSketchFeedback.setup();
   const tabs=[...document.querySelectorAll('.settings-tabs [role=tab]')];
-  function selectTab(tab){for(const button of tabs){const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;}}
+  function selectTab(tab){if(tab.id==='tab-feedback')UrSketchFeedback.render();for(const button of tabs){const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;}}
   for(const [i,tab] of tabs.entries()){tab.onclick=()=>selectTab(tab);tab.onkeydown=e=>{let index;if(e.key==='ArrowRight')index=(i+1)%tabs.length;else if(e.key==='ArrowLeft')index=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=tabs.length-1;else return;e.preventDefault();selectTab(tabs[index]);tabs[index].focus();};}
   $('remember-tools').onchange=e=>{prefs.rememberTools=e.target.checked;save();};
   $('default-stroke-width').oninput=e=>{prefs.defaultWidth=Number(e.target.value);save();onStrokeWidth(prefs.defaultWidth);};

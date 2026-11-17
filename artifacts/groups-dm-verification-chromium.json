@@ -1,9 +1,9 @@
 {
   "realInstalledGroups": true,
   "installedUrSketch": false,
-  "version": "0.31.0",
+  "version": "0.32.0",
   "publishedVersion": null,
-  "clientSha256": "c2611db3f5dfc565343d4b5fd3ac77a47fb627f301f5e17310499c2300f5d63c",
+  "clientSha256": "7232298c1a2c3dea101605e6649e5f826d96e4b1fc5781010eb4b6cce0cae3c2",
   "browser": "chromium",
   "mobile": false,
   "newAndExistingRecipients": [

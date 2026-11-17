@@ -588,3 +588,9 @@ pending local conversations out of the user's normal browser storage.
 
 Set `URSKETCH_DM_BROWSER=webkit` to use WebKit and `URSKETCH_DM_MOBILE=1` for
 phone layout. Results are recorded by engine/layout under `artifacts/`.
+
+`tests/feedback.py` checks the Settings Feedback tab: disclosed-word history,
+ten-word retention, private ship-backed restoration, safe email drafts and
+response limits, support DM wiring, keyboard navigation, mobile and intro-page
+settings. Preference APIs are isolated from the real comet. It never sends an
+email or a Groups message. Set `URSKETCH_INSTALLED=1` to check the live client.

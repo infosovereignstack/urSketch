@@ -52,6 +52,7 @@ for entries in characters['parts'].values():
         if entry.get('asset'):entry['url']=assets[entry['asset']]['url']
 html=html.replace('/* URSKETCH_CHARACTERS */',(ROOT/'web/characters.js').read_text().replace('URSKETCH_CHARACTER_CATALOG',json.dumps(characters,separators=(',',':'))))
 html = html.replace('/* URSKETCH_DRAWING */', (ROOT / 'web/drawing.js').read_text())
+html = html.replace('/* URSKETCH_GROUPS_DM */',(ROOT/'web/groups-dm.js').read_text()).replace('/* URSKETCH_FEEDBACK */',(ROOT/'web/feedback.js').read_text().replace('URSKETCH_FEEDBACK_VERSION',VERSION))
 html = html.replace('/* URSKETCH_SETTINGS */', (ROOT / 'web/settings.js').read_text())
 cue_urls = {Path(name).stem:asset['url'] for name,asset in assets.items() if name.startswith('audio/cues/')}
 html = html.replace('/* URSKETCH_SOCIAL */', (ROOT/'web/social.js').read_text())
@@ -66,6 +67,7 @@ before, after = html.split('URSKETCH_SHIP_VALUE', 1)
 intro = (ROOT/'web/intro.html').read_text().replace('URSKETCH_FAVICON_URL', FAVICON_URL)
 settings_dialog = re.search(r'<dialog id="settings-dialog".*?</dialog>', html, re.DOTALL).group()
 intro = intro.replace('<!-- URSKETCH_SETTINGS_DIALOG -->', settings_dialog).replace('/* URSKETCH_SETTINGS */', (ROOT/'web/settings.js').read_text())
+intro = intro.replace('/* URSKETCH_GROUPS_DM */',(ROOT/'web/groups-dm.js').read_text()).replace('/* URSKETCH_FEEDBACK */',(ROOT/'web/feedback.js').read_text().replace('URSKETCH_FEEDBACK_VERSION',VERSION))
 intro = intro.replace('/* URSKETCH_INTRO_CSS */', (ROOT/'web/intro.css').read_text()+'\n'+(ROOT/'web/settings-layout.css').read_text())
 intro = intro.replace('/* URSKETCH_STORE */',(ROOT/'web/ship-store.js').read_text())
 intro = intro.replace('/* URSKETCH_INTRO_JS */', (ROOT/'web/intro.js').read_text())
