@@ -51,11 +51,13 @@
 - avocado
 - awning
 - backflip
+- backseat driver
 - backpack
 - bacon
 - badger
 - badminton
 - bagel
+- bag
 - baggage claim
 - baguette
 - baker
@@ -224,6 +226,10 @@
 - cardigan
 - cardinal
 - cargo ship
+- carillon
+- dirigible
+- space elevator
+- carry on
 - carpenter
 - carpet
 - carriage
@@ -313,6 +319,7 @@
 - coin
 - colander
 - coleslaw
+- column
 - comb
 - comedian
 - compass
@@ -324,6 +331,7 @@
 - convertible
 - cook
 - cookie
+- copier
 - coral
 - corgi
 - corkscrew
@@ -727,6 +735,7 @@
 - ivy
 - jackal
 - jacket
+- jackhammer
 - jaguar
 - jail
 - jam
@@ -741,21 +750,18 @@
 - jet ski
 - jetty
 - jigsaw puzzle
+- joker
 - jockey
 - journalist
 - joystick
 - judge
 - juggling
 - jump rope
-- juniper
 - kangaroo
 - karate
 - kayak
-- kayaker
-- kayaking
 - kebab
 - kelp
-- kendo
 - kennel
 - kettle
 - key
@@ -763,21 +769,19 @@
 - keyboard
 - keyhole
 - kickball
-- kickboxing
-- kidney bean
+- kidney
 - kilt
 - kimono
-- kingfisher
 - kitchen
+- kitten
 - kite
 - kite surfing
-- kiwi bird
-- kiwi fruit
+- kiwi
 - knee
 - knee pad
 - knife
 - knight
-- knight shield
+- shield
 - knuckle
 - koala
 - koi
@@ -794,13 +798,11 @@
 - lamp
 - landfill
 - landing gear
-- landscaper
 - landslide
 - lantern
 - laptop
 - lasagna
 - laser pointer
-- laser sword
 - laundry basket
 - lavender
 - leaf
@@ -822,20 +824,17 @@
 - lichen
 - life jacket
 - lifeboat
-- lifebuoy
 - lifeguard
 - light bulb
-- light meter
 - light switch
 - lighthouse
 - lighthouse keeper
 - lightning
 - lilac
 - lily
-- lime fruit
+- lime
 - limousine
 - lion
-- lionfish
 - lip
 - llama
 - lobby
@@ -849,13 +848,12 @@
 - lotus
 - loudspeaker
 - luge
-- luggage rack
+- luggage
 - lumberjack
-- lumberyard
+- lumber
 - lung
 - lynx
 - macaroni
-- macaw
 - magic carpet
 - magic lamp
 - magic mirror
@@ -877,8 +875,8 @@
 - maple leaf
 - maple syrup
 - marbles
+- marble
 - marigold
-- market stall
 - marmot
 - marsh
 - marshmallow
@@ -900,13 +898,11 @@
 - melon
 - memory card
 - mermaid
-- mermaid tail
 - mesa
 - metal detector
 - meteor
 - meteor shower
 - meteorologist
-- metro station
 - microphone
 - microscope
 - microwave
@@ -918,35 +914,34 @@
 - mineral
 - mineshaft
 - miniature golf
-- minibus
 - minivan
 - mink
 - minotaur
-- mint leaf
+- mint
 - mirror
 - mist
 - mittens
 - mixing bowl
+- mixer
+- mix
 - moat
-- mobile phone
-- moccasin
+- cell phone
+- moccasins
 - model
 - modem
 - molar
 - mole
-- money box
+- money
 - mongoose
 - monkey
 - monkey bars
 - monorail
 - monster
 - moon
-- moon rover
+- rover
 - moose
 - mop
 - moped
-- morning glory
-- mosque
 - mosquito
 - moss
 - motel
@@ -954,15 +949,12 @@
 - motorboat
 - motorcycle
 - mountain
-- mountain lodge
 - mountain pass
 - mountain range
-- mountaineer
 - mouse
 - mousetrap
 - mouth
-- movie director
-- moving truck
+- director
 - mozzarella
 - mud
 - muffin
@@ -972,9 +964,8 @@
 - museum
 - mushroom
 - music box
-- music store
 - musician
-- mustache
+- moustache
 - nachos
 - name tag
 - narwhal
@@ -987,7 +978,6 @@
 - newt
 - night sky
 - nightgown
-- nightingale
 - nightstand
 - ninja
 - noodle
@@ -995,8 +985,8 @@
 - nostril
 - notebook
 - nurse
-- oak tree
 - oar
+- oarfish
 - oatmeal
 - observatory
 - obstacle course
@@ -1010,9 +1000,8 @@
 - omelet
 - onion
 - onion ring
-- opera house
+- opera
 - opera singer
-- optician
 - orange
 - orange juice
 - orangutan
@@ -1022,15 +1011,13 @@
 - osprey
 - ostrich
 - otter
-- outboard motor
 - oven
 - overalls
 - owl
 - oyster
-- oyster mushroom
 - paddle
 - paddleboard
-- paddleboat
+- paddleball
 - pagoda
 - paint can
 - paint roller
@@ -1041,10 +1028,8 @@
 - paleontologist
 - palm
 - palm tree
-- pampas grass
 - pancake
 - panda
-- pansy
 - papaya
 - paper bag
 - paper clip
@@ -1059,7 +1044,6 @@
 - parking meter
 - parrot
 - partridge
-- passenger jet
 - pasta
 - pastry
 - pavilion
@@ -1072,37 +1056,40 @@
 - pebble
 - pecan
 - pedal boat
-- pedestrian bridge
+- pedestrian
 - pediatrician
 - pegasus
 - pelican
 - pencil
-- pencil case
 - pencil sharpener
 - penguin
 - pepper shaker
 - pepperoni
 - perch
-- perfume bottle
+- perfume
 - pet shop
+- pet
 - petal
 - pharmacist
 - pharmacy
 - pheasant
 - phoenix
 - photo album
-- photocopier
 - photographer
 - pianist
 - piano
 - pickaxe
 - pickle
 - pickup truck
-- picnic area
+- picnic
+- picnic blanket
+- picnic basket
 - picture frame
+- picture
 - pig
 - pigeon
 - pillow
+- pillow case
 - pilot
 - pine cone
 - pine tree
@@ -1115,7 +1102,6 @@
 - pirate flag
 - pirate ship
 - pistachio
-- pita bread
 - pixie
 - pizza
 - pizza slice
@@ -1143,7 +1129,7 @@
 - pony
 - poodle
 - pool
-- pool cue
+- pool stick
 - pool table
 - popcorn
 - poppy
@@ -1162,10 +1148,10 @@
 - power socket
 - prairie
 - prawn
-- prawn cracker
 - praying mantis
 - president
 - pressure cooker
+- precinct
 - pretzel
 - prince
 - princess
@@ -1185,7 +1171,6 @@
 - purse
 - pushpin
 - pyramid
-- quad bike
 - quail
 - quarry
 - quartz
@@ -1220,18 +1205,16 @@
 - ravioli
 - ray gun
 - record player
+- record
 - record store
 - red panda
 - reed
 - reef
 - referee
-- refinery
 - refrigerator
 - reindeer
 - relay race
 - remote
-- remote control
-- repair shop
 - reporter
 - reservoir
 - rest stop
@@ -1240,39 +1223,36 @@
 - rhubarb
 - rib
 - rice
-- rice cake
 - rickshaw
 - ring
 - river
-- road roller
+- road
+- roast
 - roast chicken
 - robin
 - robot
-- robot arm
-- robot dog
 - rock climbing
 - rocket
-- rocket launch
+- rocket ship
+- rocket launcher
 - rocking chair
 - roller coaster
 - roller skates
 - rolling pin
 - rooftop
-- room divider
 - rooster
 - root beer
 - rose
 - roundabout
 - rowboat
 - rowing
-- royal throne
+- throne
 - rubber band
 - rudder
 - rug
 - rugby
 - ruins
 - ruler
-- running shoe
 - runway
 - sack race
 - safety pin
@@ -1290,7 +1270,6 @@
 - sandwich
 - sapling
 - sardine
-- sari
 - satellite
 - satellite dish
 - saucepan
@@ -1303,22 +1282,21 @@
 - scarf
 - scepter
 - school
-- school uniform
+- uniform
 - scientist
 - scissors
-- scissors case
 - scooter
 - scoreboard
 - scorpion
 - scrambled eggs
+- screen
 - screen door
 - screw
 - screwdriver
 - scuba diver
 - sculptor
 - sea lion
-- sea monster
-- sea otter
+- sea dragon
 - sea urchin
 - seahorse
 - seal
@@ -1351,9 +1329,11 @@
 - shredder
 - shrew
 - shrimp
-- shrimp cocktail
-- shrub
+- shrubbery
 - shuffleboard
+- ursketch
+- jabberwocky
+- cheshire cat
 - shuttlecock
 - sidecar
 - sidewalk
@@ -1367,7 +1347,6 @@
 - skeleton
 - ski
 - ski boot
-- ski instructor
 - ski jump
 - ski mask
 - skirt
@@ -1378,18 +1357,22 @@
 - slalom
 - sled
 - sledding
+- sleep
 - sleeping cap
+- sleeping kitten
 - slippers
 - sloth
 - slug
 - smile
 - smokestack
+- smooch
 - smoothie
 - snail
 - sneakers
-- snorkeling
+- snorkel
 - snow cone
-- snow queen
+- batmobile
+- batman
 - snowboard
 - snowflake
 - snowman
@@ -1400,7 +1383,7 @@
 - soap dispenser
 - soccer
 - socks
-- sofa bed
+- sofa
 - softball
 - soil
 - soldering iron
@@ -1410,13 +1393,11 @@
 - soup
 - sourdough
 - soybean
-- space capsule
 - space helmet
 - space shuttle
 - space station
 - space suit
 - spaceship
-- spacesuit glove
 - spaghetti
 - spaghetti sauce
 - spare tire
@@ -1426,29 +1407,27 @@
 - speedboat
 - speedometer
 - spell book
+- spell
 - sphinx
 - spider
 - spinach
 - spine
-- spiral notebook
 - sponge
-- sports whistle
+- whistle
 - spray bottle
 - sprinkles
-- squash racket
 - squid
 - squirrel
 - stable
 - stadium
-- stadium light
 - staircase
 - stalactite
 - stalagmite
+- stalagnate
 - stamp
 - staple
 - stapler
 - starfish
-- starling
 - starting block
 - steak
 - steamboat
@@ -1463,21 +1442,21 @@
 - stool
 - stop sign
 - stopwatch
-- storage box
+- cardboard box
 - stork
 - stove
 - strainer
 - strawberry
-- strawberry jam
 - stream
 - streetcar
 - stretch limousine
 - stuffing
-- stunt performer
+- stuntman
 - submarine
 - subway
 - succulent
 - sugar cookie
+- sugar
 - sugar cube
 - suitcase
 - sumo wrestler
@@ -1495,6 +1474,7 @@
 - surveyor
 - sushi
 - suspenders
+- sturgeon
 - swamp
 - swan
 - sweater
@@ -1507,7 +1487,7 @@
 - swordfish
 - synagogue
 - syrup
-- table football
+- foosball
 - tablet
 - taco
 - tadpole
@@ -1516,13 +1496,14 @@
 - tangerine
 - tank
 - tape dispenser
+- tap
+- tape
 - tapir
 - tarantula
 - target
 - taxi
 - taxi driver
 - tea bag
-- tea kettle
 - tea strainer
 - teacher
 - teapot
@@ -1555,17 +1536,17 @@
 - tie
 - tiger
 - time machine
-- tissue box
+- timer
+- time
+- tissue
 - toad
 - toast
 - toaster
 - toe
 - toffee
 - toilet
-- toilet brush
 - toilet paper
 - toll booth
-- toll road
 - tomato
 - tongue
 - toolbox
@@ -1577,10 +1558,9 @@
 - torso
 - tortilla
 - toucan
-- tour guide
+- tourist
 - tow truck
 - towel
-- towel rack
 - tower
 - town hall
 - tracksuit
@@ -1591,7 +1571,7 @@
 - trail mix
 - trailer
 - train
-- train driver
+- engineer
 - train station
 - train track
 - tram
@@ -1604,15 +1584,14 @@
 - treehouse
 - tricycle
 - troll
-- trolleybus
-- trophy cabinet
+- trophy
 - trout
 - truck driver
 - truffle
 - tug of war
 - tugboat
 - tulip
-- tumble dryer
+- dryer
 - tuna
 - tuning fork
 - tunnel
@@ -1626,26 +1605,24 @@
 - umbrella stand
 - underwear
 - unicorn
-- unicorn horn
 - unicycle
 - university
-- usb stick
+- flash drive
 - vacuum cleaner
 - valley
 - vampire
 - vase
 - veil
 - vein
-- venetian blind
+- venetian blinds
 - veterinarian
-- veterinary clinic
-- video camera
+- camcorder
 - vine
-- violet flower
+- violet
+- violin
 - violinist
 - volcano
 - volleyball
-- volleyball net
 - vulture
 - wagon
 - waffle
@@ -1672,10 +1649,12 @@
 - weaver
 - webcam
 - wedding dress
+- wedding
 - weeping willow
 - weevil
-- weighing scale
+- scale
 - weightlifting
+- weights
 - welcome mat
 - well
 - werewolf
@@ -1685,13 +1664,16 @@
 - whale
 - wheelbarrow
 - whipped cream
+- whip
 - whirlpool
 - whitecap
 - wicket
+- wicker basket
+- wicker chair
+- wicker table
 - wig
-- wildebeest
 - willow
-- wind farm
+- wind
 - windmill
 - window
 - window cleaner
@@ -1715,19 +1697,21 @@
 - wreath
 - wrench
 - wrestling
-- wrestling mat
 - wrinkle
 - wrist
 - wristwatch
 - yacht
 - yak
-- yew tree
 - yoga mat
+- yoga
 - yogurt
 - zebra
 - zeppelin
-- zip bag
+- sandwich bag
 - zipper
+- cairn
+- figurehead
+- zipline
 - zombie
 - zoo
 - zookeeper

@@ -8,14 +8,14 @@ SHA-256 hashes of the files used for the release.
 
 | File | Entries | Direction |
 | --- | ---: | --- |
-| [default](../wordlists/default.md) | 1,732 | Concrete objects, animals, foods, places, activities and familiar phrases. |
+| [default](../wordlists/default.md) | 1,716 | Concrete objects, animals, foods, places, activities and familiar phrases. |
 | [easy](../wordlists/easy.md) | 500 | Familiar subjects with recognizable silhouettes and everyday associations. |
 | [hard](../wordlists/hard.md) | 500 | Scientific concepts, emotions, idioms and more specialized objects. |
 | [Urbit](../wordlists/Urbit.md) | 500 | Platform, identity, networking and Hoon terms, documented rune names and real standard-library arms. |
 
-The default bank follows the desktop revision imported in 0.31.4 (reviewed
-through A–J). One repeated `bear` entry is included only once. `delivery van`
-and `fire engine` remain excluded. Banks may intentionally share words; each bank has no normalized
+The default bank follows the final desktop revision imported in 0.33.1.
+Repeated entries for `bear`, `notebook`, `otter` and `racket` are included only
+once. `delivery van` and `fire engine` remain excluded. Banks may intentionally share words; each bank has no normalized
 duplicates. A room's previous 100 assignments remain excluded when switching
 banks or difficulty. Default/easy/hard/Urbit are functional choices; Milady Words
 is a disabled placeholder with the requested placeholder explanation.
