@@ -10,7 +10,7 @@
   // A video compositor can display different blue values from drawImage samples.
   const scene=$('intro-scene'),context=scene.getContext('2d',{alpha:false,willReadFrequently:true});
   const status=text=>$('intro-status').textContent=text;
-  const themeEnabled=()=>!prefs.themeDisabled&&!prefs.muted&&prefs.volume>0;
+  const themeEnabled=()=>(prefs.themeVolume??100)>0&&!prefs.muted&&prefs.volume>0;
   function paintFrame(source){
     if(!source)return;
     context.drawImage(source,0,0,track.width,track.height);
@@ -91,7 +91,7 @@
     await load();if(!visualPaused&&!document.hidden&&!leaving)try{if(!music.paused&&Number.isFinite(video.duration))video.currentTime=music.currentTime%video.duration;await video.play();}catch{status('Use Settings to change Reduce motion, or choose Play now.');}
   }
   function applyPrefs(next){
-    prefs=next;music.volume=(prefs.volume/100)*(prefs.themeQuiet ? .25 : 1);music.muted=!!prefs.muted;
+    prefs=next;music.volume=(prefs.volume/100)*((prefs.themeVolume??100)/100);music.muted=!!prefs.muted;
     if(!themeEnabled())music.pause();else void startMusic();
     const reduced=!!prefs.reduceMotion||systemMotion.matches;
     if(reduced!==visualPaused)void setVisualPaused(reduced);

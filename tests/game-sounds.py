@@ -77,7 +77,7 @@ with sync_playwright() as p:
  # Mute and volume control the actual Web Audio gain, independent of theme toggles.
  h.locator('#settings-open').click();h.locator('#sound-volume').evaluate("el=>{el.value=25;el.dispatchEvent(new Event('input'));}")
  h.wait_for_function('Math.abs(gameAudio.master.gain.value-.25)<1e-6')
- h.locator('#theme-song-disabled').check();h.wait_for_function('Math.abs(gameAudio.master.gain.value-.25)<1e-6')
+ h.locator('#theme-volume').evaluate("e=>{e.value=0;e.dispatchEvent(new Event('input'))}");h.wait_for_function('Math.abs(gameAudio.master.gain.value-.25)<1e-6')
  h.locator('#sound-muted').check();h.wait_for_function('gameAudio.master.gain.value===0')
  h.wait_for_timeout(300);n=h.evaluate("heard.filter(e=>e.cue==='TickingNoise').length");h.wait_for_timeout(600);assert h.evaluate("heard.filter(e=>e.cue==='TickingNoise').length")==n
  h.locator('#sound-muted').uncheck();h.locator('#settings-close').click()

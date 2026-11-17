@@ -66,7 +66,7 @@ with sync_playwright() as p:
             box=h.locator(selector).bounding_box();assert box and box['y']+box['height']<=height,(selector,box)
     h.screenshot(path=str(ART/'classic-hints.png'))
     h.reload();expect(h.locator('#game')).to_be_visible(timeout=30000)
-    assert h.evaluate("document.body.dataset.theme==='classic' && preferences.values.volume===25 && preferences.values.reduceMotion && preferences.values.largeChat")
+    assert h.evaluate("document.body.dataset.theme==='classic' && preferences.values.volume===25 && preferences.values.disableFireworks && preferences.values.largeChat")
     h.locator('#settings-open').click();h.screenshot(path=str(ART/'settings.png'))
     h.locator('#settings-reset').click();assert h.evaluate("preferences.values.theme==='default' && preferences.values.volume===70 && !preferences.values.muted")
     h.locator('#settings-close').click();h.screenshot(path=str(ART/'default-hints.png'))

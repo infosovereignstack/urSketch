@@ -11,7 +11,7 @@ function createFinale({surface,layer,getAudio,getPrefs,onEnd}){
     const box=surface.getBoundingClientRect(),ratio=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(box.width*ratio)),h=Math.max(1,Math.round(box.height*ratio));
     if(sky.width!==w||sky.height!==h){sky.width=w;sky.height=h;}
     ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
-    const seconds=(now-start)/1000,reduced=getPrefs().reduceMotion;
+    const seconds=(now-start)/1000,reduced=getPrefs().disableFireworks??getPrefs().reduceMotion;
     for(const burst of bursts){
       const age=seconds-burst.time;if(age<0||age>3.5)continue;
       if(reduced)continue;
@@ -42,6 +42,7 @@ function createFinale({surface,layer,getAudio,getPrefs,onEnd}){
     getAudio()?.fireworks({key:identity,elapsed:(performance.now()-start)/1000,remaining:Math.max(0,end-performance.now())});
     layer.hidden=false;layer.querySelector('.finale-winner').textContent=data.winner.name;
     layer.querySelector('.finale-score').textContent=`with ${data.winner.score} points!`;
+    const team=layer.querySelector('.finale-team'),teams=data.teamWinners||[];if(team){team.hidden=!teams.length;team.textContent=teams.length===1?`Team ${teams[0].name} wins with ${teams[0].score} points!`:teams.length?`Teams ${teams.map(t=>t.name).join(' & ')} tie with ${teams[0].score} points!`:'';}
     layer.querySelector('.finale-winner').classList.toggle('long-name',data.winner.name.length>20);
     if(frame===null)frame=requestAnimationFrame(paint);
   }

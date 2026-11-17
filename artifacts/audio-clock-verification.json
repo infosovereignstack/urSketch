@@ -26,5 +26,8 @@
   "muteCancelsScheduledSources": true,
   "leavingStopsScheduler": true,
   "clockDivergenceCannotReplayFinishedSlots": true,
-  "completedRoundCannotRestart": true
+  "completedRoundCannotRestart": true,
+  "independentCategoryGains": true,
+  "liveCategoryChanges": true,
+  "masterMultipliesCategories": true
 }

@@ -594,3 +594,10 @@ ten-word retention, private ship-backed restoration, safe email drafts and
 response limits, support DM wiring, keyboard navigation, mobile and intro-page
 settings. Preference APIs are isolated from the real comet. It never sends an
 email or a Groups message. Set `URSKETCH_INSTALLED=1` to check the live client.
+
+0.33.0: `+ursketch!ursketch-extras-rules` validates per-author undo, ownership
+pruning and team aggregation/lifetime/frozen results. `tests/teams-and-free-undo.py`
+uses two isolated native ships for authenticated drawing actions and team commands.
+`tests/teams-tools-sound.py` checks the client options, viewer-local Garfield
+avatars and team finale. `audio-clock.py` also checks live independent category
+gains multiplied by Master Volume.

@@ -1,0 +1,66 @@
+/+  *ursketch-types, ursketch-game
+|%
++$  team-score  [name=@t score=@ud]
++$  extra  [token=@ud teams=(map @p @t) authors=(map @t @p) final=(unit (list team-score))]
+++  empty  ^-  extra  [0 ~ ~ ~]
+++  scores
+  |=  [r=room e=extra]
+  ^-  (list team-score)
+  =/  totals=(map @t @ud)
+    %+  roll  players.r
+    |=  [p=player acc=(map @t @ud)]
+    =/  name=(unit @t)  (~(get by teams.e) who.p)
+    ?~  name  acc
+    (~(put by acc) u.name (add score.p (~(gut by acc) u.name 0)))
+  (sort ~(tap by totals) |=([a=team-score b=team-score] ?:(!=(score.a score.b) (gth score.a score.b) (lth name.a name.b))))
+++  leaders
+  |=  [r=room e=extra]
+  ^-  (list team-score)
+  =/  ranked=(list team-score)  (scores r e)
+  ?~  ranked  ~
+  =/  top=@ud  score.i.ranked
+  =/  ranked=(list team-score)  ranked
+  (skim ranked |=(t=team-score =(score.t top)))
+++  sync
+  |=  [r=room e=extra]
+  ^-  extra
+  =.  e
+    e(teams (~(gas by *(map @p @t)) (skim ~(tap by teams.e) |=([who=@p name=@t] (member:ursketch-game r who)))), authors ?:(=(token.r token.e) authors.e ~), token token.r)
+  e(final ?:(!=(phase.r %finished) ~ ?~(final.e `(leaders r e) final.e)))
+++  team
+  |=  [e=extra who=@p name=@t]
+  ^-  extra
+  ?>  ?&((lte (met 3 name) 96) (lte (lent (trip name)) 30))
+  ?>  (levy (trip name) |=(c=@tD (gte c 32)))
+  ?:  =(name '')  e(teams (~(del by teams.e) who))
+  =/  same=(list [ship=@p label=@t])
+    (skim ~(tap by teams.e) |=([ship=@p label=@t] =((cuss (trip name)) (cuss (trip label)))))
+  =/  label=@t  ?~(same name label.i.same)
+  e(teams (~(put by teams.e) who label))
+++  claim
+  |=  [e=extra who=@p batch=(list line)]
+  ^-  extra
+  =/  rest=(list line)  batch
+  =/  authors=(map @t @p)  authors.e
+  |-  ^-  extra
+  ?~  rest  e(authors authors)
+  =/  key=@t  (action-key:ursketch-game id.i.rest)
+  ::  Legacy ID-less commands remain drawable but have no trustworthy undo owner.
+  ?:  =(key '')  $(rest t.rest)
+  ?>  =(who (~(gut by authors) key who))
+  $(rest t.rest, authors (~(put by authors) key who))
+
+++  prune
+  |=  [r=room e=extra]
+  ^-  extra
+  =/  live=(set @t)  (silt (turn lines.r |=(l=line (action-key:ursketch-game id.l))))
+  e(authors (~(gas by *(map @t @p)) (skim ~(tap by authors.e) |=([key=@t who=@p] (~(has in live) key)))))
+++  undo
+  |=  [r=room e=extra who=@p]
+  ^-  room
+  =/  own=(list line)
+    (skim lines.r |=(l=line =(`who (~(get by authors.e) (action-key:ursketch-game id.l)))))
+  ?~  own  r
+  =/  key=@t  (action-key:ursketch-game id.i.own)
+  r(lines (skip lines.r |=(l=line =((action-key:ursketch-game id.l) key))))
+--

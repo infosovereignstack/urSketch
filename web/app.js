@@ -351,6 +351,7 @@ window.addEventListener('online',()=>{void api.ensure().then(()=>maintainPresenc
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void maintainPresence();});
 window.addEventListener('pagehide',()=>{api.closed=true;clearTimeout(api.reconnectTimer);clearTimeout(roomRecoveryTimer);if(!api.events&&!api.opening)return;const actions=[];if(state&&roomId)actions.push({id:api.next++,action:'poke',ship:SELF.slice(1),app:'ursketch-social',mark:'json',json:{action:'presence',name:activeName,avatar:activeCharacter,title:'',room:'',host:SELF}});if(state&&roomId){rememberRoom(state.title);actions.push({id:api.next++,action:'poke',ship:SELF.slice(1),app:'ursketch',mark:'json',json:{action:'leave',host,room:roomId,request:`leave-${api.uid}`,name:activeName}});}actions.push({id:api.next++,action:'delete'});api.events?.close();fetch(api.url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(actions),keepalive:true}).catch(()=>{});});
 
+function viewAvatar(player){return player.ship!==SELF&&document.body.dataset.theme==='garfield'?{body:'orange',face:'garfield',hat:'none'}:player.avatar;}
 function isArtist() { return state?.players[0]?.ship === SELF; }
 function freeDraw(){return state?.freeDraw===true&&state.phase==='waiting'&&!state.started;}
 function canDraw() { return connectionReady && !roomRecovering && (freeDraw()||state?.phase === 'drawing' && isArtist()); }
@@ -362,7 +363,7 @@ function appendRoomMessages(messages){
   return fresh;
 }
 function renderRoomMessages(){
-  const inChat=m=>['chat','chat-close','warning','kick','rename'].includes(m.kind)||(m.kind==='system'&&/^(joined the room|left the room|disconnected\b)/.test(m.text));
+  const inChat=m=>['chat','chat-close','warning','kick','rename','team'].includes(m.kind)||(m.kind==='system'&&/^(joined the room|left the room|disconnected\b)/.test(m.text));
   renderMessages('messages',roomTimeline.filter(m=>!inChat(m)));
   renderMessages('chat-messages',roomTimeline.filter(inChat));
 }
@@ -437,11 +438,11 @@ function renderRoom(data) {
   rosterOrder=rosterOrder.filter(ship=>data.players.some(p=>p.ship===ship));
   for(const p of data.players)if(!rosterOrder.includes(p.ship))rosterOrder.push(p.ship);
   const roster=rosterOrder.map(ship=>data.players.find(p=>p.ship===ship)).sort((a,b)=>b.score-a.score);
-  const nextRoster=JSON.stringify([data.phase,roster,data.players[0]?.ship]);
+  const nextRoster=JSON.stringify([document.body.dataset.theme,data.phase,roster,data.players[0]?.ship]);
   if(rosterSignature!==nextRoster){rosterSignature=nextRoster;$('players').replaceChildren(...roster.map(p=>{
     const li=element('li',[(p.ship===SELF?'me':''),(data.phase==='drawing'&&p.solved?'solved':'')].filter(Boolean).join(' '));li.dataset.ship=p.ship;
-    const portrait=element('div','player-avatar');portrait.setAttribute('aria-hidden','true');portrait.append(createCharacter(p.avatar));
-    const label=element('div','player-name',p.name||p.ship);label.title=p.ship;li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label',`Inspect ${p.name||p.ship}`);li.onclick=()=>inspectPlayer(p);li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectPlayer(p);}};
+    const portrait=element('div','player-avatar');portrait.setAttribute('aria-hidden','true');portrait.append(createCharacter(viewAvatar(p)));
+    const label=element('div','player-name',p.name||p.ship);if(p.team){const team=element('span','player-team',p.team);team.title='Team '+p.team;label.append(team);}label.title=p.ship;li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label',`Inspect ${p.name||p.ship}`);li.onclick=()=>inspectPlayer(p);li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectPlayer(p);}};
     const score=element('span','player-score',`${p.score} Points`);
     const marker=element('span','player-drawing-marker');
     if(data.phase==='drawing'&&p.ship===data.players[0]?.ship){const pencil=element('img','artist-pencil');pencil.src=PENCIL_URL;pencil.alt='Drawing';pencil.title='Currently drawing';marker.append(pencil);}
@@ -516,7 +517,7 @@ $('skip').onclick=()=>run(async()=>{await drawing.flushAll();await api.poke('ski
 $('guess-form').onsubmit=event=>{
   event.preventDefault();const input=$('guess'),text=input.value.trim(),channel=selectedChat,token=state?.token;
   if(!text||input.disabled)return;
-  run(async()=>{await api.poke(channel==='game'?'guess':'chat',{text});
+  run(async()=>{if(/^\/team(?:\s|$)/i.test(text)){if(!state?.teamsEnabled)throw new Error('This host needs the latest urSketch update to use teams.');await api.poke('team',{team:text.slice(5).trim()});}else await api.poke(channel==='game'?'guess':'chat',{text});
     if((channel!=='game'||state?.token===token)&&roomDrafts[channel].trim()===text)roomDrafts[channel]='';
     if(selectedChat===channel&&(channel!=='game'||state?.token===token)&&input.value.trim()===text)input.value='';
   });
@@ -575,7 +576,7 @@ $('copy-player-ship').onclick=async()=>{
 function inspectPlayer(player){
   $('profile-copy-status').textContent='';
   social?.inspect(player);
-  $('player-profile-avatar').replaceChildren(createCharacter(player.avatar));
+  $('player-profile-avatar').replaceChildren(createCharacter(viewAvatar(player)));
   $('player-profile-name').textContent=player.name||player.ship;$('player-profile-ship').textContent=player.ship;
   const button=$('warn-player');button.hidden=!state||player.ship===SELF||!state.players.some(p=>p.ship===player.ship);button.disabled=false;
   button.onclick=()=>run(async()=>{button.disabled=true;try{await api.poke('warn',{player:player.ship});$('player-profile-dialog').close();}finally{button.disabled=false;}});
@@ -633,7 +634,7 @@ characterReady=(async()=>{
   }catch{}
 })();
 installClassicScrollbars();
-const preferences=createSettings({notify:toast,onNameChange:async name=>{await UrSketchStore.rename(name);rememberProfile(name);$('player-name').value=name;if(state&&host!==SELF)await api.poke(state.profileUpdates?'rename':'heartbeat',{name});await UrSketchStore.flush();},onResetDrawing:()=>drawing?.resetTools(),onStrokeWidth:value=>drawing?.setWidth(value),onChange:prefs=>{drawing?.configure(prefs);if(lastTheme!==prefs.theme){drawing?.resetView();lastTheme=prefs.theme;}gameAudio?.settings();syncThemeLayout();requestAnimationFrame(fitCanvas);}});
+const preferences=createSettings({notify:toast,onNameChange:async name=>{await UrSketchStore.rename(name);rememberProfile(name);$('player-name').value=name;if(state&&host!==SELF)await api.poke(state.profileUpdates?'rename':'heartbeat',{name});await UrSketchStore.flush();},onResetDrawing:()=>drawing?.resetTools(),onStrokeWidth:value=>drawing?.setWidth(value),onChange:prefs=>{drawing?.configure(prefs);if(lastTheme!==prefs.theme){drawing?.resetView();lastTheme=prefs.theme;if(state)renderRoom(state);}gameAudio?.settings();syncThemeLayout();requestAnimationFrame(fitCanvas);}});
 if(!connectPage)gameAudio=createGameAudio({urls:URSKETCH_CUE_URLS,getPrefs:()=>preferences.values,notify:toast});
 if(!connectPage)finale=createFinale({surface:$('canvas').parentElement,layer:$('game-finale'),getAudio:()=>gameAudio,getPrefs:()=>preferences.values,onEnd:()=>{if(state?.phase==='finished'){state={...state,celebrating:false,remainingMs:0,seconds:0};renderRoom(state);}}});
 roomAdmin=createRoomAdmin({getState:()=>state,perform:(action,data)=>api.poke(action,data),notify:toast});

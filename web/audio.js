@@ -7,6 +7,8 @@ function createGameAudio({urls,getPrefs,notify}) {
   const buffers=new Map(),voices=new Set();
   let fireworksState=null,fireworksVoice=null,finaleQuiet=false;
   const fireworksFinished=new Set();
+  const category=cue=>cue==='Fireworks'?'fireworksVolume':cue==='RemindsRules'?'socialVolume':'eventsVolume';
+  const categoryGain=cue=>Math.max(0,Math.min(100,getPrefs()[category(cue)]??100))/100;
   const audible=()=>!disposed&&!getPrefs().muted&&getPrefs().volume>0&&context?.state==='running';
   function restOutput(){
     if(!context||disposed||voices.size||resting)return;
@@ -26,7 +28,7 @@ function createGameAudio({urls,getPrefs,notify}) {
   function source(cue,when=context?.currentTime,index=null,buffer=buffers.get(cue),options={}){
     if(!audible()||!buffer||cue==='TickingNoise'&&fireworksState)return;
     const voice=context.createBufferSource();voice.buffer=buffer;voice.urSketchCue=cue;
-    voice.loop=false;voice.urSketchGain=options.gain??1;const gain=context.createGain();voice.urSketchGainNode=gain;gain.gain.value=voice.urSketchGain;voice.connect(gain);gain.connect(master);voices.add(voice);voice.urSketchTickIndex=index;const sourceKey=tickKey;voice.onended=()=>{voices.delete(voice);if(index!==null&&!voice.cancelled&&sourceKey===tickKey)tickFinished.add(index);if(index!==null&&tickVoices.get(index)===voice)tickVoices.delete(index);voice.disconnect();gain.disconnect();if(!voice.cancelled)options.onEnded?.(voice);if(finaleQuiet)restOutput();};voice.start(when,options.offset||0);if(options.duration){gain.gain.setValueAtTime(0,when+options.duration);voice.stop(when+options.duration);}
+    voice.loop=false;voice.urSketchGain=options.gain??1;const gain=context.createGain();voice.urSketchGainNode=gain;gain.gain.value=voice.urSketchGain*categoryGain(cue);voice.connect(gain);gain.connect(master);voices.add(voice);voice.urSketchTickIndex=index;const sourceKey=tickKey;voice.onended=()=>{voices.delete(voice);if(index!==null&&!voice.cancelled&&sourceKey===tickKey)tickFinished.add(index);if(index!==null&&tickVoices.get(index)===voice)tickVoices.delete(index);voice.disconnect();gain.disconnect();if(!voice.cancelled)options.onEnded?.(voice);if(finaleQuiet)restOutput();};voice.start(when,options.offset||0);if(options.duration){gain.gain.setValueAtTime(0,when+options.duration);voice.stop(when+options.duration);}
     if(index!==null)tickVoices.set(index,voice);
     window.dispatchEvent(new CustomEvent('ursketch:sound',{detail:{cue,when,index,key:tickKey,loop:voice.loop,offset:options.offset||0}}));
     return voice;
@@ -45,6 +47,7 @@ function createGameAudio({urls,getPrefs,notify}) {
   }
   function settings(){
     if(!master)return;
+    for(const voice of voices)voice.urSketchGainNode.gain.setValueAtTime(voice.urSketchGain*categoryGain(voice.urSketchCue),context.currentTime);
     master.gain.setValueAtTime(getPrefs().muted?0:getPrefs().volume/100,context.currentTime);
     if(!audible())for(const voice of [...voices])stopVoice(voice);
     if(context.urSketchOutput!==getPrefs().output){context.urSketchOutput=getPrefs().output;void routeOutput();}

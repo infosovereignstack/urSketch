@@ -2,13 +2,15 @@
 function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=>{},onNameChange=name=>UrSketchStore.rename(name)}) {
   const $=id=>document.getElementById(id),key='ursketch.settings.v1';
   const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man'];
-  const defaults={theme:'classic',volume:70,muted:false,output:'',reduceMotion:false,largeChat:false,themeQuiet:false,themeDisabled:false,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:6,toolArrangement:'default'};
+  const defaults={theme:'classic',volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:6,toolArrangement:'default'};
   function readPrefs(){
     const next={...defaults};
     try{const saved=JSON.parse(UrSketchStore.getItem(key)||'null');if(saved){
       next.theme=['classic','blingee',...extraThemes].includes(saved.theme)?saved.theme:'classic';
       next.volume=Number.isFinite(saved.volume)?Math.max(0,Math.min(100,saved.volume)):70;
-      for(const name of ['muted','reduceMotion','largeChat','themeQuiet','themeDisabled','skipConnect','skipIntro'])next[name]=saved[name]===true;
+      for(const name of ['muted','largeChat','skipConnect','skipIntro'])next[name]=saved[name]===true;
+      next.disableFireworks=(saved.disableFireworks??saved.reduceMotion)===true;next.resetTurnTools=saved.resetTurnTools!==false;
+      for(const name of ['eventsVolume','fireworksVolume','socialVolume','themeVolume'])next[name]=Number.isFinite(saved[name])?Math.max(0,Math.min(100,saved[name])):name==='themeVolume'?(saved.themeDisabled?0:saved.themeQuiet?25:100):100;
       next.layout=['auto','desktop','mobile'].includes(saved.layout)?saved.layout:'auto';
       next.rememberTools=saved.rememberTools!==false;
       next.toolsRevision=Number.isFinite(saved.toolsRevision)?saved.toolsRevision:0;
@@ -24,19 +26,19 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   let toneUrl=null;
   function apply(){
     document.body.dataset.theme=prefs.theme;document.body.dataset.layout='classic';document.body.classList.toggle('extra-theme',extraThemes.includes(prefs.theme));
-    document.body.classList.toggle('reduce-motion',prefs.reduceMotion);
+    document.body.classList.remove('reduce-motion');
     document.body.classList.toggle('large-chat',prefs.largeChat);
     const mobile=navigator.userAgentData?.mobile||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches&&screen.width<=1024);
     document.body.dataset.mobile=String(prefs.layout==='mobile'||prefs.layout==='auto'&&mobile);
     $('mobile-layout').value=prefs.layout;$('skip-connect').checked=prefs.skipConnect;$('skip-intro').checked=prefs.skipIntro;
-    $('remember-tools').checked=prefs.rememberTools;$('default-stroke-width').value=prefs.defaultWidth;$('default-stroke-value').value=prefs.defaultWidth;
+    $('remember-tools').checked=prefs.rememberTools;$('reset-turn-tools').checked=prefs.resetTurnTools;$('default-stroke-width').value=prefs.defaultWidth;$('default-stroke-value').value=prefs.defaultWidth;
     $('default-stroke-preview').style.setProperty('--stroke-size',Math.min(28,prefs.defaultWidth)+'px');
     for(const button of document.querySelectorAll('[data-arrangement]')){button.setAttribute('aria-pressed',String(button.dataset.arrangement===prefs.toolArrangement));button.disabled=button.dataset.arrangement==='custom';}
     audio.volume=prefs.volume/100;audio.muted=prefs.muted;
     if($('spider-man-preview'))$('spider-man-preview').hidden=prefs.theme!=='spider-man'||!$('lobby');
     $('theme-select').value=prefs.theme;$('sound-volume').value=prefs.volume;$('volume-value').value=prefs.volume+'%';
-    $('sound-muted').checked=prefs.muted;$('reduce-motion').checked=prefs.reduceMotion;$('large-chat').checked=prefs.largeChat;
-    $('theme-song-quarter').checked=prefs.themeQuiet;$('theme-song-disabled').checked=prefs.themeDisabled;
+    $('sound-muted').checked=prefs.muted;$('reduce-motion').checked=prefs.disableFireworks;$('large-chat').checked=prefs.largeChat;
+    for(const [id,name] of [['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']]){$(id+'-volume').value=prefs[name];$(id+'-volume-value').value=prefs[name]+'%';}
     onChange?.({...prefs});
   }
   function save(){try{UrSketchStore.setItem(key,JSON.stringify(prefs));}catch{}apply();}
@@ -71,6 +73,8 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   const tabs=[...document.querySelectorAll('.settings-tabs [role=tab]')];
   function selectTab(tab){if(tab.id==='tab-feedback')UrSketchFeedback.render();for(const button of tabs){const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;}}
   for(const [i,tab] of tabs.entries()){tab.onclick=()=>selectTab(tab);tab.onkeydown=e=>{let index;if(e.key==='ArrowRight')index=(i+1)%tabs.length;else if(e.key==='ArrowLeft')index=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=tabs.length-1;else return;e.preventDefault();selectTab(tabs[index]);tabs[index].focus();};}
+  $('reset-turn-tools').onchange=e=>{prefs.resetTurnTools=e.target.checked;save();};
+  for(const [id,name] of [['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']])$(id+'-volume').oninput=e=>{prefs[name]=Number(e.target.value);save();};
   $('remember-tools').onchange=e=>{prefs.rememberTools=e.target.checked;save();};
   $('default-stroke-width').oninput=e=>{prefs.defaultWidth=Number(e.target.value);save();onStrokeWidth(prefs.defaultWidth);};
   $('reset-stroke-width').onclick=()=>{prefs.defaultWidth=6;save();onStrokeWidth(6);};
@@ -80,7 +84,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   $('mobile-layout').onchange=e=>{prefs.layout=e.target.value;save();};
   $('theme-select').onchange=e=>{prefs.theme=e.target.value;save();};
   $('sound-volume').oninput=e=>{prefs.volume=Number(e.target.value);save();};
-  for(const [id,name] of [['sound-muted','muted'],['reduce-motion','reduceMotion'],['large-chat','largeChat'],['theme-song-quarter','themeQuiet'],['theme-song-disabled','themeDisabled'],['skip-connect','skipConnect'],['skip-intro','skipIntro']])$(id).onchange=e=>{prefs[name]=e.target.checked;save();};
+  for(const [id,name] of [['sound-muted','muted'],['reduce-motion','disableFireworks'],['large-chat','largeChat'],['skip-connect','skipConnect'],['skip-intro','skipIntro']])$(id).onchange=e=>{prefs[name]=e.target.checked;save();};
   $('audio-output').onchange=e=>{const id=e.target.value;setOutput(id).catch(()=>{$('audio-output').value=prefs.output;message('Could not switch to that output. Choose another device or system default.');});};
   $('choose-output').onclick=async()=>{
     try{

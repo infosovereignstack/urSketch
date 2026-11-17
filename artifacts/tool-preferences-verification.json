@@ -1,6 +1,7 @@
 {
-  "version": "0.32.0",
+  "version": "0.33.0",
   "installed": false,
+  "accessibleTabCount": 5,
   "rememberToolsEnabledByDefault": true,
   "toolChoicesAndCustomPositionsSurviveReload": true,
   "rememberDisabledResetsNextTurn": true,
@@ -11,6 +12,5 @@
   "settingsFitLaptopAndMobile": true,
   "dialogMatchesGameBackground": true,
   "copyAdjacentWithVisibleFeedback": true,
-  "introResetAppliesOnReturnToGame": false,
-  "accessibleTabCount": 5
+  "introResetAppliesOnReturnToGame": false
 }

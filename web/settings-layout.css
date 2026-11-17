@@ -56,3 +56,5 @@
 @media(max-width:600px){#settings-dialog .settings-footer{flex-wrap:wrap}.settings-footer-actions{gap:8px}#settings-dialog .settings-footer button{min-width:98px}#settings-dialog .settings-name-controls input{flex-basis:100%;max-width:none}}
 
 #settings-feedback select,#settings-feedback textarea{box-sizing:border-box;width:100%;max-width:600px;display:block;margin:6px 0 12px}#settings-feedback textarea{font:inherit;padding:8px;resize:vertical;min-height:85px;max-height:220px}#settings-feedback a[aria-disabled=true]{opacity:.5;cursor:default}#settings-feedback .friend-dm{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:4px 12px}#settings-feedback [hidden]{display:none!important}#settings-feedback button{min-height:30px;padding:4px 12px}
+
+.player-team{display:block;font-size:10px;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.finale-team{margin-top:20px;color:#ffe28a;font:bold clamp(12px,2vw,24px) Verdana,Arial,sans-serif;text-shadow:1px 2px 2px #000;overflow-wrap:anywhere}.finale-team[hidden]{display:none}

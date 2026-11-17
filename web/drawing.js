@@ -188,7 +188,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||6);setZoom(1);restoring=false;
     classicLayout={};resetPositions();arrangement='default';document.body.dataset.toolArrangement='default';saveClassic();rememberTools();onArrangementChange('default');
   }
-  function beginTurn(){setZoom(1);if(!toolPrefs.rememberTools){restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||6);restoring=false;}}
+  function beginTurn(){setZoom(1);if(toolPrefs.resetTurnTools!==false||!toolPrefs.rememberTools){restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});if(!toolPrefs.rememberTools)setWidth(toolPrefs.defaultWidth||6);restoring=false;rememberTools();}}
   for(const panel of palettes.children){
     const grip=panel.querySelector('.palette-grip');grip.draggable=false;
     grip.ondblclick=()=>{const box=panel.getBoundingClientRect();panel.classList.toggle('classic-rotated');custom(panel,box.x,box.y);};

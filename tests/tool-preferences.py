@@ -19,7 +19,7 @@ with sync_playwright() as p:
  page.evaluate("preferences.setToolArrangement('default');renderRoom({...view,phase:'drawing',started:true,answer:'lighthouse'});drawing.resetTools()")
  page.locator('#settings-open').click()
  expect(page.locator('#settings-general')).to_be_visible()
- page.locator('#tab-drawing').click();expect(page.locator('#remember-tools')).to_be_checked()
+ page.locator('#tab-drawing').click();expect(page.locator('#remember-tools')).to_be_checked();expect(page.locator('#reset-turn-tools')).to_be_checked();page.locator('#reset-turn-tools').uncheck()
  page.locator('#default-stroke-width').evaluate("e=>{e.value=12;e.dispatchEvent(new Event('input'));}")
  assert page.evaluate("preferences.values.defaultWidth===12&&Number($('width').value)===12")
  page.locator('#reset-stroke-width').click();assert page.evaluate("preferences.values.defaultWidth===6&&Number($('width').value)===6")
