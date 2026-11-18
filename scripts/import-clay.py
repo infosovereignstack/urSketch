@@ -69,6 +69,16 @@ if __name__ == '__main__':
     names = [name for name in arguments if name != '--batch']
     if not names:
         raise SystemExit('Specify urSketch desk source files to import.')
+    expected = os.environ.get('URSKETCH_EXPECT_SHIP')
+    if expected:
+        endpoint = os.environ.get('URSKETCH_LENS_URL','http://127.0.0.1:12321')
+        request = urllib.request.Request(endpoint,
+            data=json.dumps({'source':{'dojo':'our'},'sink':{'stdout':None}}).encode(),
+            headers={'Content-Type':'application/json'})
+        with urllib.request.urlopen(request,timeout=30) as response:
+            actual = json.load(response).strip()
+        if actual != expected:
+            raise SystemExit(f'Refusing import: expected {expected}, connected to {actual}')
     if batch:
         send(names)
     else:

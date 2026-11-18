@@ -29,14 +29,14 @@ outbound drawing JSON. Real traffic varies with command count, stroke rate,
 legacy clients, Ames encryption/fragmentation/acknowledgements and retries.
 CPU or disk can become the bottleneck before the network does.
 
-Shared Global Chat remains centralized on the publisher comet. Each post
+Shared Global Chat remains centralized on the shared-service comet. Each post
 currently broadcasts up to 100 retained messages to its subscribers, with a
 per-sender one-second rate limit. Five hundred active chat subscribers can
 therefore burden that comet even if game rooms are spread over other hosts.
 A player count is across known hosts, not a universal directory or exact count
 of every person who has installed the app.
 
-The shared A Clean Slate directory is also on the publisher comet. It picks
+The shared A Clean Slate directory is also on the shared-service comet. It picks
 one first joiner as game host; it does not add capacity or split a full room.
 Native Pals records and friendship notifications live on each player's ship.
 Friend room-presence subscriptions add traffic between mutual friends.

@@ -7,12 +7,11 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.26.2 is published from
-`~livbec-pitsyd-botryp-hoshec--faltec-lavtel-firrup-marzod`.
+urSketch 0.33.2 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
-|install ~livbec-pitsyd-botryp-hoshec--faltec-lavtel-firrup-marzod %ursketch
+|install ~dister-dozzod-sarhut %ursketch
 ```
 
 You can also browse that ship in Landscape’s app discovery and select urSketch.
@@ -22,6 +21,13 @@ Choose a display name and press **Connect** to enter the room browser at
 `/apps/ursketch/play`. The
 publisher must be online for a new ship to download the desk and updates.
 The published desk currently targets Zuse 408.
+
+Existing installations can change their update source by running the same
+`|install ~dister-dozzod-sarhut %ursketch` command. This updates the existing
+desk without uninstalling the app. The old comet is retained as a compatibility
+update bridge and continues hosting shared Global Chat and the A Clean Slate
+directory; those services were not moved to the distribution moon.
+
 
 ## Install from source
 
@@ -239,7 +245,7 @@ in the welcome panel. Direct invite URLs and the hidden code parser are retained
 
 ## Global Chat
 
-The room browser uses one shared native chat hosted on the publisher comet,
+The room browser uses one shared native chat hosted on the shared-service comet,
 independently of the ship being searched. `web/chat-config.json` supplies that
 host at build time. Each browser connects through its own ship's authenticated
 Eyre channel; the existing native relay/proxy carries chat to the shared host.
@@ -294,7 +300,7 @@ the artist to a black pen. Create-room and word-choice menus use Classic
 controls, and the room header uses the current urSketch wordmark. The browser
 favicon uses the blue app tile.
 
-Connecting after name selection automatically browses the publisher comet
+Connecting after name selection automatically browses the shared-service comet
 (`~livbec_marzod` is its shorthand; the full ship ID remains in chat-config.json).
 Explicit host/invite URLs still override this default. Creating a room on your
 own ship remains available while browsing the publisher.
@@ -536,7 +542,7 @@ The recipient can receive and deny a request in urSketch without Pals. The
 urSketch Lounge button is a placeholder for a future public Groups lounge.
 
 A Clean Slate is one shared room hosted by its first joiner. Its directory is
-on the publisher comet. Rooms support 25 players, with a minimum of ten rounds
+on the shared-service comet. Rooms support 25 players, with a minimum of ten rounds
 that increases to the game's peak player count. Normal room search, saved
 score/drawing-seat rejoining, and manual joining remain available.
 
