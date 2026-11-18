@@ -22,8 +22,7 @@ async function openGroupsLounge(join){
 }
 function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,inspect,notify,join,currentRoom=()=>null,joinLounge=async()=>{throw new Error('Lounge joining is unavailable.');}}){
   const $=id=>document.getElementById(id);
-  let data={peers:[]},sub=null,opening=null,inspected=null,signature='',presenceAt=0,presenceKey='',slateNonce=null,slateTimer=null,joiningSlate=false;
-  function endSlate(){clearTimeout(slateTimer);slateTimer=null;slateNonce=null;$('clean-slate-join').disabled=false;$('clean-slate-join').classList.remove('friend-pulse');}
+  let data={peers:[]},sub=null,opening=null,inspected=null,signature='',presenceAt=0,presenceKey='';
   const busy=p=>['checking','installing','pals','delivering','confirming'].includes(p?.stage);
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
   const peer=ship=>data.peers.find(p=>p.ship===ship);
@@ -85,13 +84,7 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
   };
   async function receive(next){
     if(next.kind!=='friends')return;data={...next,peers:next.peers||[]};render();
-    const room=next.slate;$('clean-slate-status').textContent=room?.ready?`${room.count||0}/25 players · Round ${room.round||1}/${room.rounds||10}`:'Join the shared drawing room';
-    const destination=next.destination;if(!slateNonce||destination?.nonce!==slateNonce||joiningSlate)return;
-    if(destination.error){notify(destination.error);endSlate();return;}
-    if(!destination.host||!destination.room)return;
-    joiningSlate=true;
-    clearTimeout(slateTimer);
-    try{await join(destination);}catch(error){notify(error.message);}finally{joiningSlate=false;endSlate();}
+
   }
   async function start(){
     if(sub!==null)return;if(opening)return opening;
@@ -106,7 +99,7 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
     try{await openGroupsLounge(joinLounge);}catch(error){notify(error.message);}finally{loungeOpening=false;b.replaceChildren(...content);b.removeAttribute('aria-busy');b.removeAttribute('aria-disabled');b.classList.remove('friend-pulse');}
   };
   $('friends-close').onclick=()=>$('friends-dialog').close();
-  $('clean-slate-join').onclick=async()=>{if(slateNonce)return;slateNonce=crypto.randomUUID();$('clean-slate-join').disabled=true;$('clean-slate-join').classList.add('friend-pulse');$('clean-slate-status').textContent='Opening A Clean Slate…';slateTimer=setTimeout(()=>{if(joiningSlate)return;endSlate();notify('The shared room is taking too long to respond. Please retry.');},125000);try{await start();await perform('clean-slate',{nonce:slateNonce,...profile()});}catch(error){endSlate();notify(error.message);}};
+
   setInterval(()=>{if($('friends-dialog').open)render();},10000);
   return{start:()=>start().catch(()=>{}),reconnect,inspect:p=>{inspected=p;renderProfile();},presence:async room=>{render();const key=JSON.stringify([room,profile()]);if(key===presenceKey&&Date.now()-presenceAt<30000)return;presenceKey=key;presenceAt=Date.now();try{await perform('presence',{...profile(),...(room||{title:'',room:'',host:self})});}catch{presenceAt=0;}},get state(){return data;}};
 }

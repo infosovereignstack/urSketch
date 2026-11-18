@@ -18,6 +18,19 @@ from release import VERSION, LOGO_SVG, ICON_DATA_URL, FAVICON_URL
 
 ROOT = Path(__file__).resolve().parents[1]
 build_wordlists()
+servers=json.loads((ROOT/'web/servers.json').read_text())
+seen=set()
+for server in servers:
+    if not re.fullmatch(r'~[a-z-]+',server['host']) or not re.fullmatch(r'[a-z0-9-]{1,40}',server['id']):
+        raise ValueError('Invalid official room host or ID')
+    if not re.fullmatch(r'[A-Za-z0-9 -]{1,48}',server['title']) or server['wordList'] not in ('default','easy','hard','urbit'):
+        raise ValueError('Invalid official room title or word list')
+    key=(server['host'],server['id'])
+    if key in seen:raise ValueError('Duplicate official room')
+    seen.add(key)
+catalog='\n'.join("    ["+s['host']+" '"+s['id']+"' '"+s['title']+"' '"+s['wordList']+"']" for s in servers)
+atomic_text(ROOT/'desk/lib/ursketch-server-catalog.hoon',
+    '::  Generated from web/servers.json by scripts/build.py.\n|%\n+$  server  [host=@p id=@t title=@t bank=@t]\n++  servers\n  ^-  (list server)\n  :~\n'+catalog+'\n  ==\n--\n')
 (ROOT/'desk/media/images/app-tile.png').write_bytes((ROOT/'web/tile.png').read_bytes())
 assets = media_assets()
 write_media(assets)
@@ -61,7 +74,7 @@ html = html.replace('/* URSKETCH_FINALE */', (ROOT/'web/finale.js').read_text())
 html = html.replace('/* URSKETCH_AUDIO */', (ROOT/'web/audio.js').read_text())
 chat_host=json.loads((ROOT/'web/chat-config.json').read_text())['host']
 if not re.fullmatch(r'~[a-z-]+',chat_host): raise ValueError('Invalid Global Chat host')
-html = html.replace('/* URSKETCH_JS */', (ROOT / 'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',assets['images/pencil.svg']['url']).replace('URSKETCH_GLOBAL_CHAT_HOST', json.dumps(chat_host)).replace('URSKETCH_CUE_URLS', json.dumps(cue_urls)))
+html = html.replace('/* URSKETCH_JS */', (ROOT / 'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',assets['images/pencil.svg']['url']).replace('URSKETCH_GLOBAL_CHAT_HOST', json.dumps(chat_host)).replace('URSKETCH_SERVER_CATALOG',json.dumps(servers,separators=(',',':'))).replace('URSKETCH_CUE_URLS', json.dumps(cue_urls)))
 html=html.replace('/* URSKETCH_STORE */',(ROOT/'web/ship-store.js').read_text())
 before, after = html.split('URSKETCH_SHIP_VALUE', 1)
 intro = (ROOT/'web/intro.html').read_text().replace('URSKETCH_FAVICON_URL', FAVICON_URL)

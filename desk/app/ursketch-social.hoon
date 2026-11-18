@@ -1,4 +1,4 @@
-/+  *ursketch-social-config
+/+  ursketch-server-catalog, *ursketch-social-config
 |%
 +$  card  card:agent:gall
 +$  contact
@@ -161,9 +161,13 @@
   [~[[%pass /tick/[(scot %da tick-at)] %arvo %b %wait tick-at]] state]
 ++  init
   ^-  (quip card state-1)
+  =.  shared  ~
+  =.  waiters  ~
+  =.  hosting  ~
+  =.  claim-at  ~
   =^  cards  state  arm
   =.  cards  ?:((~(has by wex.bowl) [/lobby our.bowl %ursketch]) cards (snoc cards [%pass /lobby %agent [our.bowl %ursketch] %watch /lobby]))
-  =.  cards  ?:((~(has by wex.bowl) [/slate coordinator %ursketch-social]) cards (snoc cards [%pass /slate %agent [coordinator %ursketch-social] %watch /slate]))
+  =.  cards  ?:((~(has by wex.bowl) [/slate coordinator %ursketch-social]) (snoc cards [%pass /slate %agent [coordinator %ursketch-social] %leave ~]) cards)
   [cards state]
 ++  work
   ^-  (quip card state-1)
@@ -257,19 +261,11 @@
     [presence-cards state]
   ?:  =(action 'clean-slate')
     ?>  =(src.bowl our.bowl)
-    =/  nonce=@t  (text j 'nonce')
-    ?>  (lte (met 3 nonce) 80)
-    =.  destination  (obj ~[['nonce' s+nonce] ['error' s+'']])
-    =.  claim-at  `now.bowl
-    [~[(send coordinator /claim (obj ~[['action' s+'slate-claim'] ['nonce' s+nonce]]))] state]
+    =.  destination  (public-destination (text j 'nonce'))
+    =.  claim-at  ~
+    [~[friends-card] state]
   ?:  =(action 'slate-claim')  (claim (text j 'nonce'))
-  ?:  =(action 'slate-assigned')
-    ?>  =(src.bowl coordinator)
-    =/  rid=@t  (text j 'room')
-    =.  hosting  `rid
-    =.  hosting-ready  %.n
-    =/  payload=json  (obj ~[['action' s+'create'] ['host' s+(scot %p our.bowl)] ['room' s+rid] ['title' s+'A Clean Slate'] ['name' s+?:(=('' label) (scot %p our.bowl) label)] ['avatar' portrait]])
-    [~[[%pass /create-slate %agent [our.bowl %ursketch] %poke %json !>(payload)]] state]
+  ?:  =(action 'slate-assigned')  [~ state]
   ?:  =(action 'slate-destination')
     ?>  =(src.bowl coordinator)
     ?>  ?=(%o -.destination)
@@ -278,13 +274,7 @@
     =.  destination  j
     [~[friends-card] state]
   ?:  ?|(=(action 'slate-heartbeat') =(action 'slate-release') =(action 'slate-failed'))
-    ?>  =(our.bowl coordinator)
-    ?~  shared  [~ state]
-    ?>  ?&(=(src.bowl host.u.shared) =((text j 'room') room.u.shared))
-    ?:  ?|(=(action 'slate-release') =(action 'slate-failed'))
-      (close-slate 'The shared room closed. Click A Clean Slate to open a new one.')
-    =.  shared  `u.shared(ready %.y, count (number j 'count'), round (number j 'round'), rounds (number j 'rounds'), until (add now.bowl ~m2))
-    deliver-slate
+    [~ state]
   ?:  ?|(=(action 'request') =(action 'accept') =(action 'deny'))
     ?>  =(src.bowl our.bowl)
     =/  who=@p  (slav %p (text j 'ship'))
@@ -349,14 +339,7 @@
     =.  lobby  !<(json q.cage.sign)
     =.  sent-at  ~2000.1.1
     maintain-slate
-  ?:  =(wire /slate)
-    ?:  =(our.bowl coordinator)  [~ state]
-    ?.  ?=(%fact -.sign)  [~ state]
-    =/  data=json  !<(json q.cage.sign)
-    =.  shared
-      ?:  ?=(~ data)  ~
-      `[(slav %p (text data 'host')) (text data 'room') (bo:dejs:format (json-field data 'ready')) (number data 'count') (number data 'round') (number data 'rounds') (add now.bowl ~m2)]
-    [~[friends-card] state]
+  ?:  =(wire /slate)  [~ state]
   ?:  ?=([%friend @ ~] wire)
     =/  who=@p  (slav %p i.t.wire)
     ?.  ?=(%fact -.sign)
@@ -402,22 +385,17 @@
   =.  peers  (~(put by peers) who p(stage 'delivering'))
   =/  payload=json  (obj ~[['action' s+?:(=(mode.p 'accept') 'friend-accepted' 'friend-request')] ['name' s+label] ['avatar' portrait]])
   [~[(send who /delivered/[(scot %p who)]/[(scot %ud op.p)] payload) friends-card] state]
+++  public-destination
+  |=  nonce=@t
+  ^-  json
+  ?>  (lte (met 3 nonce) 80)
+  =/  server=server:ursketch-server-catalog  (head servers:ursketch-server-catalog)
+  (obj ~[['action' s+'slate-destination'] ['nonce' s+nonce] ['host' s+(scot %p host.server)] ['room' s+id.server] ['title' s+title.server] ['error' s+'']])
 ++  claim
   |=  nonce=@t
   ^-  (quip card state-1)
   ?>  =(our.bowl coordinator)
-  ?>  (lte (met 3 nonce) 80)
-  ?>  ?|((~(has by waiters) src.bowl) (lth ~(wyt by waiters) 128))
-  =.  waiters  (~(put by waiters) src.bowl nonce)
-  =/  current=(unit shared-room)  shared
-  ?^  current
-    ?:  (gth until.u.current now.bowl)  deliver-slate
-    =.  shared  ~
-    (claim nonce)
-  =/  suffix=@t  (crip (skip (trip (scot %ud (mug [src.bowl now.bowl eny.bowl]))) |=(c=@tD =(c '.'))))
-  =/  rid=@t  (cat 3 'clean-slate-' suffix)
-  =.  shared  `[src.bowl rid %.n 0 1 10 (add now.bowl ~m2)]
-  [~[(send src.bowl /assign (obj ~[['action' s+'slate-assigned'] ['room' s+rid]])) shared-card friends-card] state]
+  [~[(send src.bowl /destination (public-destination nonce))] state]
 ++  deliver-slate
   ^-  (quip card state-1)
   ?~  shared  [~ state]
@@ -444,22 +422,5 @@
   =/  expired=?  ?&(!=('' title) (lte presence-until now.bowl))
   =.  title  ?:(expired '' title)
   =.  cards  ?:(expired presence-cards cards)
-  ?:  ?&(?=(^ shared) =(our.bowl coordinator) (lte until.u.shared now.bowl))
-    (close-slate 'The shared room host is unavailable. Click A Clean Slate to retry.')
-  =/  active-room=(unit @t)  hosting
-  ?~  active-room  [cards state]
-  ?>  ?=(%o -.lobby)
-  =/  values=json  (~(gut by p.lobby) 'rooms' [%a ~])
-  ?>  ?=(%a -.values)
-  =/  matches=(list json)  (skim p.values |=(r=json =((text r 'id') u.active-room)))
-  ?~  matches
-    ?.  hosting-ready  [cards state]
-    =/  rid=@t  u.active-room
-    =.  hosting  ~
-    [(snoc cards (send coordinator /release (obj ~[['action' s+'slate-release'] ['room' s+rid]]))) state]
-  =.  hosting-ready  %.y
-  ?:  (gth (add sent-at ~s20) now.bowl)  [cards state]
-  =.  sent-at  now.bowl
-  =/  r=json  i.matches
-  [(snoc cards (send coordinator /heartbeat (obj ~[['action' s+'slate-heartbeat'] ['room' s+u.active-room] ['count' (json-field r 'count')] ['round' (json-field r 'round')] ['rounds' (json-field r 'rounds')]]))) state]
+  [cards state]
 --

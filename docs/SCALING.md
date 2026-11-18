@@ -36,8 +36,11 @@ therefore burden that comet even if game rooms are spread over other hosts.
 A player count is across known hosts, not a universal directory or exact count
 of every person who has installed the app.
 
-The shared A Clean Slate directory is also on the shared-service comet. It picks
-one first joiner as game host; it does not add capacity or split a full room.
+Public room hosts come from `web/servers.json`. Each player’s ship subscribes
+to each known host’s lobby; actual games stay on their configured room host.
+English Easy 1 runs on `~habryl-ragdus-dozzod-sarhut`. Adding a room does not
+automatically split full rooms or migrate their players. More public hosts
+add lobby subscriptions per client, so the catalog should remain curated.
 Native Pals records and friendship notifications live on each player's ship.
 Friend room-presence subscriptions add traffic between mutual friends.
 

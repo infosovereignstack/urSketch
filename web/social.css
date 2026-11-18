@@ -11,7 +11,6 @@
 .friend-presence{font-size:12px;overflow-wrap:anywhere}.friend-dm{color:inherit;padding:6px 12px;background:var(--white);border:1px solid var(--line);text-decoration:none;font-size:12px}
 .friend-request{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}.friend-request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.friend-error{width:100%;color:#a00;font-size:12px}
 .pals-explainer{margin-top:16px;font-size:12px;line-height:1.6}.pals-explainer summary{cursor:pointer}.pals-explainer a{color:inherit;text-decoration:underline}#ursketch-lounge{margin-top:20px}
-#clean-slate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px;border-bottom:2px groove #eee;font:11px Verdana,Arial,sans-serif;background:#ffffdc}#clean-slate-join{font-weight:bold;padding:4px 8px}#clean-slate-status{font-size:10px}
 .players li[role=button]{cursor:pointer}.players li[role=button]:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 body.playing .header-actions{display:flex;align-items:center;gap:5px}.header-actions #settings-open{font-size:12px;width:auto}
 body.playing[data-layout=classic] .header-actions{right:9px;top:14px;height:42px;align-items:center}
@@ -19,7 +18,7 @@ body.playing[data-layout=classic] .header-actions :is(#help,#settings-open,#frie
 body.playing[data-layout=classic] .header-actions #timer-dial{position:static;flex:none;margin-left:5px}
 body.playing[data-layout=classic] .room-heading,body.playing[data-layout=classic].is-artist .room-heading{right:370px}
 body.playing[data-layout=classic] #classic-round{max-width:100%}
-body[data-layout=classic] .friend-dm{background:#ccc;border:2px outset #eee}body[data-layout=classic] #clean-slate{background:#ffffdc;color:#000}
+body[data-layout=classic] .friend-dm{background:#ccc;border:2px outset #eee}
 body.browsing .browser-actions{gap:5px}body.browsing .browser-actions button{width:auto;min-width:95px}
 @media(min-width:681px){body.browsing #lobby .browser-actions{inset:85px 11.8% auto 14%;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:4px}body.browsing .browser-actions button{position:static;flex:none}}
 @media(min-width:681px) and (max-width:1100px){body.browsing #lobby .browser-actions{left:0}}

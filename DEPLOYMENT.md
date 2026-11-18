@@ -1,8 +1,10 @@
 # urSketch deployment
 
-- Publisher: `~livbec-pitsyd-botryp-hoshec--faltec-lavtel-firrup-marzod`
+- Publisher: `~dister-dozzod-sarhut`
+- Public game server: `~habryl-ragdus-dozzod-sarhut` — English Easy 1
+- Shared Global Chat: existing comet
 - Desk and Gall agent: `%ursketch`
-- Version: 0.11.0
+- Version: 0.34.0
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
@@ -12,7 +14,7 @@
 Install on another ship:
 
 ```hoon
-|install ~livbec-pitsyd-botryp-hoshec--faltec-lavtel-firrup-marzod %ursketch
+|install ~dister-dozzod-sarhut %ursketch
 ```
 
 This is an independent desk and publication. Rooms, agent state, subscriptions,

@@ -10,7 +10,8 @@ with sync_playwright() as p:
     assert context.request.post('http://127.0.0.1/~/login',form={'password':code}).ok;code=None
     page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto('http://127.0.0.1/apps/ursketch/play');page.wait_for_function("connectionReady && social.state.kind==='friends'")
-    assert page.evaluate('!roomId && listedRooms.length===0')
+    assert page.evaluate('!roomId && OFFICIAL_ROOMS.some(r=>r.title==="English Easy 1")')
+    assert page.locator('#clean-slate').count()==0
     before=page.evaluate('social.state.palsReady')
     assert page.locator('.browser-actions').evaluate("e=>[...e.children].map(c=>c.id)").index('browser-friends')<page.locator('.browser-actions').evaluate("e=>[...e.children].map(c=>c.id)").index('browser-help')
     page.locator('#browser-friends').click();expect(page.locator('#friends-dialog')).to_be_visible()
@@ -28,5 +29,5 @@ with sync_playwright() as p:
         box=page.locator('#friends-dialog').bounding_box();assert box['x']>=0 and box['y']>=0 and box['x']+box['width']<=width and box['y']+box['height']<=height
     assert page.evaluate('social.state.palsReady')==before
     assert not errors,errors
-    (ROOT/'artifacts/live-social-verification.json').write_text(json.dumps({'installedNativeSocialReady':True,'noAutomaticSearchOrJoin':True,'friendsBeforeInstructions':True,'loungeInvite':True,'palsExplainerAndLocalLink':True,'laptopAndPhoneDialogFit':True,'menuDoesNotInstallPals':True},indent=2)+'\n')
-    browser.close();print('PASS: installed native Friends menu, manual shared-room entry, Pals explainer, phone/laptop fit and no unsolicited Pals installation')
+    (ROOT/'artifacts/live-social-verification.json').write_text(json.dumps({'installedNativeSocialReady':True,'noAutomaticRoomJoin':True,'friendsBeforeInstructions':True,'loungeInvite':True,'palsExplainerAndLocalLink':True,'laptopAndPhoneDialogFit':True,'menuDoesNotInstallPals':True},indent=2)+'\n')
+    browser.close();print('PASS: installed native Friends menu, public room discovery without joining, Pals explainer, phone/laptop fit and no unsolicited Pals installation')

@@ -1,10 +1,10 @@
 /* Reference silver controls apply to play and its dialogs, never Connect/intro.
    Pixel-art drawing tools, hint controls, scrollbars and log titles keep their art. */
-html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name)){
+html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name,.room-name)){
  border:1px solid #858585!important;border-radius:4px!important;background:linear-gradient(#fff 0%,#f8f8f8 45%,#d5d5d5 53%,#f7f7f7 100%)!important;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #aaa,0 1px 1px #0004!important;color:#444!important;text-shadow:0 1px #fff!important;min-height:20px;padding:2px 8px;font-weight:700;line-height:14px;
 }
-html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name)):hover{filter:brightness(1.04)}
-html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name)):active{background:linear-gradient(#d5d5d5,#eee)!important;box-shadow:inset 1px 1px 1px #888!important}
+html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name,.room-name)):hover{filter:brightness(1.04)}
+html:not(.connect-route) body :is(button,a.friend-dm):not(:where(#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name,.room-name)):active{background:linear-gradient(#d5d5d5,#eee)!important;box-shadow:inset 1px 1px 1px #888!important}
 html:not(.connect-route) body button:disabled{color:#888!important;filter:grayscale(1);cursor:default}
 body.playing[data-layout=classic]{--game-brand-width:150px;--game-brand-height:58px;--nav-left:170px;--nav-width:112px;--info-left:420px;--info-top:5px;--game-header-height:64px}
 body.playing[data-layout=classic] header{height:var(--game-header-height)!important;flex:none}

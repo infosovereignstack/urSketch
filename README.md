@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.33.2 is published from `~dister-dozzod-sarhut`.
+urSketch 0.34.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -25,8 +25,8 @@ The published desk currently targets Zuse 408.
 Existing installations can change their update source by running the same
 `|install ~dister-dozzod-sarhut %ursketch` command. This updates the existing
 desk without uninstalling the app. The old comet is retained as a compatibility
-update bridge and continues hosting shared Global Chat and the A Clean Slate
-directory; those services were not moved to the distribution moon.
+update bridge and continues hosting shared Global Chat. Public game servers
+are listed automatically; English Easy 1 runs on `~habryl-ragdus-dozzod-sarhut`.
 
 
 ## Install from source
@@ -541,10 +541,14 @@ accepting installs Pals from `~paldev` if needed; stopped installations resume.
 The recipient can receive and deny a request in urSketch without Pals. The
 urSketch Lounge button is a placeholder for a future public Groups lounge.
 
-A Clean Slate is one shared room hosted by its first joiner. Its directory is
-on the shared-service comet. Rooms support 25 players, with a minimum of ten rounds
-that increases to the game's peak player count. Normal room search, saved
-score/drawing-seat rejoining, and manual joining remain available.
+Public rooms now appear as ordinary rows in the browser. English Easy 1 is a
+persistent room on `~habryl-ragdus-dozzod-sarhut`, using the Easy word bank.
+It remains available with zero players; the server ship is not a participant.
+The first player gets host controls, which pass to another player when they
+leave. The old first-joiner shared-room allocation is retired. Rooms support
+25 players, with a minimum of ten rounds that increases to the game's peak
+player count. Normal room search, saved score/drawing-seat rejoining, and
+manual joining remain available.
 
 The bottom chat has its own input and never scores answers; close/exact answers
 are private warnings. NewRound plays when drawing ends, before the screenshot
@@ -617,3 +621,17 @@ Urbit ID, or open character editing.
 Updated room hosts offer a shared vector canvas before the first game. The
 host's Start clears it and restores the normal drawing turn. Older hosts keep
 their existing pre-game behavior. Rename notices appear in Chat only.
+
+## Public servers (0.34.0)
+
+`web/servers.json` is the public room catalog. Add a host, stable room ID,
+title and wordList (`default`, `easy`, `hard` or `urbit`), rebuild, and publish.
+Install urSketch from the distribution moon on every room host. Each host
+provisions only its own configured rooms; provisioning preserves existing
+rooms and game state. Public rooms remain listed when empty.
+
+Each browser watches the public hosts and any ships the player has searched,
+merges rooms by host plus ID, and counts distinct players across hosts. Lobby
+updates refresh occupancy live. Failed subscriptions retry with backoff; an
+unreachable public host is shown as unavailable, never as a joinable empty
+room. No automatic room join or remote room-creation request is made.

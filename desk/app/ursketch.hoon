@@ -1,4 +1,4 @@
-/+  *ursketch-types, ursketch-game, ursketch-assets, ursketch-wire, ursketch-media, ursketch-room-extras
+/+  *ursketch-types, ursketch-game, ursketch-assets, ursketch-wire, ursketch-media, ursketch-room-extras, ursketch-servers
 |%
 +$  card  card:agent:gall
 +$  state-0  [%0 rooms=(map @t old-room)]
@@ -98,6 +98,7 @@
 |_  =bowl:gall
 ++  init
   ^-  (quip card state-15)
+  =.  rooms  (provision:ursketch-servers rooms our.bowl)
   =.  rooms  (~(run by rooms) resume-turn)
   =/  keys=(list lease-key)
     %-  zing
@@ -127,7 +128,7 @@
     |=  [rid=@t r=room]
     (publish rid)
   :_  state
-  (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp views (welp turns presence)))
+  (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns presence)))
 ++  poke
   |=  [=mark =vase]
   ^-  (quip card state-15)
@@ -238,6 +239,7 @@
           =^  presence  state  (touch rid src.bowl)
           [(welp presence (publish rid)) state]
         ?>  !(full:ursketch-game r)
+        =.  r  ?~(players.r r(owner src.bowl) r)
         =.  r  (rejoin:ursketch-game r src.bowl)
         =/  old-token=@ud  token.r
         =.  r  (say:ursketch-game r (player-name src.bowl) 'joined the room' 'system')
@@ -548,7 +550,7 @@
 ++  save-room
   |=  [rid=@t r=room]
   ^-  state-15
-  ?~  players.r
+  ?:  ?&(?=(~ players.r) !(configured:ursketch-servers our.bowl rid))
     state(rooms (~(del by rooms) rid), extras (~(del by extras) rid))
   state(rooms (~(put by rooms) rid r), extras (~(put by extras) rid (extra-for rid r)))
 ++  find-player
