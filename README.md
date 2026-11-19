@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.34.0 is published from `~dister-dozzod-sarhut`.
+urSketch 0.35.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -635,3 +635,28 @@ merges rooms by host plus ID, and counts distinct players across hosts. Lobby
 updates refresh occupancy live. Failed subscriptions retry with backoff; an
 unreachable public host is shown as unavailable, never as a joinable empty
 room. No automatic room join or remote room-creation request is made.
+
+## Play-test refinements (0.35.0)
+
+Guesses clear from the input immediately and can be submitted while earlier
+requests are awaiting confirmation. Failed/unconfirmed requests identify the
+submitted text without overwriting a newer draft. The Game log preserves a
+reader’s scroll position across updates, then returns to the latest messages
+after ten seconds without scrolling interaction.
+
+Global game admins are `~sarhut` and `~tansyr-tilbus`. Permanent room admins are
+`~macrep-racdec` and `~lormun-timfer-tildex-tagtyv--midnyx-racrys-macmyn-wanzod`.
+Game admins can revoke/restore room-admin access in the current room; this
+survives reloads until restored. Game-admin privileges cannot be revoked.
+The ordinary room owner retains admin rights unless explicitly revoked.
+All permissions are enforced on the host using authenticated ship identities.
+
+English Easy 1 defaults to the Easy word bank through the selectable-list
+setting. Room admins can change the bank or difficulty. When the final player
+leaves a public room, it returns to a fresh waiting lobby with shared free draw
+and a Start button for its first player/admin; the hosting moon is not a player.
+
+Settings update ship-backed preferences immediately and flush when closed,
+including Escape. No Save settings button is required. Each of the five volume
+categories has 0–100% steps of ten and a custom percentage input. The intro
+includes a small iSketch tribute/non-affiliation notice.

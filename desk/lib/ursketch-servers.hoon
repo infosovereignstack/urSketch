@@ -14,6 +14,11 @@
   ?:  ?|(!=(host host.server) (~(has by rooms) id.server))
     $(entries t.entries)
   =/  r=room  (fresh:ursketch-game title.server host)
-  =.  r  r(players ~, order ~, settings [120 bank.server ~ ~[bank.server] ~])
+  =.  r  r(players ~, order ~, settings [120 'default' ~ ~[bank.server] ~])
   $(entries t.entries, rooms (~(put by rooms) id.server r))
+++  idle
+  |=  r=room
+  ^-  room
+  ?^  players.r  r
+  r(phase %waiting, started %.n, turn 0, deadline ~2000.1.1, answer '', choices ~, lines ~, hints 0, revealed ~, solves 0, solvers ~, outcome ~, order ~, finish-clock %.n)
 --

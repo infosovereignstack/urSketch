@@ -36,9 +36,9 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
     for(const button of document.querySelectorAll('[data-arrangement]')){button.setAttribute('aria-pressed',String(button.dataset.arrangement===prefs.toolArrangement));button.disabled=button.dataset.arrangement==='custom';}
     audio.volume=prefs.volume/100;audio.muted=prefs.muted;
     if($('spider-man-preview'))$('spider-man-preview').hidden=prefs.theme!=='spider-man'||!$('lobby');
-    $('theme-select').value=prefs.theme;$('sound-volume').value=prefs.volume;$('volume-value').value=prefs.volume+'%';
+    $('theme-select').value=prefs.theme;$('sound-volume').value=Math.round(prefs.volume/10)*10;$('sound-volume-custom').value=prefs.volume;$('volume-value').value=prefs.volume+'%';
     $('sound-muted').checked=prefs.muted;$('reduce-motion').checked=prefs.disableFireworks;$('large-chat').checked=prefs.largeChat;
-    for(const [id,name] of [['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']]){$(id+'-volume').value=prefs[name];$(id+'-volume-value').value=prefs[name]+'%';}
+    for(const [id,name] of [['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']]){$(id+'-volume').value=Math.round(prefs[name]/10)*10;$(id+'-volume-custom').value=prefs[name];$(id+'-volume-value').value=prefs[name]+'%';}
     onChange?.({...prefs});
   }
   function save(){try{UrSketchStore.setItem(key,JSON.stringify(prefs));}catch{}apply();}
@@ -65,7 +65,16 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   $('settings-player-name').value=playerName;
   async function changeName(name){const saveButton=$('save-player-name'),resetButton=$('reset-player-name');saveButton.disabled=resetButton.disabled=true;$('name-settings-status').textContent='Saving name…';try{await onNameChange(name.trim());playerName=name.trim();$('settings-player-name').value=playerName;$('name-settings-status').textContent='Name saved on your ship.';}catch(error){$('name-settings-status').textContent=error.message||'Could not save your name.';}finally{saveButton.disabled=resetButton.disabled=false;}}
   $('save-player-name').onclick=()=>void changeName($('settings-player-name').value);$('reset-player-name').onclick=()=>void changeName(UrSketchStore.ship||window.URSKETCH_SHIP);
-  $('settings-save').onclick=async()=>{const button=$('settings-save');button.disabled=true;try{await UrSketchStore.flush();}catch{}finally{button.disabled=false;}};
+  const dialog=$('settings-dialog');
+  async function flushOnClose(){
+    for(const [id,name] of [['sound','volume'],['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']]){const field=$(id+'-volume-custom'),value=Number(field.value);if(field.value!==''&&Number.isFinite(value)&&value>=0&&value<=100)prefs[name]=value;}
+    save();
+    const draft=$('settings-player-name').value.trim();
+    if(draft&&draft!==playerName)await changeName(draft);
+    // Changes already update ship-backed preferences; closing also forces a flush.
+    try{await UrSketchStore.flush();}catch{notify?.('Settings will retry saving to your ship.');}
+  }
+  dialog.addEventListener('close',()=>{void flushOnClose();});
   window.addEventListener('ursketch:save-status',e=>$('settings-save-status').textContent=e.detail);
   $('settings-save-status').textContent=UrSketchStore.status;
   window.addEventListener('ursketch:ship-sync',e=>{prefs=readPrefs();apply();if(document.activeElement!==$('settings-player-name'))$('settings-player-name').value=e.detail.name||playerName;});
@@ -75,6 +84,9 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   for(const [i,tab] of tabs.entries()){tab.onclick=()=>selectTab(tab);tab.onkeydown=e=>{let index;if(e.key==='ArrowRight')index=(i+1)%tabs.length;else if(e.key==='ArrowLeft')index=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=tabs.length-1;else return;e.preventDefault();selectTab(tabs[index]);tabs[index].focus();};}
   $('reset-turn-tools').onchange=e=>{prefs.resetTurnTools=e.target.checked;save();};
   for(const [id,name] of [['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']])$(id+'-volume').oninput=e=>{prefs[name]=Number(e.target.value);save();};
+  for(const [id,name] of [['sound','volume'],['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']]){
+    $(id+'-volume-custom').addEventListener('change',event=>{const value=Number(event.target.value);if(event.target.value===''||!Number.isFinite(value)||value<0||value>100){apply();return;}prefs[name]=value;save();});
+  }
   $('remember-tools').onchange=e=>{prefs.rememberTools=e.target.checked;save();};
   $('default-stroke-width').oninput=e=>{prefs.defaultWidth=Number(e.target.value);save();onStrokeWidth(prefs.defaultWidth);};
   $('reset-stroke-width').onclick=()=>{prefs.defaultWidth=6;save();onStrokeWidth(6);};

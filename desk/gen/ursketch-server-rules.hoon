@@ -11,7 +11,7 @@
 ?>  ?&(?=(~ players.r) ?=(~ order.r) !started.r =(title.r 'English Easy 1'))
 ?>  ?&((configured:ursketch-servers host id) !(configured:ursketch-servers ~zod id))
 ?>  (~(has by initial) id)
-?>  ?&(=(difficulty.settings.r 'easy') =(enabled.settings.r ~['easy']) =(120 seconds.settings.r))
+?>  ?&(=(difficulty.settings.r 'default') =(enabled.settings.r ~['easy']) =(120 seconds.settings.r))
 ?>  =(initial (provision:ursketch-servers initial host))
 ?>  =(previous (provision:ursketch-servers previous ~zod))
 =/  r=room  (rejoin:ursketch-game r(owner ~zod) ~zod)
@@ -24,4 +24,7 @@
 ?>  =(owner.r ~nec)
 =/  r=room  (depart:ursketch-game r ~nec ~2026.11.17)
 ?>  ?&(?=(~ players.r) ?=(%waiting phase.r) (configured:ursketch-servers host id))
+=/  idle=room  (idle:ursketch-servers r(started %.y, turn 7))
+?>  ?&(!started.idle ?=(%waiting phase.idle) =(0 turn.idle) ?=(~ lines.idle))
+?>  =(idle (idle:ursketch-servers idle))
 [%noun 'PASS: official room only on configured host, empty without phantom players, Easy bank, idempotent provisioning, first player controls, normal game and owner succession']

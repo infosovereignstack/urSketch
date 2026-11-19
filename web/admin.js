@@ -1,4 +1,4 @@
-/* Room-owner actions are validated again by the hosting ship. */
+/* Room-admin actions are validated again by the hosting ship. */
 function createRoomAdmin({getState,perform,notify}){
   const $=id=>document.getElementById(id),dialog=$('admin-dialog');let signature='',busy=false;
   const choices=[['default','Default'],['easy','Easy'],['hard','Hard'],['urbit','Urbit Words'],['milady','Milady Words']];
@@ -6,11 +6,12 @@ function createRoomAdmin({getState,perform,notify}){
   function row(id,label,disabled=false){const item=document.createElement('div');item.className='word-list-row';const check=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=id;input.disabled=disabled;check.append(input,document.createTextNode(label+(disabled?' (placeholder)':'')));const info=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('p');summary.textContent='i';summary.setAttribute('aria-label','About '+label);text.textContent=lorem;info.append(summary,text);item.append(check,info);return item;}
   for(const [id,label] of choices)$('admin-word-lists').append(row(id,label,id==='milady'));
   $('admin-word-lists').append(row('custom','Custom word list'));
+  $('admin-word-lists').addEventListener('change',()=>{$('admin-difficulty').value='default';});
   $('admin-open').onclick=()=>{signature='';render(getState());dialog.showModal();};
   $('admin-close').onclick=()=>dialog.close();
   $('admin-length').onchange=()=>{$('admin-custom-length').hidden=$('admin-length').value!=='custom';};
   $('admin-reset-timer').onclick=()=>act('reset-timer');
-  async function act(action,data={}){if(busy)return;busy=true;$('admin-status').textContent='Applying…';try{await perform(action,data);$('admin-status').textContent=action==='reset-timer'?'Timer reset to the full round length.':'Room settings saved.';}catch(e){$('admin-status').textContent=e.message;}finally{busy=false;render(getState());}}
+  async function act(action,data={}){if(busy)return;busy=true;$('admin-status').textContent='Applying…';try{await perform(action,data);$('admin-status').textContent=action==='reset-timer'?'Timer reset to the full round length.':action==='admin-access'?'Room-admin access updated.':'Room settings saved.';}catch(e){$('admin-status').textContent=e.message;}finally{busy=false;render(getState());}}
   $('admin-form').onsubmit=event=>{
     event.preventDefault();const state=getState();if(!state?.admin||busy)return;
     const seconds=Number($('admin-length').value==='custom'?$('admin-seconds').value:$('admin-length').value);
@@ -31,10 +32,13 @@ function createRoomAdmin({getState,perform,notify}){
     }catch(e){$('admin-status').textContent=e.message;}finally{event.target.value='';}
   };
   function render(state){
-    const allowed=!!state&&state.owner===window.URSKETCH_SHIP&&!!state.admin;$('admin-open').hidden=!allowed;document.body.classList.toggle('room-owner',allowed);
+    const allowed=!!state?.admin;$('admin-open').hidden=!allowed;document.body.classList.toggle('room-owner',allowed);
     if(!allowed){if(dialog.open)dialog.close();return;}
+    $('admin-title').textContent=state.gameAdmin?'Game admin':'Room admin';
+    $('admin-access-section').hidden=!state.gameAdmin;
     $('admin-reset-timer').disabled=state.phase!=='drawing'||busy;
     const next=JSON.stringify([state.admin,state.players.map(p=>[p.ship,p.name])]);if(next===signature)return;signature=next;
+    $('admin-access-list').replaceChildren(...(state.admin.access||[]).map(p=>{const row=document.createElement('div');row.className='admin-access-row';const name=document.createElement('span');name.textContent=p.name||p.ship;name.title=p.ship;const button=document.createElement('button');button.type='button';button.textContent=p.protected?'Game admin (permanent)':p.revoked?'Restore room admin':'Revoke room admin';button.disabled=busy||p.protected;button.onclick=()=>act('admin-access',{player:p.ship,revoked:!p.revoked});row.append(name,button);return row;}));
     const a=state.admin,standard=[120,150,180].includes(a.seconds);$('admin-length').value=standard?String(a.seconds):'custom';$('admin-seconds').value=a.seconds;$('admin-custom-length').hidden=standard;$('admin-difficulty').value=a.difficulty;
     for(const input of $('admin-word-lists').querySelectorAll('input'))input.checked=a.enabled.includes(input.value)||input.value==='custom'&&a.enabled.some(id=>id.startsWith('custom-'));
     const select=$('admin-custom-list');select.replaceChildren(...(a.custom||[]).map(list=>new Option(`${list.id.slice(7)} (${list.count} words)`,list.id)));select.disabled=!select.options.length;

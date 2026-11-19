@@ -30,7 +30,7 @@ function toast(message) { $('toast').textContent = message; $('toast').hidden = 
 function connection(text, good) { $('status').textContent = text; $('status-dot').classList.toggle('connected', good); connectionReady = good; renderPlayerTotal(); chatControls(); busyControls(); roomInputControls(); }
 function element(tag, className, text) { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; }
 function rejectedAction(action){
-  const detail={undo:'Only the current artist can undo an action in the active drawing turn.',admin:'Only the room owner can change settings. Choose 10–600 seconds and available word lists.', 'reset-timer':'Only the room owner can reset an active drawing round.', 'custom-words':'The owner can upload up to five lists with 101–5,000 unique plain-text entries each.',join:'The room may be full or no longer available.',guess:'The drawing turn may have changed, or you have already guessed correctly.',hint:'Only the artist can give hints, before the first correct guess and up to three times.',draw:'The drawing turn may have changed or its command limit was reached.',start:'The room owner can start the first game when at least two players are present. Later games start automatically.',skip:'Only the current artist can end this drawing turn.',chat:'The message may contain the secret word.',heartbeat:'Your membership may have expired. Use Rejoin to return.',warn:'Both players must still be in the room.',kick:'Only the room owner can remove another player who is still in the room.', 'join-lounge':'Groups could not join the Lounge. Open Groups on your ship and try again.', 'global-chat':'Messages must be at most 240 bytes and at least one second apart.'};
+  const detail={undo:'Only the current artist can undo an action in the active drawing turn.',admin:'Room-admin access is required to change settings. Choose 10–600 seconds and available word lists.', 'reset-timer':'Room-admin access is required to reset an active drawing round.', 'admin-access':'Only game admins can revoke or restore room-admin access.', 'custom-words':'A room admin can upload up to five lists with 101–5,000 unique plain-text entries each.',join:'The room may be full or no longer available.',guess:'The drawing turn may have changed, or you have already guessed correctly.',hint:'Only the artist can give hints, before the first correct guess and up to three times.',draw:'The drawing turn may have changed or its command limit was reached.',start:'Room admins can start the first game when at least two players are present. Later games start automatically.',skip:'Only the current artist can end this drawing turn.',chat:'The message may contain the secret word.',heartbeat:'Your membership may have expired. Use Rejoin to return.',warn:'Both players must still be in the room.',kick:'Room admins can remove players in this room. Game admins are protected from lower-level removal.', 'join-lounge':'Groups could not join the Lounge. Open Groups on your ship and try again.', 'global-chat':'Messages must be at most 240 bytes and at least one second apart.'};
   return new Error('The host could not accept this action. '+(detail[action]||'Check your room connection and try again.'));
 }
 class Eyre {
@@ -322,7 +322,7 @@ async function joinRoom(id,title='',{alreadyMember=false}={}){
     const receive=data=>{
       if(epoch!==roomEpoch)return false;
       // Membership is authoritative even if drawing history needs repair.
-      if(data.kind==='removed'||(['state','room'].includes(data.kind)&&Array.isArray(data.players)&&!data.players.some(p=>p.ship===SELF))){if(firstView&&data.kind!=='removed')return false;const kicked=data.messages?.some(m=>m.kind==='kick'&&m.ship===SELF);if(data.kind==='removed')saveRecovery(null);if(kicked)toast('The room owner removed you. You can join again when you choose.');if(firstView)throw new Error('That room is no longer available.');localLeave();operation('join-status','Your place in that room has ended.');return false;}
+      if(data.kind==='removed'||(['state','room'].includes(data.kind)&&Array.isArray(data.players)&&!data.players.some(p=>p.ship===SELF))){if(firstView&&data.kind!=='removed')return false;const kicked=data.messages?.some(m=>m.kind==='kick'&&m.ship===SELF);if(data.kind==='removed')saveRecovery(null);if(kicked)toast('A room admin removed you. You can join again when you choose.');if(firstView)throw new Error('That room is no longer available.');localLeave();operation('join-status','Your place in that room has ended.');return false;}
       data=roomEvent(data);if(!data)return false;
       if(data.kind!=='room')throw new Error('The host did not return a room.');
       firstView=false;renderRoom(data);return true;
@@ -468,9 +468,10 @@ function renderRoom(data) {
   }
   drawing.render(data.lines,data.token);rememberRoom(data.title);void social?.presence({host,room:roomId,title:data.title});roomAdmin?.render(data);
   const waiting=['waiting','finished'].includes(data.phase)&&!data.celebrating;
-  const hostStart=data.owner===SELF&&waiting&&!data.started;
+  const canStart=data.canStart??data.owner===SELF;
+  const hostStart=canStart&&waiting&&!data.started;
   const artistPrompt=isArtist()&&data.phase==='drawing'&&bannerDismissed!==data.token&&!data.lines.some(l=>l.kind!=='clear');
-  const guestWait=waiting&&!data.started&&data.owner!==SELF,autoWait=waiting&&data.started;
+  const guestWait=waiting&&!data.started&&!canStart,autoWait=waiting&&data.started;
   $('guest-wait').hidden=!guestWait;$('auto-wait').hidden=!autoWait;
   $('waiting-host').textContent=data.players.find(p=>p.ship===data.owner)?.name||data.owner;
   $('host-start').hidden=!hostStart;$('start').disabled=data.players.length<2;
@@ -501,7 +502,7 @@ function renderRoom(data) {
 }
 function renderMessages(id,messages){
   const signature=JSON.stringify(messages);if(messageSignatures.get(id)===signature)return;messageSignatures.set(id,signature);
-  const list=$(id),atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<50;
+  const list=$(id),oldTop=list.scrollTop,atBottom=list.scrollHeight-oldTop-list.clientHeight<50&&(id!=='messages'||!gameLogHeld&&Date.now()-gameLogActivity>=10000);
   list.replaceChildren(...messages.map(m=>{
     const row=element('div',`message ${m.kind}`);if(m.who)row.append(element('b','',m.who+':'));
     if(m.kind==='game-result'){row.append(element('strong','',m.text));
@@ -513,8 +514,18 @@ function renderMessages(id,messages){
       else row.append(document.createTextNode(m.text));
     }else row.append(document.createTextNode(m.text));
     return row;
-  }));if(atBottom)list.scrollTop=list.scrollHeight;
+  }));list.scrollTop=atBottom?list.scrollHeight:oldTop;
 }
+const gameLog=$('messages');let gameLogActivity=0,gameLogHeld=false;
+function readingGameLog(){gameLogActivity=Date.now();}
+gameLog.addEventListener('wheel',readingGameLog,{passive:true});
+gameLog.addEventListener('touchmove',readingGameLog,{passive:true});
+gameLog.addEventListener('keydown',event=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key))readingGameLog();});
+function finishGameLogScroll(){if(gameLogHeld)readingGameLog();gameLogHeld=false;}
+window.addEventListener('pointerup',finishGameLogScroll);
+window.addEventListener('pointercancel',finishGameLogScroll);
+window.addEventListener('blur',finishGameLogScroll);
+setInterval(()=>{if(!state||$('game').hidden||gameLogHeld||Date.now()-gameLogActivity<10000)return;if(gameLog.scrollHeight-gameLog.scrollTop-gameLog.clientHeight>1)gameLog.scrollTop=gameLog.scrollHeight;},500);
 function updateDial() {
   const dial=$('timer-dial'), inactive=!state||['waiting','reveal','finished'].includes(state.phase);
   const duration=state?.duration || ({choosing:15,drawing:120,reveal:7}[state?.phase] || 120);
@@ -534,9 +545,9 @@ $('skip').onclick=()=>run(async()=>{await drawing.flushAll();await api.poke('ski
 $('guess-form').onsubmit=event=>{
   event.preventDefault();const input=$('guess'),text=input.value.trim(),channel=selectedChat,token=state?.token;
   if(!text||input.disabled)return;
-  run(async()=>{if(/^\/team(?:\s|$)/i.test(text)){if(!state?.teamsEnabled)throw new Error('This host needs the latest urSketch update to use teams.');await api.poke('team',{team:text.slice(5).trim()});}else await api.poke(channel==='game'?'guess':'chat',{text});
-    if((channel!=='game'||state?.token===token)&&roomDrafts[channel].trim()===text)roomDrafts[channel]='';
-    if(selectedChat===channel&&(channel!=='game'||state?.token===token)&&input.value.trim()===text)input.value='';
+  input.value='';roomDrafts[channel]='';
+  run(async()=>{try{if(/^\/team(?:\s|$)/i.test(text)){if(!state?.teamsEnabled)throw new Error('This host needs the latest urSketch update to use teams.');await api.poke('team',{team:text.slice(5).trim()});}else await api.poke(channel==='game'?'guess':'chat',{text});
+    }catch(error){throw new Error(`${channel==='game'?'Guess':'Message'} “${text}” was not confirmed: ${error.message}`);}
   });
 };
 $('host-form').onsubmit=event=>{event.preventDefault();run(()=>browse($('host').value.trim().toLowerCase()));};
@@ -597,7 +608,7 @@ function inspectPlayer(player){
   $('player-profile-name').textContent=player.name||player.ship;$('player-profile-ship').textContent=player.ship;
   const button=$('warn-player');button.hidden=!state||player.ship===SELF||!state.players.some(p=>p.ship===player.ship);button.disabled=false;
   button.onclick=()=>run(async()=>{button.disabled=true;try{await api.poke('warn',{player:player.ship});$('player-profile-dialog').close();}finally{button.disabled=false;}});
-  const remove=$('remove-player');remove.hidden=!state||state.owner!==SELF||player.ship===SELF||!state.players.some(p=>p.ship===player.ship);remove.disabled=false;
+  const remove=$('remove-player');remove.hidden=!state||!state.admin||(!state.gameAdmin&&['~sarhut','~tansyr-tilbus'].includes(player.ship))||player.ship===SELF||!state.players.some(p=>p.ship===player.ship);remove.disabled=false;
   remove.onclick=()=>run(async()=>{remove.disabled=true;try{await api.poke('kick',{player:player.ship});$('player-profile-dialog').close();}finally{remove.disabled=false;}});
   $('player-profile-dialog').showModal();requestAnimationFrame(fitProfileId);
 }
@@ -606,6 +617,7 @@ function installClassicScrollbars(){
     const content=$(id),shell=element('div','classic-scroll-shell'),rail=element('div','classic-scrollbar');
     const up=element('button','scroll-up'),track=element('div','scroll-track'),thumb=element('div','scroll-thumb'),down=element('button','scroll-down');
     up.type=down.type='button';up.setAttribute('aria-label','Scroll up');down.setAttribute('aria-label','Scroll down');
+    if(id==='messages'){shell.addEventListener('pointerdown',event=>{if(event.target.closest('.classic-scrollbar')){gameLogHeld=true;readingGameLog();}});shell.addEventListener('pointermove',()=>{if(gameLogHeld)readingGameLog();});shell.addEventListener('keydown',readingGameLog);}
     thumb.tabIndex=0;thumb.setAttribute('role','scrollbar');thumb.setAttribute('aria-orientation','vertical');thumb.setAttribute('aria-controls',id);thumb.setAttribute('aria-valuemin','0');
     content.before(shell);shell.append(content,rail);track.append(thumb);rail.append(up,track,down);
     function update(){
