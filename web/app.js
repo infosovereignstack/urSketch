@@ -433,7 +433,7 @@ function renderRoom(data) {
   if (!data.players.some(p => p.ship === SELF)) { localLeave(); return; }
   const changedTurn=state?.token!==data.token;
   const before=state,fresh=appendRoomMessages(data.messages);
-  UrSketchFeedback.observe(data,before?fresh:[]);
+  UrSketchFeedback.observe(data,before?fresh:[],{host,room:roomId,title:data.title});
   state=data;clockSeconds=(data.remainingMs??data.seconds*1000)/1000;clockAt=performance.now();
   roomSounds(before,data,fresh);
   if(changedTurn||before?.phase==='drawing'&&data.phase!=='drawing')drawing?.cancel();

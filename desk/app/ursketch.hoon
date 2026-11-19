@@ -1,4 +1,4 @@
-/+  *ursketch-types, ursketch-game, ursketch-assets, ursketch-wire, ursketch-media, ursketch-room-extras, ursketch-servers, ursketch-admins
+/+  *ursketch-types, ursketch-game, ursketch-assets, ursketch-wire, ursketch-media, ursketch-room-extras, ursketch-servers, ursketch-admins, fb=ursketch-feedback
 |%
 +$  card  card:agent:gall
 +$  state-0  [%0 rooms=(map @t old-room)]
@@ -19,8 +19,9 @@
 +$  state-14  [%14 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json)]
 +$  state-15  [%15 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras)]
 +$  state-16  [%16 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p))]
++$  state-17  [%17 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb]
 --
-=|  state-16
+=|  state-17
 =*  state  -
 ^-  agent:gall
 =<
@@ -33,9 +34,13 @@
   ++  on-save  !>(state)
   ++  on-load
     |=  old=vase
+    =/  v17=(unit state-17)  (mole |.(!<(state-17 old)))
+    ?^  v17
+      =.  state  u.v17
+      on-init
     =/  v16=(unit state-16)  (mole |.(!<(state-16 old)))
     ?^  v16
-      =.  state  u.v16
+      =.  state  [%17 rooms.u.v16 proxies.u.v16 names.u.v16 leases.u.v16 global-chat.u.v16 avatars.u.v16 preferences.u.v16 extras.u.v16 revoked.u.v16 ~]
       on-init
     =/  v15=(unit state-15)  (mole |.(!<(state-15 old)))
     =/  v14=(unit state-14)  (mole |.(!<(state-14 old)))
@@ -70,7 +75,7 @@
       ?^  v1  [%15 (~(run by rooms.u.v1) migrate-room:ursketch-game) proxies.u.v1 ~ ~ ~ ~ ~ ~]
       =/  previous=state-0  !<(state-0 old)
       [%15 (~(run by rooms.previous) migrate-room:ursketch-game) ~ ~ ~ ~ ~ ~ ~]
-    =.  state  [%16 rooms.migrated proxies.migrated names.migrated leases.migrated global-chat.migrated avatars.migrated preferences.migrated extras.migrated ~]
+    =.  state  [%17 rooms.migrated proxies.migrated names.migrated leases.migrated global-chat.migrated avatars.migrated preferences.migrated extras.migrated ~ ~]
     =.  rooms
       (~(gas by *(map @t room)) (turn ~(tap by rooms) |=([rid=@t r=room] [rid ?:(?&((configured:ursketch-servers our.bowl rid) =(difficulty.settings.r 'easy') =(enabled.settings.r ~['easy'])) r(settings settings.r(difficulty 'default')) r)])))
     on-init
@@ -105,7 +110,7 @@
 --
 |_  =bowl:gall
 ++  init
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   =.  rooms  (provision:ursketch-servers rooms our.bowl)
   =.  rooms
     (~(gas by *(map @t room)) (turn ~(tap by rooms) |=([rid=@t r=room] [rid ?:((configured:ursketch-servers our.bowl rid) (idle:ursketch-servers r) r)])))
@@ -141,7 +146,7 @@
   (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns presence)))
 ++  poke
   |=  [=mark =vase]
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   ?+  mark  ~|('unsupported mark' !!)
     %handle-http-request
       =/  req  !<([id=@ta req=inbound-request:eyre] vase)
@@ -261,6 +266,21 @@
         ?:  ?&(!=(old-token token.r) (gth deadline.r now.bowl))
           [(snoc cards (timer rid r)) state]
         [cards state]
+      ?:  =(act 'word-feedback')
+        ::  Feedback remains available after leaving or an empty room resetting.
+        ::  Identity comes from Ames; bounded, rate-limited reports do not alter rooms.
+        =/  nonce=@t  (text j 'nonce')
+        ?>  (valid-part nonce)
+        =/  accepted  (accept:fb reports [src.bowl nonce] rid (text j 'word') (text j 'reason') (text j 'note') (player-name src.bowl) title.r now.bowl)
+        =.  reports  records.accepted
+        ?.  send.accepted  [~[(feedback-card src.bowl nonce)] state]
+        ?.  .^(? %gu /[(scot %p our.bowl)]/chat/[(scot %da now.bowl)]/$)
+          =.  reports  (~(put by reports) [src.bowl nonce] value.accepted(stage %failed, error 'Groups is not running on the room host. Contact the host and retry.'))
+          [~[(feedback-card src.bowl nonce)] state]
+        :_  state
+        :~  (feedback-card src.bowl nonce)
+            [%pass /word-feedback/[(scot %p src.bowl)]/[nonce] %agent [our.bowl %chat] %poke %chat-dm-action !>((message:fb our.bowl src.bowl value.accepted))]
+        ==
       ?>  (member:ursketch-game r src.bowl)
       =^  presence  state
         ?:  =(act 'leave')  [~ state]
@@ -414,7 +434,7 @@
   ==
 ++  watch
   |=  =path
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   ?:  ?=([%http-response *] path)  [~ state]
   ?:  ?=([%proxy @ *] path)
     ?>  =(src.bowl our.bowl)
@@ -426,6 +446,10 @@
       ~[[%give %fact ~[path] %json !>(u.cached)]]
     ?:  (~(has by wex.bowl) [path target %ursketch])  [cards state]
     [(snoc cards [%pass path %agent [target %ursketch] %watch t.t.path]) state]
+  ?:  ?=([%word-feedback @ @ ~] path)
+    =/  who=@p  (slav %p i.t.t.path)
+    ?>  =(src.bowl who)
+    [~[(feedback-card who i.t.path)] state]
   ?:  =(path /relay)
     ?>  =(src.bowl our.bowl)
     [~ state]
@@ -443,7 +467,7 @@
   [~[(view-card rid viewer)] state]
 ++  leave
   |=  =path
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   ?.  ?=([%proxy @ *] path)  [~ state]
   ?:  (lien ~(tap by sup.bowl) |=([d=duct who=ship p=(list @ta)] =(p path)))
     [~ state]
@@ -456,7 +480,17 @@
   ~
 ++  agent
   |=  [=wire =sign:agent:gall]
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
+  ?:  ?=([%word-feedback @ @ ~] wire)
+    ?.  ?=(%poke-ack -.sign)  [~ state]
+    =/  who=@p  (slav %p i.t.wire)
+    =/  nonce=@t  i.t.t.wire
+    =/  found=(unit report:fb)  (~(get by reports) [who nonce])
+    ?~  found  [~ state]
+    ?.  ?=(%pending stage.u.found)  [~ state]
+    =/  ok=?  ?=(~ p.sign)
+    =.  reports  (~(put by reports) [who nonce] u.found(stage ?:(ok %queued %failed), error ?:(ok '' 'Groups rejected the feedback message. Retry or contact the host.')))
+    [~[(feedback-card who nonce)] state]
   ?:  ?=([%proxy @ *] wire)
     ?+  -.sign  [~ state]
       %fact
@@ -485,7 +519,7 @@
   [~[[%give %fact ~[/relay] %json !>(payload)]] state]
 ++  arvo
   |=  [=wire =sign-arvo]
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   ?:  ?=([%presence @ @ ~] wire)
     ?.  ?=([%behn %wake *] sign-arvo)  [~ state]
     (expire i.t.wire (slav %p i.t.t.wire))
@@ -509,7 +543,7 @@
   [cards state]
 ++  fail
   |=  [=term =tang]
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   ~&  tang
   [~ state]
 ++  text
@@ -531,7 +565,7 @@
   p.value
 ++  touch
   |=  [rid=@t who=@p]
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   =/  exists=?  (~(has by leases) [rid who])
   =/  until=@da  (add now.bowl ~m2)
   =.  leases  (~(put by leases) [rid who] until)
@@ -544,7 +578,7 @@
   [%pass /presence/[rid]/[(scot %p who)] %arvo %b %wait (max until (add now.bowl ~s1))]
 ++  expire
   |=  [rid=@t who=@p]
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   =/  until=(unit @da)  (~(get by leases) [rid who])
   ?~  until  [~ state]
   ?:  (gth u.until now.bowl)
@@ -568,7 +602,7 @@
   (sync:ursketch-room-extras r (~(gut by extras) rid empty:ursketch-room-extras))
 ++  save-room
   |=  [rid=@t r=room]
-  ^-  state-16
+  ^-  state-17
   ?:  ?&(?=(~ players.r) !(configured:ursketch-servers our.bowl rid))
     state(rooms (~(del by rooms) rid), extras (~(del by extras) rid), revoked (~(del by revoked) rid))
   =.  r  ?:((configured:ursketch-servers our.bowl rid) (idle:ursketch-servers r) r)
@@ -585,7 +619,7 @@
   [%pass /turn/[rid]/[(scot %ud token.r)] %arvo %b %wait deadline.r]
 ++  save-personal
   |=  [id=@ta url=@t body=(unit octs)]
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   ?~  body  (respond id 400 'text/plain' 'Missing preferences.')
   ?:  (gth p.u.body 65.536)  (respond id 413 'text/plain' 'Preferences are too large.')
   =/  decoded=(unit json)  (de:json:html q.u.body)
@@ -598,7 +632,7 @@
     [(welp cards reply) state]
   =/  updates=(list [key=@t value=json])  ~(tap by p.u.decoded)
   ?>  (lte (lent updates) 64)
-  |-  ^-  (quip card state-16)
+  |-  ^-  (quip card state-17)
   ?~  updates
     ?>  ?&((lte ~(wyt by preferences) 128) (lte (met 3 (en:json:html [%o preferences])) 262.144))
     (respond id 200 'application/json; charset=utf-8' (en:json:html personal-data))
@@ -625,7 +659,7 @@
   =([%b %.y] u.value)
 ++  redirect
   |=  [id=@ta destination=@t]
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   :_  state
   :~  [%give %fact ~[/http-response/[id]] %http-response-header !>([303 ~[['Location' destination] ['Cache-Control' 'no-store']]])]
       [%give %fact ~[/http-response/[id]] %http-response-data !>(`[0 ''])]
@@ -633,7 +667,7 @@
   ==
 ++  respond
   |=  [id=@ta code=@ud mime=@t body=@t]
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   =/  headers=(list [@t @t])
     ~[['Content-Type' mime] ['Cache-Control' 'no-store'] ['X-Content-Type-Options' 'nosniff'] ['Cross-Origin-Resource-Policy' 'same-origin']]
   =.  headers
@@ -646,7 +680,7 @@
   ==
 ++  respond-media
   |=  [id=@ta mime=@t etag=@t body=octs]
-  ^-  (quip card state-16)
+  ^-  (quip card state-17)
   =/  headers=(list [@t @t])
     :~  ['Content-Type' mime]
         ['Cache-Control' 'private, max-age=31536000, immutable']
@@ -663,6 +697,12 @@
   |=  pairs=(list [@t json])
   ^-  json
   [%o (~(gas by *(map @t json)) pairs)]
+++  feedback-card
+  |=  [who=@p nonce=@t]
+  ^-  card
+  =/  found=(unit report:fb)  (~(get by reports) [who nonce])
+  =/  status=@t  ?~(found 'preparing' (scot %tas stage.u.found))
+  [%give %fact ~[/word-feedback/[nonce]/[(scot %p who)]] %json !>((obj ~[['kind' s+'word-feedback'] ['nonce' s+nonce] ['host' s+(scot %p our.bowl)] ['status' s+status] ['error' s+?~(found '' error.u.found)]]))]
 ++  global-chat-card
   ^-  card
   =/  items=(list json)

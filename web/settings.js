@@ -2,7 +2,7 @@
 function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=>{},onNameChange=name=>UrSketchStore.rename(name)}) {
   const $=id=>document.getElementById(id),key='ursketch.settings.v1';
   const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man'];
-  const defaults={theme:'classic',volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:6,toolArrangement:'default'};
+  const defaults={theme:'classic',volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:5,toolArrangement:'default'};
   function readPrefs(){
     const next={...defaults};
     try{const saved=JSON.parse(UrSketchStore.getItem(key)||'null');if(saved){
@@ -14,7 +14,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
       next.layout=['auto','desktop','mobile'].includes(saved.layout)?saved.layout:'auto';
       next.rememberTools=saved.rememberTools!==false;
       next.toolsRevision=Number.isFinite(saved.toolsRevision)?saved.toolsRevision:0;
-      next.defaultWidth=Number.isFinite(saved.defaultWidth)?Math.max(1,Math.min(40,Math.round(saved.defaultWidth))):6;
+      next.defaultWidth=Number.isFinite(saved.defaultWidth)?Math.max(1,Math.min(40,Math.round(saved.defaultWidth))):5;
       next.toolArrangement=['default','top','bottom','custom'].includes(saved.toolArrangement)?saved.toolArrangement:'default';
       if(!next.rememberTools&&next.toolArrangement==='custom')next.toolArrangement='default';
       next.output=typeof saved.output==='string'?saved.output:'';
@@ -91,8 +91,8 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   }
   $('remember-tools').onchange=e=>{prefs.rememberTools=e.target.checked;save();};
   $('default-stroke-width').oninput=e=>{prefs.defaultWidth=Number(e.target.value);save();onStrokeWidth(prefs.defaultWidth);};
-  $('reset-stroke-width').onclick=()=>{prefs.defaultWidth=6;save();onStrokeWidth(6);};
-  $('reset-drawing-tools').onclick=()=>{prefs.toolsRevision=Date.now();prefs.defaultWidth=6;prefs.toolArrangement='default';save();onResetDrawing();$('drawing-settings-status').textContent='Drawing tools reset: black pen, stroke width 6, default arrangement.';};
+  $('reset-stroke-width').onclick=()=>{prefs.defaultWidth=5;save();onStrokeWidth(5);};
+  $('reset-drawing-tools').onclick=()=>{prefs.toolsRevision=Date.now();prefs.defaultWidth=5;prefs.toolArrangement='default';save();onResetDrawing();$('drawing-settings-status').textContent='Drawing tools reset: black pen, stroke width 5, default arrangement.';};
   for(const button of document.querySelectorAll('[data-arrangement]'))button.onclick=()=>{if(button.dataset.arrangement==='custom')return;prefs.toolArrangement=button.dataset.arrangement;save();};
   $('settings-close').onclick=()=>$('settings-dialog').close();
   $('mobile-layout').onchange=e=>{prefs.layout=e.target.value;save();};

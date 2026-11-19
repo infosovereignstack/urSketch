@@ -1,4 +1,4 @@
-/+  *ursketch-types, ursketch-game, ursketch-room-extras
+/+  *ursketch-types, ursketch-game, ursketch-room-extras, fb=ursketch-feedback
 :-  %say
 |=  [[now=@da eny=@uvJ bek=beak:clay] [[desk=@tas ~] *]]
 |^
@@ -19,12 +19,15 @@
 =/  controller=agent:gall  ~(. active bowl(src ~sarhut))
 =/  changed  (on-poke:controller %json !>(revoke))
 =/  suspended=agent:gall  +.changed
-=/  data=state-16  !<(state-16 on-save:suspended)
+=/  data=state-17  !<(state-17 on-save:suspended)
 ?>  (~(has in (~(got by revoked.data) 'room-test')) ~macrep-racdec)
 =/  room-admin=agent:gall  ~(. suspended bowl(src ~macrep-racdec))
 =/  config=json  (obj ~[['host' s+'~sarhut'] ['room' s+'room-test'] ['action' s+'admin'] ['seconds' n+'120'] ['difficulty' s+'default'] ['enabled' a+~[s+'hard']] ['individual' a+~]])
 =/  original-admin=agent:gall  ~(. active bowl(src ~macrep-racdec))
 =/  permitted  (on-poke:original-admin %json !>(config))
+=/  configured=agent:gall  +.permitted
+=/  settings-state=state-17  !<(state-17 on-save:configured)
+?>  =(title:(~(got by rooms.settings-state) 'room-test') title.r)
 ?>  ?=(~ (mole |.((on-poke:room-admin %json !>(config)))))
 ::  Ordinary guesses must still work on a game-admin's host ship.
 =.  r  (new-game:ursketch-game r ~2026.11.19)
@@ -34,7 +37,7 @@
 =/  guess=json  (obj ~[['host' s+'~sarhut'] ['room' s+'room-test'] ['action' s+'guess'] ['token' n+(scot %ud token.r)] ['text' s+answer.r]])
 =/  result  (on-poke:game %json !>(guess))
 =/  after=agent:gall  +.result
-=/  saved=state-16  !<(state-16 on-save:after)
+=/  saved=state-17  !<(state-17 on-save:after)
 =/  player=player  (need (seat:ursketch-game players:(~(got by rooms.saved) 'room-test') ~macrep-racdec))
 ?>  ?&(solved.player =(10 score.player))
 [%noun 'PASS: actual agent rejects lower-level game-admin kicks and forged revocations, applies authenticated game-admin suspension, and accepts normal guesses on a game-admin host']
@@ -45,4 +48,5 @@
 +$  global-message  [who=@p label=@t text=@t at=@da]
 +$  state-15  [%15 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras)]
 +$  state-16  [%16 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p))]
++$  state-17  [%17 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb]
 --

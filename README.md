@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.35.1 is published from `~dister-dozzod-sarhut`.
+urSketch 0.36.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -660,3 +660,25 @@ Settings update ship-backed preferences immediately and flush when closed,
 including Escape. No Save settings button is required. Each of the five volume
 categories has 0–100% steps of ten and a custom percentage input. The intro
 includes a small iSketch tribute/non-affiliation notice.
+
+## Host-routed word feedback (0.36.0)
+
+New drawing defaults use stroke width 5. Saved default widths and remembered
+tool widths are preserved, including a previously selected width of 6.
+
+Word feedback keeps the last ten disclosed words with their original room and
+host on the player's ship. Submitting feedback asks that host to queue a native
+Groups DM to `~sarhut`; no email client or Groups browser tab is involved.
+Messages contain Date, Time (UTC), User (display name and authenticated @p),
+Room, Room host, and Feedback (selected word plus reason/custom text). Custom
+text is plain text, limited to 500 Unicode characters. The separate support
+email and support-DM options remain available.
+
+The host must have Groups running. Private receipts distinguish queued and
+failed submissions; retries reuse a stable DM identity to prevent duplicates.
+Reports are rate limited and stored in a bounded host queue. Existing word-only
+history cannot establish an original host; new observed rounds fill in that
+context. Feedback does not join rooms or alter game state.
+
+Room names are independent of difficulty. English US 1 retains its name when
+admins change its difficulty or word lists.

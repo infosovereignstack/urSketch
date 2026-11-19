@@ -589,11 +589,18 @@ pending local conversations out of the user's normal browser storage.
 Set `URSKETCH_DM_BROWSER=webkit` to use WebKit and `URSKETCH_DM_MOBILE=1` for
 phone layout. Results are recorded by engine/layout under `artifacts/`.
 
-`tests/feedback.py` checks the Settings Feedback tab: disclosed-word history,
-ten-word retention, private ship-backed restoration, safe email drafts and
-response limits, support DM wiring, keyboard navigation, mobile and intro-page
-settings. Preference APIs are isolated from the real comet. It never sends an
-email or a Groups message. Set `URSKETCH_INSTALLED=1` to check the live client.
+`tests/feedback.cjs` (also runnable through `tests/feedback.py`) checks width 5,
+preservation of custom widths, disclosed-word privacy, last-ten host-aware
+history, plain-text response limits, private receipts, retry identity and
+support actions. It runs with mocked Eyre requests and sends no real messages.
+Set `PLAYWRIGHT_MODULE` to the installed Playwright package.
+
+Native `ursketch-feedback-rules` verifies the six-field message format, fixed
+recipient, host author, installed Groups mark compatibility, Unicode limits,
+deduplication and rate limits. `ursketch-feedback-agent-rules %ursketch` checks
+actual agent cards and acknowledgements without executing outgoing messages.
+The state and action generators cover v15/v16-to-v17 migration, report
+persistence and room-name preservation through word-bank/difficulty changes.
 
 0.33.0: `+ursketch!ursketch-extras-rules` validates per-author undo, ownership
 pruning and team aggregation/lifetime/frozen results. `tests/teams-and-free-undo.py`

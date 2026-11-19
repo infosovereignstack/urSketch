@@ -9,7 +9,7 @@ const UrSketchWire={
   }
 };
 /* Replayable drawing tools. The host stores commands; every viewer renders them. */
-function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:6,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
+function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:5,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
   const ctx=canvas.getContext('2d'), board=document.createElement('canvas');
   board.width=1000;board.height=700;
   const base=board.getContext('2d',{willReadFrequently:true});
@@ -185,10 +185,10 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     if(arrangement!==prefs.toolArrangement){arrangement=prefs.toolArrangement;document.body.dataset.toolArrangement=arrangement;if(arrangement!=='custom'){resetPositions();classicLayout={};saveClassic();}requestAnimationFrame(fitClassic);}
   }
   function resetTools(){
-    restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||6);setZoom(1);restoring=false;
+    restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||5);setZoom(1);restoring=false;
     classicLayout={};resetPositions();arrangement='default';document.body.dataset.toolArrangement='default';saveClassic();rememberTools();onArrangementChange('default');
   }
-  function beginTurn(){setZoom(1);if(toolPrefs.resetTurnTools!==false||!toolPrefs.rememberTools){restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});if(!toolPrefs.rememberTools)setWidth(toolPrefs.defaultWidth||6);restoring=false;rememberTools();}}
+  function beginTurn(){setZoom(1);if(toolPrefs.resetTurnTools!==false||!toolPrefs.rememberTools){restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});if(!toolPrefs.rememberTools)setWidth(toolPrefs.defaultWidth||5);restoring=false;rememberTools();}}
   for(const panel of palettes.children){
     const grip=panel.querySelector('.palette-grip');grip.draggable=false;
     grip.ondblclick=()=>{const box=panel.getBoundingClientRect();panel.classList.toggle('classic-rotated');custom(panel,box.x,box.y);};
@@ -198,7 +198,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     const finish=e=>{if(moving?.panel===panel){moving=null;if(grip.hasPointerCapture(e.pointerId))grip.releasePointerCapture(e.pointerId);}};
     grip.onpointerup=finish;grip.onpointercancel=finish;
   }
-  canvas.tabIndex=0;resetBase();repaint();setColor(color);select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||6);
+  canvas.tabIndex=0;resetBase();repaint();setColor(color);select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||5);
   try{const saved=toolPrefs.rememberTools&&JSON.parse(UrSketchStore.getItem(storageKey+'.tools')||'null');if(saved&&(saved.revision||0)===(toolPrefs.toolsRevision||0)){filled=saved.filled!==false;if(/^#[0-9a-f]{6}$/i.test(saved.color))setColor(saved.color);if(Number.isFinite(saved.width))setWidth(saved.width);if(definitions.some(d=>d[0]===saved.selected&&!['clear','undo'].includes(d[0])))select(saved.selected,{toggle:false});}}catch{}
   restoring=false;configure(toolPrefs);
   return {render,flushAll,clear,resetView(){setZoom(1);},configure,resetTools,beginTurn,fit(){transform();fitClassic();},cancel(){gesture=null;pending=[];optimistic.clear();setZoom(1);repaint();},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
