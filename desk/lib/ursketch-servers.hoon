@@ -11,8 +11,13 @@
   |-  ^-  (map @t room)
   ?~  entries  rooms
   =/  server=server:ursketch-server-catalog  i.entries
-  ?:  ?|(!=(host host.server) (~(has by rooms) id.server))
-    $(entries t.entries)
+  ?:  !=(host host.server)  $(entries t.entries)
+  =/  existing=(unit room)  (~(get by rooms) id.server)
+  ?^  existing
+    ?:  =(title.u.existing title.server)  $(entries t.entries)
+    =/  renamed=room
+      u.existing(title title.server, settings settings.u.existing(difficulty 'default', enabled ~[bank.server], individual ~))
+    $(entries t.entries, rooms (~(put by rooms) id.server renamed))
   =/  r=room  (fresh:ursketch-game title.server host)
   =.  r  r(players ~, order ~, settings [120 'default' ~ ~[bank.server] ~])
   $(entries t.entries, rooms (~(put by rooms) id.server r))

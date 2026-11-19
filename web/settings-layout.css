@@ -59,14 +59,20 @@
 
 .player-team{display:block;font-size:10px;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.finale-team{margin-top:20px;color:#ffe28a;font:bold clamp(12px,2vw,24px) Verdana,Arial,sans-serif;text-shadow:1px 2px 2px #000;overflow-wrap:anywhere}.finale-team[hidden]{display:none}
 
-#settings-sound .volume-control{display:grid;grid-template-columns:70px minmax(0,1fr);column-gap:18px;row-gap:5px;align-items:center;margin:8px 0 30px}
+#settings-sound .volume-control{display:grid;grid-template-columns:minmax(0,1fr) 70px;column-gap:18px;row-gap:5px;align-items:center;margin:8px 0 30px}
 #settings-sound .volume-custom{box-sizing:border-box;width:70px;padding:5px;border:2px inset #eee;background:#fff;color:#222;font:13px Verdana,Arial,sans-serif;text-align:right}
 #settings-sound .volume-control input[type=range]{appearance:none;width:100%;min-width:0;height:26px;margin:0;padding:0;border:0;border-radius:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#888 calc(10% - 1px) 10%) center/100% 8px no-repeat;cursor:pointer}
 #settings-sound .volume-control input[type=range]::-webkit-slider-runnable-track{height:5px;border:1px inset #ddd;background:#aaa}
 #settings-sound .volume-control input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-8px;width:12px;height:21px;border:1px solid #7d9db9;background:linear-gradient(90deg,#b5d3eb,#e9f5ff,#96b9d8);border-radius:3px}
 #settings-sound .volume-control input[type=range]::-moz-range-track{height:4px;border:1px inset #ddd;background:#aaa}
 #settings-sound .volume-control input[type=range]::-moz-range-thumb{width:12px;height:21px;border:1px solid #7d9db9;background:linear-gradient(90deg,#b5d3eb,#e9f5ff,#96b9d8);border-radius:3px}
-.volume-tick-labels{grid-column:2;display:flex;justify-content:space-between;font:10px Verdana,Arial,sans-serif;color:inherit}
+.volume-tick-labels{grid-column:1;display:flex;justify-content:space-between;font:10px Verdana,Arial,sans-serif;color:inherit}
 .admin-access-row{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:10px 0}.admin-access-row span{min-width:0;overflow-wrap:anywhere}.admin-access-row button{flex:none}
 #settings-sound label output{float:right}
-@media(max-width:480px){#settings-sound .volume-control{grid-template-columns:52px minmax(0,1fr);column-gap:12px}#settings-sound .volume-custom{width:52px}.volume-tick-labels{font-size:8px}}
+@media(max-width:480px){#settings-sound .volume-control{grid-template-columns:minmax(0,1fr) 52px;column-gap:12px}#settings-sound .volume-custom{width:52px}.volume-tick-labels{font-size:8px}}
+
+#settings-sound .volume-custom{grid-column:2;grid-row:1}#settings-sound .volume-control input[type=range]{grid-column:1;grid-row:1}
+#settings-dialog #settings-sound .settings-check:has(#sound-muted){margin-bottom:24px}
+#settings-dialog .settings-footer{justify-content:flex-end;flex-wrap:nowrap}
+#settings-dialog .settings-footer .settings-note{order:0;min-width:0;text-align:right}
+#settings-dialog .settings-footer-actions{order:1;flex:none}

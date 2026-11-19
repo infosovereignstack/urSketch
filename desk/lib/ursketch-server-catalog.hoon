@@ -4,6 +4,6 @@
 ++  servers
   ^-  (list server)
   :~
-    [~habryl-ragdus-dozzod-sarhut 'english-easy-1' 'English Easy 1' 'easy']
+    [~habryl-ragdus-dozzod-sarhut 'english-easy-1' 'English US 1' 'default']
   ==
 --

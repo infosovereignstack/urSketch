@@ -38,7 +38,7 @@ of every person who has installed the app.
 
 Public room hosts come from `web/servers.json`. Each player’s ship subscribes
 to each known host’s lobby; actual games stay on their configured room host.
-English Easy 1 runs on `~habryl-ragdus-dozzod-sarhut`. Adding a room does not
+English US 1 runs on `~habryl-ragdus-dozzod-sarhut`. Adding a room does not
 automatically split full rooms or migrate their players. More public hosts
 add lobby subscriptions per client, so the catalog should remain curated.
 Native Pals records and friendship notifications live on each player's ship.

@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.35.0 is published from `~dister-dozzod-sarhut`.
+urSketch 0.35.1 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -26,7 +26,7 @@ Existing installations can change their update source by running the same
 `|install ~dister-dozzod-sarhut %ursketch` command. This updates the existing
 desk without uninstalling the app. The old comet is retained as a compatibility
 update bridge and continues hosting shared Global Chat. Public game servers
-are listed automatically; English Easy 1 runs on `~habryl-ragdus-dozzod-sarhut`.
+are listed automatically; English US 1 runs on `~habryl-ragdus-dozzod-sarhut`.
 
 
 ## Install from source
@@ -541,8 +541,8 @@ accepting installs Pals from `~paldev` if needed; stopped installations resume.
 The recipient can receive and deny a request in urSketch without Pals. The
 urSketch Lounge button is a placeholder for a future public Groups lounge.
 
-Public rooms now appear as ordinary rows in the browser. English Easy 1 is a
-persistent room on `~habryl-ragdus-dozzod-sarhut`, using the Easy word bank.
+Public rooms now appear as ordinary rows in the browser. English US 1 is a
+persistent room on `~habryl-ragdus-dozzod-sarhut`, using the Default word bank.
 It remains available with zero players; the server ship is not a participant.
 The first player gets host controls, which pass to another player when they
 leave. The old first-joiner shared-room allocation is retired. Rooms support
@@ -651,7 +651,7 @@ survives reloads until restored. Game-admin privileges cannot be revoked.
 The ordinary room owner retains admin rights unless explicitly revoked.
 All permissions are enforced on the host using authenticated ship identities.
 
-English Easy 1 defaults to the Easy word bank through the selectable-list
+English US 1 defaults to the Default word bank through the selectable-list
 setting. Room admins can change the bank or difficulty. When the final player
 leaves a public room, it returns to a fresh waiting lobby with shared free draw
 and a Start button for its first player/admin; the hosting moon is not a player.

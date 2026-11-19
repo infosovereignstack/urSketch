@@ -10,7 +10,7 @@ with sync_playwright() as p:
     assert context.request.post('http://127.0.0.1/~/login',form={'password':code}).ok;code=None
     page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto('http://127.0.0.1/apps/ursketch/play');page.wait_for_function("connectionReady && social.state.kind==='friends'")
-    assert page.evaluate('!roomId && OFFICIAL_ROOMS.some(r=>r.title==="English Easy 1")')
+    assert page.evaluate('!roomId && OFFICIAL_ROOMS.some(r=>r.title==="English US 1")')
     assert page.locator('#clean-slate').count()==0
     before=page.evaluate('social.state.palsReady')
     assert page.locator('.browser-actions').evaluate("e=>[...e.children].map(c=>c.id)").index('browser-friends')<page.locator('.browser-actions').evaluate("e=>[...e.children].map(c=>c.id)").index('browser-help')

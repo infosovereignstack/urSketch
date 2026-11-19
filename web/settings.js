@@ -75,8 +75,10 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
     try{await UrSketchStore.flush();}catch{notify?.('Settings will retry saving to your ship.');}
   }
   dialog.addEventListener('close',()=>{void flushOnClose();});
-  window.addEventListener('ursketch:save-status',e=>$('settings-save-status').textContent=e.detail);
-  $('settings-save-status').textContent=UrSketchStore.status;
+  const savedMessage='All settings saved on your Urbit. Settings synced across browsers automatically.';
+  function saveStatus(text){$('settings-save-status').textContent=text==='Saved on your ship.'?savedMessage:text;}
+  window.addEventListener('ursketch:save-status',e=>saveStatus(e.detail));
+  saveStatus(UrSketchStore.status);
   window.addEventListener('ursketch:ship-sync',e=>{prefs=readPrefs();apply();if(document.activeElement!==$('settings-player-name'))$('settings-player-name').value=e.detail.name||playerName;});
   UrSketchFeedback.setup();
   const tabs=[...document.querySelectorAll('.settings-tabs [role=tab]')];

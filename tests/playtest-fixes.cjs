@@ -17,11 +17,22 @@ const root=path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(roo
  `});
  await page.locator('#settings-open').click();await page.locator('#tab-sound').click();
  assert.equal(await page.locator('#settings-save').count(),0);
+ assert.match(await page.locator('label:has(#sound-muted)').innerText(),/Mute all sounds/);
+ const footer=await page.locator('.settings-footer').evaluate(e=>({button:e.querySelector('#settings-reset').getBoundingClientRect().x,status:e.querySelector('#settings-save-status').getBoundingClientRect().right}));assert(footer.status<footer.button);
+ assert.equal(await page.locator('#settings-save-status').innerText(),'All settings saved on your Urbit. Settings synced across browsers automatically.');
+
  for(const id of ['sound','events','fireworks','social','theme']){
   assert.equal(await page.locator('#'+id+'-volume').getAttribute('step'),'10');
+  const boxes=await page.locator('#'+id+'-volume-custom').boundingBox(),slider=await page.locator('#'+id+'-volume').boundingBox();assert(boxes.x>slider.x+slider.width);
+
   await page.locator('#'+id+'-volume-custom').fill('37');await page.locator('#'+id+'-volume-custom').dispatchEvent('change');
   assert.equal(await page.locator('#'+id+'-volume-custom').inputValue(),'37');
  }
+ for(const [width,height] of [[1280,720],[390,844],[320,568]]){
+  await page.setViewportSize({width,height});
+  const geometry=await page.locator('#settings-dialog').evaluate(e=>{const dialog=e.getBoundingClientRect(),button=e.querySelector('#settings-reset').getBoundingClientRect(),note=e.querySelector('.settings-note:has(#settings-save-status)').getBoundingClientRect();return {right:button.right<=dialog.right,left:note.right<button.left,inside:button.bottom<=dialog.bottom};});assert(geometry.right&&geometry.left&&geometry.inside,'Saved status and Restore defaults fit beside each other');
+ }
+ await page.setViewportSize({width:1280,height:720});
  assert.equal(await page.locator('#volume-ticks option').count(),11);
  assert.equal(await page.evaluate(()=>settings.values.eventsVolume),37);
  await page.locator('#tab-general').click();await page.locator('#settings-player-name').fill('New Name');await page.locator('#settings-close').click();

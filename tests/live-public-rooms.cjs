@@ -19,7 +19,7 @@ async function lens(port,dojo){const r=await fetch(`http://127.0.0.1:${port}`,{m
    recoveries.push(await page.evaluate(()=>savedRoom));
    console.log('PASS: automatic live room listing from '+entry.ship);
   }
-  const [a,b]=pages,find=page=>page.getByRole('button',{name:'English Easy 1',exact:true});
+  const [a,b]=pages,find=page=>page.getByRole('button',{name:'English US 1',exact:true});
   const count=await a.evaluate(()=>listedRooms.find(r=>r.host==='~habryl-ragdus-dozzod-sarhut'&&r.id==='english-easy-1').count);
   assert.equal(count,0,'Only test the newly provisioned empty room');
   await find(a).click();await a.waitForFunction(()=>state?.players.length===1,{},{timeout:90000});
@@ -30,6 +30,7 @@ async function lens(port,dojo){const r=await fetch(`http://127.0.0.1:${port}`,{m
   assert.equal(await a.evaluate(()=>state.freeDraw&&canDraw()),true);
   assert.equal(await b.evaluate(()=>state.freeDraw&&canDraw()),true);
   const settings=await a.evaluate(()=>({seconds:state.admin.seconds,difficulty:state.admin.difficulty,enabled:state.admin.enabled,individual:state.admin.individual}));
+  if(process.env.URSKETCH_EXPECT_WORD_BANK){assert.equal(settings.difficulty,'default');assert.deepEqual(settings.enabled,[process.env.URSKETCH_EXPECT_WORD_BANK]);}
   await a.evaluate(()=>api.poke('admin',{seconds:120,difficulty:'default',enabled:['hard'],individual:[]}));
   await a.waitForFunction(()=>state.admin?.difficulty==='default'&&state.admin.enabled.length===1&&state.admin.enabled[0]==='hard');
   await a.locator('#start').click();await a.waitForFunction(()=>state.phase==='drawing');

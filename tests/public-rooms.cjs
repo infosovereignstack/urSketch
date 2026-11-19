@@ -22,7 +22,7 @@ const root=path.resolve(__dirname,'..');
  restoreKnownHosts();renderRoomList();
  `});
  assert.equal(await page.locator('#clean-slate').count(),0);
- const english=page.getByRole('button',{name:'English Easy 1',exact:true});
+ const english=page.getByRole('button',{name:'English US 1',exact:true});
  assert.equal(await english.isDisabled(),true,'Unavailable host must not look joinable');
  await page.evaluate(()=>{
   const target=OFFICIAL_ROOMS[0];
@@ -38,7 +38,7 @@ const root=path.resolve(__dirname,'..');
  await page.locator('#hide-empty-rooms').check();assert.equal(await english.count(),0);
  await page.locator('#hide-empty-rooms').uncheck();await page.locator('#hide-full-rooms').check();assert.equal(await page.getByRole('button',{name:'Second Server',exact:true}).count(),0);
  await page.locator('#hide-full-rooms').uncheck();await english.click();
- assert.deepEqual(await page.evaluate(()=>joined),{host:'~habryl-ragdus-dozzod-sarhut',id:'english-easy-1',title:'English Easy 1'});
+ assert.deepEqual(await page.evaluate(()=>joined),{host:'~habryl-ragdus-dozzod-sarhut',id:'english-easy-1',title:'English US 1'});
  await page.screenshot({path:path.join(root,'artifacts/public-room-browser.png')});
  for(const [width,height] of [[1280,720],[1366,768],[390,844]]){
   await page.setViewportSize({width,height});

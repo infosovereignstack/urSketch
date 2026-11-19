@@ -1,3 +1,8 @@
 [
-  {"host":"~habryl-ragdus-dozzod-sarhut","id":"english-easy-1","title":"English Easy 1","wordList":"easy"}
+  {
+    "host": "~habryl-ragdus-dozzod-sarhut",
+    "id": "english-easy-1",
+    "title": "English US 1",
+    "wordList": "default"
+  }
 ]
