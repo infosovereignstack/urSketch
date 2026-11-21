@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.37.0 is published from `~dister-dozzod-sarhut`.
+urSketch 0.38.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -700,3 +700,22 @@ checkboxes alone determine the pool. Saved selections of unavailable banks fall
 back to Default without renaming rooms or replacing the current drawing. The
 legacy difficulty fields are retained only for saved-state compatibility and
 are ignored when choosing words.
+
+## Room log privacy and expiry (0.38.0)
+
+Game and Chat independently return to the latest message after ten seconds
+without scrolling interaction. Wheel, touch, keyboard and Classic scrollbar
+activity pause the nudge; holding a scrollbar does not move the reader.
+
+The room host records stable message IDs, timestamps and a fresh visibility
+boundary on each join/rejoin. Room snapshots omit everything before that
+player's current entry; existing players retain their own logs. Reconnecting
+an interrupted subscription preserves the current entry boundary. Game state,
+canvas and scores are unaffected. Old un-timestamped logs are not replayed
+when upgrading.
+
+Chat messages, including room notices and local close-guess reminders, stop
+displaying after one hour. The host filters expired chat from room payloads;
+an idle browser also removes it without waiting for another message. Game
+messages remain available for the current entry within the existing bounded
+log. Stored current logs and per-player boundaries survive host reloads.

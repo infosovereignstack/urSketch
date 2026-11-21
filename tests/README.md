@@ -617,3 +617,13 @@ and current-player admin grants (including comet IDs), permission visibility,
 protected admins and responsive layout. Native action/state tests exercise
 authenticated grants, revocation, persistence, migrations and disabled-bank
 rejection without modifying real rooms.
+
+## 0.38.0 room logs
+
+`tests/room-logs.cjs` checks independent ten-second nudges, active-reader/drag
+protection, initial legacy baselines, stable IDs and idle one-hour expiry.
+`ursketch-room-log-rules` tests native expiry, audience filtering, entry
+boundaries and repeated-message buffers. `ursketch-log-agent-rules %ursketch`
+inspects actual synthetic agent view cards to prove that older messages are
+omitted at the host, existing readers retain them, rejoin starts fresh, and
+reloads preserve entry boundaries. All cards remain unexecuted.

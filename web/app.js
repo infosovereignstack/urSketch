@@ -281,7 +281,7 @@ function roomEvent(data){
   if(data.kind==='feedback'){
     if(data.feedback==='close'&&state?.phase==='drawing'&&data.room===roomId&&data.token===state.token&&!feedbackSeen.has(data.id)){
       feedbackSeen.add(data.id);if(feedbackSeen.size>100)feedbackSeen.delete(feedbackSeen.values().next().value);
-      roomTimeline.push({who:'',text:data.text,kind:data.channel==='chat'?'chat-close':'close'});roomTimeline=roomTimeline.slice(-160);renderRoomMessages();void gameAudio?.play('CloseGuess');
+      roomTimeline.push({who:'',text:data.text,kind:data.channel==='chat'?'chat-close':'close',at:Date.now()});roomTimeline=roomTimeline.slice(-160);renderRoomMessages();void gameAudio?.play('CloseGuess');
     }
     return null;
   }
@@ -314,6 +314,7 @@ async function joinRoom(id,title='',{alreadyMember=false}={}){
   const recovering=savedRoom?.id===id&&savedRoom?.host===host;
   const epoch=++roomEpoch;let firstView=true;
   finale?.stop();gameAudio?.stop();roomTimeline=[];serverMessages=[];feedbackSeen.clear();
+  for(const reader of roomLogScroll.values()){reader.activity=0;reader.held=false;}
   joining=true;roomId=id;state=null;rosterOrder=[];rosterSignature='';messageSignatures.clear();operation('join-status',`Joining ${title||id}`,true);busyControls();
   let accepted=false;
   try{
@@ -372,18 +373,31 @@ function viewAvatar(player){return player.ship!==SELF&&document.body.dataset.the
 function isArtist() { return state?.players[0]?.ship === SELF; }
 function freeDraw(){return state?.freeDraw===true&&state.phase==='waiting'&&!state.started;}
 function canDraw() { return connectionReady && !roomRecovering && (freeDraw()||state?.phase === 'drawing' && isArtist()); }
-function appendRoomMessages(messages){
-  const key=m=>JSON.stringify([m.who,m.kind,m.text]);
-  let overlap=Math.min(serverMessages.length,messages.length);
-  while(overlap&&!serverMessages.slice(-overlap).every((m,i)=>key(m)===key(messages[i])))overlap--;
-  const fresh=messages.slice(overlap);roomTimeline.push(...fresh);roomTimeline=roomTimeline.slice(-160);serverMessages=messages;
+function inRoomChat(m){return ['chat','chat-close','warning','kick','rename','team'].includes(m.kind)||(m.kind==='system'&&/^(joined the room|left the room|disconnected\b)/.test(m.text));}
+function pruneRoomChat(){const now=Date.now();roomTimeline=roomTimeline.filter(m=>!inRoomChat(m)||!Number.isFinite(m.at)||now-m.at<3600000);}
+function appendRoomMessages(messages,{initial=false,scoped=true}={}){
+  const key=m=>Number.isSafeInteger(m.id)?'id:'+m.id:JSON.stringify([m.who,m.kind,m.text]);
+  // Treat the first snapshot as a baseline, including cached proxy snapshots.
+  if(initial){serverMessages=messages;return [];}
+  let fresh;
+  if(scoped&&messages.every(m=>Number.isSafeInteger(m.id))){
+    const before=new Set(serverMessages.map(key)),current=new Set(messages.map(key));
+    fresh=messages.filter(m=>!before.has(key(m)));
+    roomTimeline=roomTimeline.filter(m=>!m.serverLog||current.has(key(m)));
+  }else{
+    let overlap=Math.min(serverMessages.length,messages.length);
+    while(overlap&&!serverMessages.slice(-overlap).every((m,i)=>key(m)===key(messages[i])))overlap--;
+    fresh=messages.slice(overlap);
+  }
+  fresh=fresh.map(m=>({...m,at:Number.isFinite(m.at)?m.at:Date.now(),serverLog:scoped&&Number.isSafeInteger(m.id)}));
+  roomTimeline.push(...fresh);roomTimeline=roomTimeline.slice(-160);serverMessages=messages;pruneRoomChat();
   return fresh;
 }
 function renderRoomMessages(){
-  const inChat=m=>['chat','chat-close','warning','kick','rename','team'].includes(m.kind)||(m.kind==='system'&&/^(joined the room|left the room|disconnected\b)/.test(m.text));
-  renderMessages('messages',roomTimeline.filter(m=>!inChat(m)));
-  renderMessages('chat-messages',roomTimeline.filter(inChat));
+  renderMessages('messages',roomTimeline.filter(m=>!inRoomChat(m)));
+  renderMessages('chat-messages',roomTimeline.filter(inRoomChat));
 }
+setInterval(()=>{if(!state)return;const count=roomTimeline.length;pruneRoomChat();if(count!==roomTimeline.length)renderRoomMessages();},1000);
 const roomDrafts={game:'',chat:''};
 function roomInputControls(){
   const input=$('guess'),game=selectedChat==='game',me=state?.players.find(p=>p.ship===SELF);
@@ -432,7 +446,7 @@ function renderRoom(data) {
   if (data.kind !== 'room') return;
   if (!data.players.some(p => p.ship === SELF)) { localLeave(); return; }
   const changedTurn=state?.token!==data.token;
-  const before=state,fresh=appendRoomMessages(data.messages);
+  const before=state,fresh=appendRoomMessages(data.messages,{initial:!state,scoped:data.logVersion===1});
   UrSketchFeedback.observe(data,before?fresh:[],{host,room:roomId,title:data.title});
   state=data;clockSeconds=(data.remainingMs??data.seconds*1000)/1000;clockAt=performance.now();
   roomSounds(before,data,fresh);
@@ -502,7 +516,7 @@ function renderRoom(data) {
 }
 function renderMessages(id,messages){
   const signature=JSON.stringify(messages);if(messageSignatures.get(id)===signature)return;messageSignatures.set(id,signature);
-  const list=$(id),oldTop=list.scrollTop,atBottom=list.scrollHeight-oldTop-list.clientHeight<50&&(id!=='messages'||!gameLogHeld&&Date.now()-gameLogActivity>=10000);
+  const list=$(id),reader=roomLogScroll.get(id),oldTop=list.scrollTop,atBottom=list.scrollHeight-oldTop-list.clientHeight<50&&(!reader||!reader.held&&Date.now()-reader.activity>=10000);
   list.replaceChildren(...messages.map(m=>{
     const row=element('div',`message ${m.kind}`);if(m.who)row.append(element('b','',m.who+':'));
     if(m.kind==='game-result'){row.append(element('strong','',m.text));
@@ -516,16 +530,20 @@ function renderMessages(id,messages){
     return row;
   }));list.scrollTop=atBottom?list.scrollHeight:oldTop;
 }
-const gameLog=$('messages');let gameLogActivity=0,gameLogHeld=false;
-function readingGameLog(){gameLogActivity=Date.now();}
-gameLog.addEventListener('wheel',readingGameLog,{passive:true});
-gameLog.addEventListener('touchmove',readingGameLog,{passive:true});
-gameLog.addEventListener('keydown',event=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key))readingGameLog();});
-function finishGameLogScroll(){if(gameLogHeld)readingGameLog();gameLogHeld=false;}
-window.addEventListener('pointerup',finishGameLogScroll);
-window.addEventListener('pointercancel',finishGameLogScroll);
-window.addEventListener('blur',finishGameLogScroll);
-setInterval(()=>{if(!state||$('game').hidden||gameLogHeld||Date.now()-gameLogActivity<10000)return;if(gameLog.scrollHeight-gameLog.scrollTop-gameLog.clientHeight>1)gameLog.scrollTop=gameLog.scrollHeight;},500);
+const roomLogScroll=new Map(['messages','chat-messages'].map(id=>[id,{activity:0,held:false}]));
+function readingRoomLog(id){const reader=roomLogScroll.get(id);if(reader)reader.activity=Date.now();}
+for(const [id,reader] of roomLogScroll){
+  const log=$(id);log.addEventListener('wheel',()=>readingRoomLog(id),{passive:true});log.addEventListener('touchmove',()=>readingRoomLog(id),{passive:true});
+  log.addEventListener('pointerdown',()=>{reader.held=true;readingRoomLog(id);});
+  log.addEventListener('pointermove',()=>{if(reader.held)readingRoomLog(id);});
+  log.addEventListener('keydown',event=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key))readingRoomLog(id);});
+}
+function finishRoomLogScroll(){for(const [id,reader] of roomLogScroll){if(reader.held)readingRoomLog(id);reader.held=false;}}
+window.addEventListener('pointerup',finishRoomLogScroll);window.addEventListener('pointercancel',finishRoomLogScroll);window.addEventListener('blur',finishRoomLogScroll);
+setInterval(()=>{
+  if(!state||$('game').hidden)return;
+  for(const [id,reader] of roomLogScroll){const log=$(id);if(reader.held||Date.now()-reader.activity<10000)continue;if(log.scrollHeight-log.scrollTop-log.clientHeight>1)log.scrollTop=log.scrollHeight;}
+},500);
 function updateDial() {
   const dial=$('timer-dial'), inactive=!state||['waiting','reveal','finished'].includes(state.phase);
   const duration=state?.duration || ({choosing:15,drawing:120,reveal:7}[state?.phase] || 120);
@@ -617,7 +635,7 @@ function installClassicScrollbars(){
     const content=$(id),shell=element('div','classic-scroll-shell'),rail=element('div','classic-scrollbar');
     const up=element('button','scroll-up'),track=element('div','scroll-track'),thumb=element('div','scroll-thumb'),down=element('button','scroll-down');
     up.type=down.type='button';up.setAttribute('aria-label','Scroll up');down.setAttribute('aria-label','Scroll down');
-    if(id==='messages'){shell.addEventListener('pointerdown',event=>{if(event.target.closest('.classic-scrollbar')){gameLogHeld=true;readingGameLog();}});shell.addEventListener('pointermove',()=>{if(gameLogHeld)readingGameLog();});shell.addEventListener('keydown',readingGameLog);}
+    if(roomLogScroll.has(id)){const reader=roomLogScroll.get(id);shell.addEventListener('pointerdown',event=>{if(event.target.closest('.classic-scrollbar')){reader.held=true;readingRoomLog(id);}});shell.addEventListener('pointermove',()=>{if(reader.held)readingRoomLog(id);});shell.addEventListener('keydown',()=>readingRoomLog(id),{capture:true});}
     thumb.tabIndex=0;thumb.setAttribute('role','scrollbar');thumb.setAttribute('aria-orientation','vertical');thumb.setAttribute('aria-controls',id);thumb.setAttribute('aria-valuemin','0');
     content.before(shell);shell.append(content,rail);track.append(thumb);rail.append(up,track,down);
     function update(){
