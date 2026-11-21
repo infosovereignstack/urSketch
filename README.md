@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.40.0 is published from `~dister-dozzod-sarhut`.
+urSketch 0.40.1 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -786,11 +786,12 @@ uses its supplied raster asset. Archives are kept on their original host, so it
 must be reachable when fetching a drawing that is not already loaded.
 
 Only the saved artist can use Post to Sketch Gallury. That explicit action
-creates a PNG on the artist’s ship and submits a native Groups image post as
-that artist’s authenticated Urbit ID, with the word and captured display name
-in its title. Shared PNG URLs are public and immutable; posting requires opening
-urSketch from a public ship address, rather than localhost, so other readers
-can load the image. Original vectors remain on the room host. No images are
+creates a PNG and, as of 0.40.1, sends it through the artist’s own ship over Ames
+to the approved public image host `~sarhut`. The artist then submits a native
+Groups image post as their own authenticated Urbit ID, with the word and captured
+display name in its title. Shared PNG URLs are public and immutable; localhost
+and private-address clients can publish without exposing their own HTTP server.
+Original vectors remain on the room host. No images are
 posted automatically. These persistent archives and shared images grow with use.
 
 The browser’s left-aligned divider selector switches between urSketch Lounge
@@ -806,3 +807,24 @@ authentication, state/log/feedback regressions, Groups image/reply codecs,
 SVG-to-canvas pixel comparisons, mocked sharing/comment flows, and a read-only
 preview against the existing Gallery example. No test posts or comments were
 sent to the Lounge.
+
+
+## Localhost Gallery posting (0.40.1)
+
+Posting progress and errors now appear immediately below the posting controls
+and scroll into view, rather than appearing above the large preview image.
+The button displays Posting… while the operation is running. The Gallery is
+joined before sharing the image.
+
+`lib/ursketch-gallery-host.hoon` configures `~sarhut` and its public origin.
+Authenticated `/apps/ursketch-gallery/share` requests on the artist’s ship
+relay PNG bytes to that host over Ames, then return its public URL after the
+host acknowledges storage. Only the configured host accepts these transfers,
+and remote senders must be Lounge members. Image keys are namespaced by the
+authenticated sender, with size/signature validation and immutable, idempotent
+storage. The image host never creates a Groups post on the artist’s behalf.
+
+The archive agent migrates v0 to v1 without dropping archives, indexes, images,
+or artist receipt retries. Pending relay requests survive reload; acknowledgement,
+rejection, and a three-minute timeout finish their HTTP requests. The original
+`/upload` route and old PNG URLs remain available for existing clients.

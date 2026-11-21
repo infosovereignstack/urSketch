@@ -1,6 +1,7 @@
 /+  *ursketch-types
 |%
-+$  archive-state  [%0 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json)]
++$  archive-state  [%1 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json) shares=(map @t [request=@ta at=@da])]
++$  legacy-state  [%0 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json)]
 --
 :-  %say
 |=  [[now=@da eny=@uvJ bek=beak:clay] [[desk=@tas ~] *]]
@@ -62,4 +63,38 @@
 =.  inbound  inbound(authenticated %.n, request request.inbound(method %'GET', url '/apps/ursketch-gallery/png/aaaaaaaaaaaaaaaaaaaa'))
 =/  public-image  (on-poke:uploaded-agent %handle-http-request !>([%test-download inbound]))
 ?>  ?=(^ -.public-image)
-[%noun 'PASS: durable vector/guess archives, duplicate capture idempotency, state reload, artist receipts, forged-host rejection private library/records, immutable public PNG storage and reload; no cards executed']
+::  v0 archives, artist indexes, old public PNGs and retry queue migrate intact.
+=/  legacy=legacy-state  [%0 archives.image-state mine.image-state images.image-state proxies.image-state pending.image-state]
+=/  migrated  (on-load:active !>(legacy))
+=/  migrated-agent=agent:gall  +.migrated
+=/  migrated-state=archive-state  !<(archive-state on-save:migrated-agent)
+?>  ?&(=(archives.image-state archives.migrated-state) =(mine.image-state mine.migrated-state) =(images.image-state images.migrated-state) =(pending.image-state pending.migrated-state))
+::  The shared host namespaces immutable images by authenticated sender.
+=/  sharing=json  capture
+=/  image=[%share id=@t data=octs]  [%share 'bbbbbbbbbbbbbbbbbbbb' [8 0xa1a.0a0d.474e.5089]]
+=/  accepted  (on-poke:saved %noun !>(image))
+=/  image-host=agent:gall  +.accepted
+=/  host-state=archive-state  !<(archive-state on-save:image-host)
+?>  (~(has by images.host-state) '~sarhut-bbbbbbbbbbbbbbbbbbbb')
+=/  repeated  (on-poke:image-host %noun !>(image))
+?>  =(on-save:image-host on-save:+.repeated)
+=/  not-host=agent:gall  ~(. active bowl(our ~zod, src ~zod))
+?>  ?=(~ (mole |.((on-poke:not-host %noun !>(image)))))
+::  A localhost client queues an Ames transfer; success, failure and timeout
+::  finish the original HTTP request and never manufacture a Groups post.
+=.  inbound  inbound(authenticated %.y, request request.inbound(method %'POST', url '/apps/ursketch-gallery/share', header-list ~[['X-UrSketch-Gallery' '1'] ['X-UrSketch-Image' 'cccccccccccccccccccc']], body `[8 0xa1a.0a0d.474e.5089]))
+=/  queued  (on-poke:not-host %handle-http-request !>([%relay-upload inbound]))
+=/  relay-client=agent:gall  +.queued
+=/  client-state=archive-state  !<(archive-state on-save:relay-client)
+?>  (~(has by shares.client-state) 'cccccccccccccccccccc')
+=/  relay-reload  (on-load:relay-client on-save:relay-client)
+?>  ?=(^ -.relay-reload)
+=/  delivered  (on-agent:relay-client /share/cccccccccccccccccccc [%poke-ack ~])
+=/  delivered-agent=agent:gall  +.delivered
+=/  delivered-state=archive-state  !<(archive-state on-save:delivered-agent)
+?>  ?&(?=(^ -.delivered) !(~(has by shares.delivered-state) 'cccccccccccccccccccc'))
+=/  rejected  (on-agent:relay-client /share/cccccccccccccccccccc [%poke-ack `~])
+?>  ?=(^ -.rejected)
+=/  expired  (on-arvo:relay-client /share-timeout/cccccccccccccccccccc/[(scot %da (add now ~m3))] [%behn %wake ~])
+?>  ?=(^ -.expired)
+[%noun 'PASS: durable vector/guess archives, duplicate capture idempotency, state reload, artist receipts, forged-host rejection private library/records, immutable PNG storage, v0 migration and localhost relay completion/failure/timeout; no cards executed']
