@@ -72,10 +72,13 @@
 ::  The shared host namespaces immutable images by authenticated sender.
 =/  sharing=json  capture
 =/  image=[%share id=@t data=octs]  [%share 'bbbbbbbbbbbbbbbbbbbb' [8 0xa1a.0a0d.474e.5089]]
-=/  accepted  (on-poke:saved %noun !>(image))
+=/  raw=*  image
+=/  accepted  (on-poke:saved %noun !>(raw))
 =/  image-host=agent:gall  +.accepted
 =/  host-state=archive-state  !<(archive-state on-save:image-host)
 ?>  (~(has by images.host-state) '~sarhut-bbbbbbbbbbbbbbbbbbbb')
+=/  malformed=*  [%share 'bbbbbbbbbbbbbbbbbbbb' 0]
+?>  ?=(~ (mole |.((on-poke:saved %noun !>(malformed)))))
 =/  repeated  (on-poke:image-host %noun !>(image))
 ?>  =(on-save:image-host on-save:+.repeated)
 =/  not-host=agent:gall  ~(. active bowl(our ~zod, src ~zod))

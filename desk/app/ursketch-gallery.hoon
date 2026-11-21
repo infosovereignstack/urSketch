@@ -202,13 +202,14 @@
   |=  [=mark =vase]
   ^-  (quip card state-1)
   ?:  =(mark %noun)
-    =/  incoming=[%share id=@t data=octs]  !<([%share id=@t data=octs] vase)
+    ?>  ?=([%share id=@t data=octs] +.vase)
+    =/  incoming=[%share id=@t data=octs]  +.vase
     [~ (accept-image id.incoming data.incoming)]
   ?:  =(mark %handle-http-request)
     =/  req  !<([id=@ta req=inbound-request:eyre] vase)
     =/  url=@t  url.request.req.req
     ?:  =(url '/apps/ursketch-gallery/hosting')
-      (respond-json id.req 200 (obj ~[['host' s+(scot %p host:gh)] ['origin' s+origin:gh] ['acceptsImages' b+=(our.bowl host:gh)]]))
+      (respond-json id.req 200 (obj ~[['host' s+(scot %p host:gh)] ['origin' s+origin:gh] ['acceptsImages' b+=(our.bowl host:gh)] ['imageProtocol' n+'1']]))
     ?:  =((cut 3 [0 27] url) '/apps/ursketch-gallery/png/')
       =/  image=(unit octs)  (~(get by images) (cut 3 [27 (met 3 url)] url))
       ?~  image  (respond id.req 404 'text/plain' [(met 3 'Image not found.') 'Image not found.'] %.n)
