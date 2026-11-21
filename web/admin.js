@@ -1,14 +1,13 @@
 /* Room-admin actions are validated again by the hosting ship. */
 function createRoomAdmin({getState,perform,notify}){
-  const $=id=>document.getElementById(id),dialog=$('admin-dialog');let signature='',busy=false;
+  const $=id=>document.getElementById(id);let signature='',busy=false;
   const choices=[['default','Default'],['easy','Easy'],['hard','Hard'],['urbit','Urbit Words'],['milady','Milady Words']];
   const lorem='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vitae erat at neque interdum facilisis. Sed posuere, arcu quis commodo tincidunt, justo urna consequat velit, vitae aliquet nisl augue quis ipsum.';
-  function row(id,label,disabled=false){const item=document.createElement('div');item.className='word-list-row';const check=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=id;input.disabled=disabled;check.append(input,document.createTextNode(label+(disabled?' (placeholder)':'')));const info=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('p');summary.textContent='i';summary.setAttribute('aria-label','About '+label);text.textContent=lorem;info.append(summary,text);item.append(check,info);return item;}
-  for(const [id,label] of choices)$('admin-word-lists').append(row(id,label,id==='milady'));
+  function row(id,label,disabled=false){const item=document.createElement('div');item.className='word-list-row';const check=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=id;input.disabled=disabled;check.append(input,document.createTextNode(label+(disabled?' (unavailable)':'')));const info=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('p');summary.textContent='i';summary.setAttribute('aria-label','About '+label);text.textContent=lorem;info.append(summary,text);item.append(check,info);return item;}
+  for(const [id,label] of choices)$('admin-word-lists').append(row(id,label,id!=='default'));
   $('admin-word-lists').append(row('custom','Custom word list'));
-  $('admin-word-lists').addEventListener('change',()=>{$('admin-difficulty').value='default';});
-  $('admin-open').onclick=()=>{signature='';render(getState());dialog.showModal();};
-  $('admin-close').onclick=()=>dialog.close();
+  $('admin-grant-player').onchange=()=>{$('admin-ship').value=$('admin-grant-player').value;};
+  $('admin-grant').onclick=()=>{const player=$('admin-ship').value.trim();if(!/^~[a-z]+(?:-+[a-z]+)*$/.test(player)){$('admin-status').textContent='Enter a valid Urbit ID, including ~.';return;}void act('admin-access',{player,revoked:false});};
   $('admin-length').onchange=()=>{$('admin-custom-length').hidden=$('admin-length').value!=='custom';};
   $('admin-reset-timer').onclick=()=>act('reset-timer');
   async function act(action,data={}){if(busy)return;busy=true;$('admin-status').textContent='Applying…';try{await perform(action,data);$('admin-status').textContent=action==='reset-timer'?'Timer reset to the full round length.':action==='admin-access'?'Room-admin access updated.':'Room settings saved.';}catch(e){$('admin-status').textContent=e.message;}finally{busy=false;render(getState());}}
@@ -16,11 +15,9 @@ function createRoomAdmin({getState,perform,notify}){
     event.preventDefault();const state=getState();if(!state?.admin||busy)return;
     const seconds=Number($('admin-length').value==='custom'?$('admin-seconds').value:$('admin-length').value);
     if(!Number.isInteger(seconds)||seconds<10||seconds>600){$('admin-status').textContent='Choose a round length from 10 to 600 seconds.';return;}
-    const enabled=[...$('admin-word-lists').querySelectorAll('input:checked')].map(e=>e.value==='custom'?$('admin-custom-list').value:e.value).filter(Boolean);
+    const enabled=[...$('admin-word-lists').querySelectorAll('input:checked:not(:disabled)')].map(e=>e.value==='custom'?$('admin-custom-list').value:e.value).filter(Boolean);
     if(!enabled.length){$('admin-status').textContent='Select at least one available word list.';return;}
-    const overrides=new Map((state.admin.individual||[]).map(p=>[p.ship,p.difficulty]));
-    for(const select of $('admin-players').querySelectorAll('select')){if(select.value==='inherit')overrides.delete(select.dataset.ship);else overrides.set(select.dataset.ship,select.value);}
-    act('admin',{seconds,difficulty:$('admin-difficulty').value,enabled,individual:[...overrides].map(([ship,difficulty])=>({ship,difficulty}))});
+    act('admin',{seconds,enabled});
   };
   $('admin-word-file').onchange=async event=>{
     const file=event.target.files[0];if(!file||busy)return;
@@ -32,20 +29,19 @@ function createRoomAdmin({getState,perform,notify}){
     }catch(e){$('admin-status').textContent=e.message;}finally{event.target.value='';}
   };
   function render(state){
-    const allowed=!!state?.admin;$('admin-open').hidden=!allowed;document.body.classList.toggle('room-owner',allowed);
-    if(!allowed){if(dialog.open)dialog.close();return;}
-    $('admin-title').textContent=state.gameAdmin?'Game admin':'Room admin';
+    const allowed=!!state?.admin;$('admin-controls').hidden=!allowed;$('admin-unavailable').hidden=allowed;document.body.classList.toggle('room-owner',allowed);
+    if(!allowed){signature='';return;}
     $('admin-access-section').hidden=!state.gameAdmin;
     $('admin-reset-timer').disabled=state.phase!=='drawing'||busy;
-    const next=JSON.stringify([state.admin,state.players.map(p=>[p.ship,p.name])]);if(next===signature)return;signature=next;
+    const next=JSON.stringify([state.admin,state.gameAdmin,busy,state.players.map(p=>[p.ship,p.name])]);if(next===signature)return;signature=next;
     $('admin-access-list').replaceChildren(...(state.admin.access||[]).map(p=>{const row=document.createElement('div');row.className='admin-access-row';const name=document.createElement('span');name.textContent=p.name||p.ship;name.title=p.ship;const button=document.createElement('button');button.type='button';button.textContent=p.protected?'Game admin (permanent)':p.revoked?'Restore room admin':'Revoke room admin';button.disabled=busy||p.protected;button.onclick=()=>act('admin-access',{player:p.ship,revoked:!p.revoked});row.append(name,button);return row;}));
-    const a=state.admin,standard=[120,150,180].includes(a.seconds);$('admin-length').value=standard?String(a.seconds):'custom';$('admin-seconds').value=a.seconds;$('admin-custom-length').hidden=standard;$('admin-difficulty').value=a.difficulty;
-    for(const input of $('admin-word-lists').querySelectorAll('input'))input.checked=a.enabled.includes(input.value)||input.value==='custom'&&a.enabled.some(id=>id.startsWith('custom-'));
+    const a=state.admin,standard=[120,150,180].includes(a.seconds);$('admin-length').value=standard?String(a.seconds):'custom';$('admin-seconds').value=a.seconds;$('admin-custom-length').hidden=standard;
+    for(const input of $('admin-word-lists').querySelectorAll('input'))input.checked=!input.disabled&&(a.enabled.includes(input.value)||input.value==='custom'&&a.enabled.some(id=>id.startsWith('custom-')));
+    const playerSelect=$('admin-grant-player'),prior=playerSelect.value;playerSelect.replaceChildren(new Option('Select a player…',''),...state.players.map(p=>new Option(`${p.name||p.ship} (${p.ship})`,p.ship)));if(state.players.some(p=>p.ship===prior))playerSelect.value=prior;$('admin-grant').disabled=playerSelect.disabled=busy;
     const select=$('admin-custom-list');select.replaceChildren(...(a.custom||[]).map(list=>new Option(`${list.id.slice(7)} (${list.count} words)`,list.id)));select.disabled=!select.options.length;
     const selected=a.enabled.find(id=>id.startsWith('custom-'));if(selected)select.value=selected;
-    document.querySelector('#admin-word-lists input[value=custom]').disabled=!select.options.length;
-    const overrides=new Map((a.individual||[]).map(p=>[p.ship,p.difficulty]));
-    $('admin-players').replaceChildren(...state.players.map(p=>{const label=document.createElement('label');label.textContent=p.name||p.ship;label.title=p.ship;const choice=document.createElement('select');choice.dataset.ship=p.ship;for(const [id,name] of [['inherit','Use room difficulty'],['default','Selected word lists'],['easy','Easy'],['hard','Hard']])choice.add(new Option(name,id));choice.value=overrides.get(p.ship)||'inherit';label.append(choice);return label;}));
+    const customCheck=document.querySelector('#admin-word-lists input[value=custom]');customCheck.disabled=!select.options.length;customCheck.checked=!!select.options.length&&a.enabled.some(id=>id.startsWith('custom-'));
+
   }
   return {render};
 }

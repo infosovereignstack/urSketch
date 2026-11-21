@@ -16,7 +16,7 @@
 =/  payload=json  (obj ~[['host' s+(scot %p p.bek)] ['room' s+'room-test'] ['action' s+'word-feedback'] ['nonce' s+'one'] ['word' s+'stamp'] ['reason' s+'hard'] ['note' s+'']])
 =/  submitted  (on-poke:active %json !>(payload))
 =/  pending=agent:gall  +.submitted
-=/  stored=state-17  !<(state-17 on-save:pending)
+=/  stored=state-18  !<(state-18 on-save:pending)
 =/  pending-report=report:fb  (~(got by reports.stored) [~zod 'one'])
 ?>  ?=(%pending stage.pending-report)
 =/  expected=card:agent:gall  [%pass /word-feedback/~zod/one %agent [p.bek %chat] %poke %chat-dm-action !>((message:fb p.bek ~zod pending-report))]
@@ -26,7 +26,7 @@
 ?>  =(1 (lent -.duplicate))
 =/  accepted  (on-agent:pending /word-feedback/~zod/one [%poke-ack ~])
 =/  queued=agent:gall  +.accepted
-=/  saved=state-17  !<(state-17 on-save:queued)
+=/  saved=state-18  !<(state-18 on-save:queued)
 =/  queued-report=report:fb  (~(got by reports.saved) [~zod 'one'])
 ?>  ?=(%queued stage.queued-report)
 =/  repeated  (on-poke:queued %json !>(payload))
@@ -42,4 +42,5 @@
 +$  state-15  [%15 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras)]
 +$  state-16  [%16 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p))]
 +$  state-17  [%17 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb]
++$  state-18  [%18 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p))]
 --

@@ -10,7 +10,11 @@
 ++  allowed
   |=  [who=@p owner=@p revoked=(set @p)]
   ^-  ?
-  ?|((game-admin who) ?&(!(~(has in revoked) who) ?|(=(who owner) (permanent-room-admin who))))
+  (allowed-with-grants who owner revoked ~)
+++  allowed-with-grants
+  |=  [who=@p owner=@p revoked=(set @p) granted=(set @p)]
+  ^-  ?
+  ?|((game-admin who) ?&(!(~(has in revoked) who) ?|(=(who owner) (permanent-room-admin who) (~(has in granted) who))))
 ++  revoke
   |=  [actor=@p who=@p disabled=? revoked=(set @p)]
   ^-  (set @p)

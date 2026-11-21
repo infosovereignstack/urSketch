@@ -23,7 +23,7 @@ seen=set()
 for server in servers:
     if not re.fullmatch(r'~[a-z-]+',server['host']) or not re.fullmatch(r'[a-z0-9-]{1,40}',server['id']):
         raise ValueError('Invalid official room host or ID')
-    if not re.fullmatch(r'[A-Za-z0-9 -]{1,48}',server['title']) or server['wordList'] not in ('default','easy','hard','urbit'):
+    if not re.fullmatch(r'[A-Za-z0-9 -]{1,48}',server['title']) or server['wordList'] not in ('default',):
         raise ValueError('Invalid official room title or word list')
     key=(server['host'],server['id'])
     if key in seen:raise ValueError('Duplicate official room')

@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.36.0 is published from `~dister-dozzod-sarhut`.
+urSketch 0.37.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -682,3 +682,21 @@ context. Feedback does not join rooms or alter game state.
 
 Room names are independent of difficulty. English US 1 retains its name when
 admins change its difficulty or word lists.
+
+## Admin Panel and word-list refinement (0.37.0)
+
+Room controls now live in Settings → Admin Panel, after Feedback. The shield
+launcher and separate admin dialog are removed. Game admins can grant room-admin
+rights by entering any ship ID or selecting a current player, and revoke or
+restore those rights in the same panel. Grants apply only to that room and
+survive reloads until revoked; game-admin identities remain protected. Ordinary
+room admins cannot grant rights.
+
+Default is the only shipped built-in word bank. Easy, Hard, Milady and Urbit stay
+visible as disabled menu choices while their Markdown sources are refined.
+Desktop source files remain untouched. Custom Markdown uploads remain supported.
+Difficulty and per-player difficulty controls are removed; the word-list
+checkboxes alone determine the pool. Saved selections of unavailable banks fall
+back to Default without renaming rooms or replacing the current drawing. The
+legacy difficulty fields are retained only for saved-state compatibility and
+are ignored when choosing words.

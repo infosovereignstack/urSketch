@@ -16,22 +16,19 @@
   |=  [r=room id=@t]
   ^-  (list @t)
   ?:  =(id 'default')  default:ursketch-words
-  ?:  =(id 'easy')  easy:ursketch-words
-  ?:  =(id 'hard')  hard:ursketch-words
-  ?:  =(id 'urbit')  urbit:ursketch-words
   ?~  (~(get by custom.settings.r) id)  ~
   (~(got by custom.settings.r) id)
 ++  word-pool
   |=  r=room
   ^-  (list @t)
-  =/  artist=@p  who:(head players.r)
-  =/  preference=(unit @t)  (~(get by individual.settings.r) artist)
-  =/  level=@t  ?~(preference difficulty.settings.r u.preference)
-  ?:  =(level 'easy')  easy:ursketch-words
-  ?:  =(level 'hard')  hard:ursketch-words
-  ?:  =(1 (lent enabled.settings.r))  (bank r (head enabled.settings.r))
-  =/  all=(list @t)  (zing (turn enabled.settings.r |=(id=@t (bank r id))))
+  =/  all=(list @t)  (zing (turn (available-lists r) |=(id=@t (bank r id))))
   ~(tap in (silt all))
+++  available-lists
+  |=  r=room
+  ^-  (list @t)
+  =/  available=(list @t)  (skim enabled.settings.r |=(id=@t (gth (lent (bank r id)) 100)))
+  ?~  available  ~['default']
+  available
 ++  seat
   |=  [ps=(list player) who=@p]
   ^-  (unit player)

@@ -608,3 +608,12 @@ uses two isolated native ships for authenticated drawing actions and team comman
 `tests/teams-tools-sound.py` checks the client options, viewer-local Garfield
 avatars and team finale. `audio-clock.py` also checks live independent category
 gains multiplied by Master Volume.
+
+## 0.37.0 admin panel
+
+`tests/admin-panel.cjs` uses isolated browser fixtures to check tab placement,
+disabled word lists, timer/list payloads without difficulty overrides, manual
+and current-player admin grants (including comet IDs), permission visibility,
+protected admins and responsive layout. Native action/state tests exercise
+authenticated grants, revocation, persistence, migrations and disabled-bank
+rejection without modifying real rooms.

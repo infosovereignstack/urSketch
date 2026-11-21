@@ -20,8 +20,9 @@
 +$  state-15  [%15 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras)]
 +$  state-16  [%16 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p))]
 +$  state-17  [%17 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb]
++$  state-18  [%18 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p))]
 --
-=|  state-17
+=|  state-18
 =*  state  -
 ^-  agent:gall
 =<
@@ -34,13 +35,17 @@
   ++  on-save  !>(state)
   ++  on-load
     |=  old=vase
+    =/  v18=(unit state-18)  (mole |.(!<(state-18 old)))
+    ?^  v18
+      =.  state  u.v18
+      on-init
     =/  v17=(unit state-17)  (mole |.(!<(state-17 old)))
     ?^  v17
-      =.  state  u.v17
+      =.  state  [%18 rooms.u.v17 proxies.u.v17 names.u.v17 leases.u.v17 global-chat.u.v17 avatars.u.v17 preferences.u.v17 extras.u.v17 revoked.u.v17 reports.u.v17 ~]
       on-init
     =/  v16=(unit state-16)  (mole |.(!<(state-16 old)))
     ?^  v16
-      =.  state  [%17 rooms.u.v16 proxies.u.v16 names.u.v16 leases.u.v16 global-chat.u.v16 avatars.u.v16 preferences.u.v16 extras.u.v16 revoked.u.v16 ~]
+      =.  state  [%18 rooms.u.v16 proxies.u.v16 names.u.v16 leases.u.v16 global-chat.u.v16 avatars.u.v16 preferences.u.v16 extras.u.v16 revoked.u.v16 ~ ~]
       on-init
     =/  v15=(unit state-15)  (mole |.(!<(state-15 old)))
     =/  v14=(unit state-14)  (mole |.(!<(state-14 old)))
@@ -75,7 +80,7 @@
       ?^  v1  [%15 (~(run by rooms.u.v1) migrate-room:ursketch-game) proxies.u.v1 ~ ~ ~ ~ ~ ~]
       =/  previous=state-0  !<(state-0 old)
       [%15 (~(run by rooms.previous) migrate-room:ursketch-game) ~ ~ ~ ~ ~ ~ ~]
-    =.  state  [%17 rooms.migrated proxies.migrated names.migrated leases.migrated global-chat.migrated avatars.migrated preferences.migrated extras.migrated ~ ~]
+    =.  state  [%18 rooms.migrated proxies.migrated names.migrated leases.migrated global-chat.migrated avatars.migrated preferences.migrated extras.migrated ~ ~ ~]
     =.  rooms
       (~(gas by *(map @t room)) (turn ~(tap by rooms) |=([rid=@t r=room] [rid ?:(?&((configured:ursketch-servers our.bowl rid) =(difficulty.settings.r 'easy') =(enabled.settings.r ~['easy'])) r(settings settings.r(difficulty 'default')) r)])))
     on-init
@@ -110,7 +115,7 @@
 --
 |_  =bowl:gall
 ++  init
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   =.  rooms  (provision:ursketch-servers rooms our.bowl)
   =.  rooms
     (~(gas by *(map @t room)) (turn ~(tap by rooms) |=([rid=@t r=room] [rid ?:((configured:ursketch-servers our.bowl rid) (idle:ursketch-servers r) r)])))
@@ -146,7 +151,7 @@
   (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns presence)))
 ++  poke
   |=  [=mark =vase]
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   ?+  mark  ~|('unsupported mark' !!)
     %handle-http-request
       =/  req  !<([id=@ta req=inbound-request:eyre] vase)
@@ -290,8 +295,11 @@
         ?>  (game-admin:ursketch-admins src.bowl)
         =/  who=@p  (slav %p (text j 'player'))
         =/  blocked=(set @p)  (~(gut by revoked) rid ~)
-        ?>  ?|(=(who owner.r) (permanent-room-admin:ursketch-admins who) (~(has in blocked) who))
         =/  disabled=?  (bo:dejs:format (need (~(get by p.j) 'revoked')))
+        ?>  !(game-admin:ursketch-admins who)
+        =/  granted=(set @p)  (~(gut by grants) rid ~)
+        ?>  ?|(disabled (~(has in granted) who) (lth ~(wyt in granted) 256))
+        =.  grants  (~(put by grants) rid ?:(disabled granted (~(put in granted) who)))
         =.  revoked  (~(put by revoked) rid (revoke:ursketch-admins src.bowl who disabled blocked))
         [(welp presence (publish rid)) state]
       ?:  =(act 'sync')
@@ -434,7 +442,7 @@
   ==
 ++  watch
   |=  =path
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   ?:  ?=([%http-response *] path)  [~ state]
   ?:  ?=([%proxy @ *] path)
     ?>  =(src.bowl our.bowl)
@@ -467,7 +475,7 @@
   [~[(view-card rid viewer)] state]
 ++  leave
   |=  =path
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   ?.  ?=([%proxy @ *] path)  [~ state]
   ?:  (lien ~(tap by sup.bowl) |=([d=duct who=ship p=(list @ta)] =(p path)))
     [~ state]
@@ -480,7 +488,7 @@
   ~
 ++  agent
   |=  [=wire =sign:agent:gall]
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   ?:  ?=([%word-feedback @ @ ~] wire)
     ?.  ?=(%poke-ack -.sign)  [~ state]
     =/  who=@p  (slav %p i.t.wire)
@@ -519,7 +527,7 @@
   [~[[%give %fact ~[/relay] %json !>(payload)]] state]
 ++  arvo
   |=  [=wire =sign-arvo]
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   ?:  ?=([%presence @ @ ~] wire)
     ?.  ?=([%behn %wake *] sign-arvo)  [~ state]
     (expire i.t.wire (slav %p i.t.t.wire))
@@ -543,7 +551,7 @@
   [cards state]
 ++  fail
   |=  [=term =tang]
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   ~&  tang
   [~ state]
 ++  text
@@ -565,7 +573,7 @@
   p.value
 ++  touch
   |=  [rid=@t who=@p]
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   =/  exists=?  (~(has by leases) [rid who])
   =/  until=@da  (add now.bowl ~m2)
   =.  leases  (~(put by leases) [rid who] until)
@@ -578,7 +586,7 @@
   [%pass /presence/[rid]/[(scot %p who)] %arvo %b %wait (max until (add now.bowl ~s1))]
 ++  expire
   |=  [rid=@t who=@p]
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   =/  until=(unit @da)  (~(get by leases) [rid who])
   ?~  until  [~ state]
   ?:  (gth u.until now.bowl)
@@ -602,9 +610,9 @@
   (sync:ursketch-room-extras r (~(gut by extras) rid empty:ursketch-room-extras))
 ++  save-room
   |=  [rid=@t r=room]
-  ^-  state-17
+  ^-  state-18
   ?:  ?&(?=(~ players.r) !(configured:ursketch-servers our.bowl rid))
-    state(rooms (~(del by rooms) rid), extras (~(del by extras) rid), revoked (~(del by revoked) rid))
+    state(rooms (~(del by rooms) rid), extras (~(del by extras) rid), revoked (~(del by revoked) rid), grants (~(del by grants) rid))
   =.  r  ?:((configured:ursketch-servers our.bowl rid) (idle:ursketch-servers r) r)
   state(rooms (~(put by rooms) rid r), extras (~(put by extras) rid (extra-for rid r)))
 ++  find-player
@@ -619,7 +627,7 @@
   [%pass /turn/[rid]/[(scot %ud token.r)] %arvo %b %wait deadline.r]
 ++  save-personal
   |=  [id=@ta url=@t body=(unit octs)]
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   ?~  body  (respond id 400 'text/plain' 'Missing preferences.')
   ?:  (gth p.u.body 65.536)  (respond id 413 'text/plain' 'Preferences are too large.')
   =/  decoded=(unit json)  (de:json:html q.u.body)
@@ -632,7 +640,7 @@
     [(welp cards reply) state]
   =/  updates=(list [key=@t value=json])  ~(tap by p.u.decoded)
   ?>  (lte (lent updates) 64)
-  |-  ^-  (quip card state-17)
+  |-  ^-  (quip card state-18)
   ?~  updates
     ?>  ?&((lte ~(wyt by preferences) 128) (lte (met 3 (en:json:html [%o preferences])) 262.144))
     (respond id 200 'application/json; charset=utf-8' (en:json:html personal-data))
@@ -659,7 +667,7 @@
   =([%b %.y] u.value)
 ++  redirect
   |=  [id=@ta destination=@t]
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   :_  state
   :~  [%give %fact ~[/http-response/[id]] %http-response-header !>([303 ~[['Location' destination] ['Cache-Control' 'no-store']]])]
       [%give %fact ~[/http-response/[id]] %http-response-data !>(`[0 ''])]
@@ -667,7 +675,7 @@
   ==
 ++  respond
   |=  [id=@ta code=@ud mime=@t body=@t]
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   =/  headers=(list [@t @t])
     ~[['Content-Type' mime] ['Cache-Control' 'no-store'] ['X-Content-Type-Options' 'nosniff'] ['Cross-Origin-Resource-Policy' 'same-origin']]
   =.  headers
@@ -680,7 +688,7 @@
   ==
 ++  respond-media
   |=  [id=@ta mime=@t etag=@t body=octs]
-  ^-  (quip card state-17)
+  ^-  (quip card state-18)
   =/  headers=(list [@t @t])
     :~  ['Content-Type' mime]
         ['Cache-Control' 'private, max-age=31536000, immutable']
@@ -921,20 +929,10 @@
   ^-  room
   =/  seconds=@ud  (number j 'seconds')
   ?>  ?&((gte seconds 10) (lte seconds 600))
-  =/  level=@t  (text j 'difficulty')
-  ?>  ?|(=(level 'default') =(level 'easy') =(level 'hard'))
   =/  enabled=(list @t)  (turn (array j 'enabled') |=(v=json (so:dejs:format v)))
   ?>  ?&((gth (lent enabled) 0) (lte (lent enabled) 10))
   ?>  (levy enabled |=(id=@t (gth (lent (bank:ursketch-game r id)) 100)))
-  =/  overrides=(list json)  (array j 'individual')
-  ?>  (lte (lent overrides) 1.000)
-  =/  individual=(map @p @t)
-    %+  roll  overrides
-    |=  [entry=json acc=(map @p @t)]
-    =/  choice=@t  (text entry 'difficulty')
-    ?>  ?|(=(choice 'default') =(choice 'easy') =(choice 'hard'))
-    (~(put by acc) (slav %p (text entry 'ship')) choice)
-  r(settings settings.r(seconds seconds, difficulty level, enabled enabled, individual individual))
+  r(settings settings.r(seconds seconds, difficulty 'default', enabled enabled, individual ~))
 ++  upload-words
   |=  [r=room j=json]
   ^-  room
@@ -956,26 +954,23 @@
 ++  admin-allowed
   |=  [rid=@t who=@p r=room]
   ^-  ?
-  (allowed:ursketch-admins who owner.r (~(gut by revoked) rid ~))
+  (allowed-with-grants:ursketch-admins who owner.r (~(gut by revoked) rid ~) (~(gut by grants) rid ~))
 ++  admin-json
   |=  [r=room rid=@t viewer=@p]
   ^-  json
-  =/  individual=(list json)
-    %+  turn  ~(tap by individual.settings.r)
-    |=  [who=@p difficulty=@t]
-    (obj ~[['ship' s+(scot %p who)] ['difficulty' s+difficulty]])
   =/  custom=(list json)
     %+  turn  ~(tap by custom.settings.r)
     |=  [id=@t words=(list @t)]
     (obj ~[['id' s+id] ['count' (numb (lent words))]])
   =/  candidates=(set @p)  (~(put in (~(gut by revoked) rid ~)) owner.r)
   =.  candidates  (~(put in (~(put in candidates) ~macrep-racdec)) ~lormun-timfer-tildex-tagtyv--midnyx-racrys-macmyn-wanzod)
+  =.  candidates  (~(uni in candidates) (~(gut by grants) rid ~))
   =.  candidates  (~(put in (~(put in candidates) ~sarhut)) ~tansyr-tilbus)
   =/  access=(list json)
     %+  turn  ~(tap in candidates)
     |=  who=@p
     (obj ~[['ship' s+(scot %p who)] ['name' s+(player-name who)] ['revoked' b+(~(has in (~(gut by revoked) rid ~)) who)] ['protected' b+(game-admin:ursketch-admins who)]])
-  (obj ~[['gameAdmin' b+(game-admin:ursketch-admins viewer)] ['access' a+?:((game-admin:ursketch-admins viewer) access ~)] ['seconds' (numb seconds.settings.r)] ['difficulty' s+difficulty.settings.r] ['enabled' a+(turn enabled.settings.r |=(id=@t s+id))] ['individual' a+individual] ['custom' a+custom]])
+  (obj ~[['gameAdmin' b+(game-admin:ursketch-admins viewer)] ['access' a+?:((game-admin:ursketch-admins viewer) access ~)] ['seconds' (numb seconds.settings.r)] ['enabled' a+(turn (available-lists:ursketch-game r) |=(id=@t s+id))] ['custom' a+custom]])
 ++  valid-part
   |=  value=@t
   ^-  ?

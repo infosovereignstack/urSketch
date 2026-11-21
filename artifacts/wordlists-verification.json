@@ -2,17 +2,5 @@
   "default": {
     "count": 1716,
     "sha256": "c664c31722a3bed5c61be349e490e1159216e8f4948e889eb5ca9944aa6ce8d3"
-  },
-  "easy": {
-    "count": 500,
-    "sha256": "b5eb78bc4c1283744f281c9cc5f064c0ef2cbdb1590d2b3c973e416ce00cd413"
-  },
-  "hard": {
-    "count": 500,
-    "sha256": "8266cdb11a2644b3fa8e660c08f1f9231a0ed6317c05cd95222fdb5c419ee3e0"
-  },
-  "urbit": {
-    "count": 500,
-    "sha256": "2f0003214e45ea8d5fc9e6347418d8886118edf9fb2a4aae9feff35f9b89ef2c"
   }
 }

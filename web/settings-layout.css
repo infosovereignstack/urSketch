@@ -21,7 +21,7 @@
 .default-stroke-controls{display:flex;align-items:center;gap:15px;max-width:480px}
 #settings-dialog #default-stroke-width{flex:1;width:100px;min-width:50px}
 #default-stroke-preview{display:grid;place-items:center;flex:none;width:34px;height:34px;border:2px inset #eee;background:#fff}
-#default-stroke-preview:after{content:'';display:block;width:var(--stroke-size,6px);height:var(--stroke-size,6px);border-radius:50%;background:#000}
+#default-stroke-preview:after{content:'';display:block;width:var(--stroke-size,5px);height:var(--stroke-size,5px);border-radius:50%;background:#000}
 .arrangement-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 #settings-dialog .arrangement-card{padding:8px;display:grid;gap:8px;min-width:0;text-align:center;font:12px Verdana,Arial,sans-serif}
 #settings-dialog .arrangement-card[aria-pressed=true]{outline:2px solid #44789a;outline-offset:2px}
@@ -76,3 +76,19 @@
 #settings-dialog .settings-footer{justify-content:flex-end;flex-wrap:nowrap}
 #settings-dialog .settings-footer .settings-note{order:0;min-width:0;text-align:right}
 #settings-dialog .settings-footer-actions{order:1;flex:none}
+
+#settings-admin #admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+#settings-admin #admin-form fieldset{margin:0}
+#settings-admin #admin-status{grid-column:1/-1;margin:0}
+#settings-admin .admin-grant-controls{display:grid;gap:8px;margin-bottom:20px}
+#settings-admin .admin-grant-entry{display:flex;gap:12px;align-items:center}
+#settings-admin .admin-grant-entry input{flex:1;min-width:0}
+#settings-admin label{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#settings-admin select{max-width:100%;min-width:0}
+#settings-admin input[type=file]{max-width:100%}
+#settings-admin .word-list-row{display:flex;align-items:center;gap:10px}
+#settings-admin .word-list-row details{position:relative}
+#settings-admin .word-list-row summary{cursor:pointer;border:1px solid currentColor;border-radius:50%;width:18px;height:18px;text-align:center;list-style:none}
+#settings-admin .word-list-row details p{max-width:320px}
+#settings-admin label:has(input:disabled){opacity:.5}
+@media(max-width:680px){#settings-admin #admin-form{grid-template-columns:minmax(0,1fr)}#settings-admin .admin-grant-entry{flex-wrap:wrap}#settings-admin .admin-access-row{flex-wrap:wrap}}
