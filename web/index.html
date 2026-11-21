@@ -17,7 +17,7 @@
 <section id="lobby" aria-label="Room browser">
  <div class="browser-left">
   <div class="browser-masthead"><a href="/apps/ursketch" aria-label="urSketch introduction"><img id="browser-logo" src="URSKETCH_BROWSER_LOGO_URL" alt="urSketch"></a><span class="browser-version">v <span id="app-version">URSKETCH_APP_VERSION</span></span><div class="browser-actions"><button id="browser-friends" type="button">Friends and DMs <span class="friend-dot" aria-label="New friend requests" hidden></span></button><button id="browser-help" type="button">Instructions</button><button id="browser-settings" type="button">Settings</button><button id="create-open" type="button">Create Room</button></div></div>
-  <div class="browser-panel-label"><span>urSketch Lounge · In-Game Chat Box</span><span id="global-chat-status" role="status" aria-live="polite">Connecting…</span><button id="global-chat-retry" type="button" hidden>Retry</button></div>
+  <div class="browser-panel-label"><span id="global-chat-status" role="status" aria-live="polite">Connecting…</span><button id="global-chat-retry" type="button" hidden>Retry</button></div>
   <div id="browser-guide" class="browser-guide" tabindex="0">
    <p>Please click on “Instructions” above to view the rules. Joining a game indicates you have reviewed and will abide by the game rules.</p>
    <p><b>PLAY:</b> Point to a room name on the right to view its details. Point to the number of players to view players' names. Click a room name to join the game.</p>
@@ -25,7 +25,7 @@
    <p><b>ROOMS:</b> Create a room on your ship. Friends can find it by searching your ship name. Use the full and empty selections to hide those rooms from the list.</p>
    <p class="browser-courtesy">Use common courtesy, play a fair game and <b>ENJOY!</b></p>
 
-   <div id="lounge-feed-heading" class="lounge-divider"><h2>urSketch Lounge Game Feed <a id="lounge-feed-open" class="external-arrow" href="/apps/groups/group/~sarhut%2Fv1ptuanl/channel/chat%2F~sarhut%2Fvjf1fsu" target="_blank" rel="noopener noreferrer" aria-label="Open In-Game Chat Box in Groups (new tab)" title="Open In-Game Chat Box in Groups"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 11 1M2 1h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter"/></svg></a></h2></div>
+   <div id="lounge-feed-heading" class="lounge-divider"><h2>urSketch Lounge Game Feed</h2><a id="lounge-feed-open" class="external-arrow" href="/apps/groups/group/~sarhut%2Fv1ptuanl/channel/chat%2F~sarhut%2Fvjf1fsu" target="_blank" rel="noopener noreferrer" aria-label="Open In-Game Chat Box in Groups (new tab)" title="Open In-Game Chat Box in Groups"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 11 1M2 1h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter"/></svg></a></div>
    <p id="join-status" class="operation-status" role="status" aria-live="polite"></p><div id="global-messages" role="log" aria-label="urSketch Lounge messages" aria-live="polite"></div>
   </div>
   <form id="global-chat-form"><label for="global-chat-input" class="sr-only">Lounge message</label><input id="global-chat-input" maxlength="240" autocomplete="off" placeholder="Message the urSketch Lounge…" required disabled><button id="global-chat-send" type="submit" disabled>Send</button></form>

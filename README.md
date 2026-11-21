@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.39.1 is published from `~dister-dozzod-sarhut`.
+urSketch 0.39.2 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -758,3 +758,8 @@ Game Feed”; its arrow opens the Lounge’s In-Game Chat Box directly in a new
 Groups tab. Settings → Social, between Sound and Themes, can hide the feed and
 its message input while retaining the welcome instructions. This preference
 is saved on the player’s ship and synchronized across browsers.
+
+
+In 0.39.2, the Lounge channel arrow sits separately at the far right end of the
+divider, while its title remains centered. The duplicate label above the welcome
+panel has been removed.
