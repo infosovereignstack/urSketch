@@ -2,13 +2,14 @@
 function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=>{},onNameChange=name=>UrSketchStore.rename(name)}) {
   const $=id=>document.getElementById(id),key='ursketch.settings.v1';
   const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man'];
-  const defaults={theme:'classic',volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:5,toolArrangement:'default'};
+  const defaults={theme:'classic',volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,showLoungeFeed:true,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:5,toolArrangement:'default'};
   function readPrefs(){
     const next={...defaults};
     try{const saved=JSON.parse(UrSketchStore.getItem(key)||'null');if(saved){
       next.theme=['classic','blingee',...extraThemes].includes(saved.theme)?saved.theme:'classic';
       next.volume=Number.isFinite(saved.volume)?Math.max(0,Math.min(100,saved.volume)):70;
       for(const name of ['muted','largeChat','skipConnect','skipIntro'])next[name]=saved[name]===true;
+      next.showLoungeFeed=saved.showLoungeFeed!==false;
       next.disableFireworks=(saved.disableFireworks??saved.reduceMotion)===true;next.resetTurnTools=saved.resetTurnTools!==false;
       for(const name of ['eventsVolume','fireworksVolume','socialVolume','themeVolume'])next[name]=Number.isFinite(saved[name])?Math.max(0,Math.min(100,saved[name])):name==='themeVolume'?(saved.themeDisabled?0:saved.themeQuiet?25:100):100;
       next.layout=['auto','desktop','mobile'].includes(saved.layout)?saved.layout:'auto';
@@ -28,6 +29,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
     document.body.dataset.theme=prefs.theme;document.body.dataset.layout='classic';document.body.classList.toggle('extra-theme',extraThemes.includes(prefs.theme));
     document.body.classList.remove('reduce-motion');
     document.body.classList.toggle('large-chat',prefs.largeChat);
+    document.body.classList.toggle('hide-lounge-feed',!prefs.showLoungeFeed);$('show-lounge-feed').checked=prefs.showLoungeFeed;
     const mobile=navigator.userAgentData?.mobile||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches&&screen.width<=1024);
     document.body.dataset.mobile=String(prefs.layout==='mobile'||prefs.layout==='auto'&&mobile);
     $('mobile-layout').value=prefs.layout;$('skip-connect').checked=prefs.skipConnect;$('skip-intro').checked=prefs.skipIntro;
@@ -98,7 +100,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   $('mobile-layout').onchange=e=>{prefs.layout=e.target.value;save();};
   $('theme-select').onchange=e=>{prefs.theme=e.target.value;save();};
   $('sound-volume').oninput=e=>{prefs.volume=Number(e.target.value);save();};
-  for(const [id,name] of [['sound-muted','muted'],['reduce-motion','disableFireworks'],['large-chat','largeChat'],['skip-connect','skipConnect'],['skip-intro','skipIntro']])$(id).onchange=e=>{prefs[name]=e.target.checked;save();};
+  for(const [id,name] of [['sound-muted','muted'],['reduce-motion','disableFireworks'],['large-chat','largeChat'],['skip-connect','skipConnect'],['skip-intro','skipIntro'],['show-lounge-feed','showLoungeFeed']])$(id).onchange=e=>{prefs[name]=e.target.checked;save();};
   $('audio-output').onchange=e=>{const id=e.target.value;setOutput(id).catch(()=>{$('audio-output').value=prefs.output;message('Could not switch to that output. Choose another device or system default.');});};
   $('choose-output').onclick=async()=>{
     try{

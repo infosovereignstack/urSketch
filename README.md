@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.39.0 is published from `~dister-dozzod-sarhut`.
+urSketch 0.39.1 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -748,3 +748,13 @@ In-Game Chat Box channel (chat/~sarhut/vjf1fsu) on the player’s own ship. Rece
 channel messages appear below the welcome instructions and black divider.
 Missing Groups is installed locally through the authenticated urSketch agent.
 Room searches use the host-search field independently of chat.
+
+
+## Lounge feed controls (0.39.1)
+
+The browser reconnect row places Forget to the left of Reconnect, with both
+buttons enlarged by about 20%. The welcome divider centers “urSketch Lounge
+Game Feed”; its arrow opens the Lounge’s In-Game Chat Box directly in a new
+Groups tab. Settings → Social, between Sound and Themes, can hide the feed and
+its message input while retaining the welcome instructions. This preference
+is saved on the player’s ship and synchronized across browsers.
