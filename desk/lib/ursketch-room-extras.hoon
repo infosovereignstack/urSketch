@@ -63,4 +63,12 @@
   ?~  own  r
   =/  key=@t  (action-key:ursketch-game id.i.own)
   r(lines (skip lines.r |=(l=line =((action-key:ursketch-game id.l) key))))
+++  undo-action
+  |=  [r=room e=extra who=@p key=@t]
+  ^-  room
+  ?>  ?&((gth (met 3 key) 0) (lte (met 3 key) 128))
+  =/  matching=(list line)  (skim lines.r |=(l=line =((action-key:ursketch-game id.l) key)))
+  ?~  matching  r
+  ?>  =(`who (~(get by authors.e) key))
+  r(lines (skip lines.r |=(l=line =((action-key:ursketch-game id.l) key))))
 --

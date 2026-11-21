@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const context=vm.createContext({});vm.runInContext(fs.readFileSync(require('node:path').resolve(__dirname,'../web/recovery.js'),'utf8')+';this.factory=createRoomRecovery',context);
+let clock=1000000,saved=null;const r=context.factory({now:()=>clock,save:v=>saved=v}),a={host:'~zod',id:'a',title:'Room A'},b={host:'~nec',id:'b',title:'Room B'};
+r.entered(a);r.leaving();assert.equal(saved.id,'a');assert.equal(saved.expiresAt,clock+120000);
+clock+=1000;r.entered(b);r.remember(b);assert.equal(saved.id,'a');clock+=9000;r.leaving();assert.equal(saved.id,'a','Mistaken room leaves the previous candidate intact');assert.equal(r.switching,false);
+r.entered(b);clock+=10001;r.tick();assert.equal(saved.id,'b','Staying ten seconds replaces the old candidate');r.leaving();assert.equal(saved.expiresAt,clock+120000);
+clock+=119999;r.tick();assert.equal(saved.id,'b');clock++;r.tick();assert.equal(saved,null);
+r.restore(a);assert.equal(saved.expiresAt,clock+120000,'Legacy record receives a bounded window');r.entered(b);clock+=5000;r.remember({...b,count:4});assert.equal(saved.id,'a');clock+=5001;r.tick();assert.equal(saved.id,'b');assert.equal(saved.count,4);
+r.set(null);assert.equal(saved,null);assert.equal(r.value,null);assert.equal(r.remaining,0);
+console.log('PASS: one reconnect, two-minute expiry, ten-second accidental-room grace, metadata updates, legacy migration and Forget');

@@ -3,7 +3,7 @@
 |=  [[now=@da eny=@uvJ bek=beak:clay] *]
 =/  r=room  (fresh:ursketch-game 'English US 1' ~zod)
 =.  r  (rejoin:ursketch-game r ~nec)
-?>  =(1.716 (lent words:ursketch-game))
+?>  =(1.714 (lent words:ursketch-game))
 ?>  !(lien words:ursketch-game |=(w=@t ?|(=(w 'delivery van') =(w 'fire engine'))))
 =/  disabled=room  r(settings settings.r(difficulty 'hard', enabled ~['easy' 'hard' 'urbit' 'milady'], seconds 180, individual (~(put by individual.settings.r) ~zod 'easy')))
 ?>  =((available-lists:ursketch-game disabled) ~['default'])

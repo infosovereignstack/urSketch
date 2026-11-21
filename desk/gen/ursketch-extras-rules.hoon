@@ -1,6 +1,6 @@
 /+  *ursketch-types, ursketch-game, ursketch-room-extras
 :-  %say
-|=  *
+|=  [[now=@da eny=@uvJ bek=beak:clay] *]
 =/  a=line  ['#000000' 6 0 0 10 10 %stroke 100 %.n 0 'a:1']
 =/  a2=line  a(id 'a:2')
 =/  b=line  a(id 'b:1')
@@ -12,6 +12,10 @@
 ?>  =(lines:(undo:ursketch-room-extras r e ~zod) ~[b])
 ?>  =(lines:(undo:ursketch-room-extras r e ~nec) ~[a2 a])
 ?>  =(lines:(undo:ursketch-room-extras r e ~bud) lines.r)
+?>  =(lines:(undo-action:ursketch-room-extras r e ~zod 'a') ~[b])
+?>  =(lines:(undo-action:ursketch-room-extras r e ~nec 'b') ~[a2 a])
+?>  ?=(~ (mole |.((undo-action:ursketch-room-extras r e ~bud 'a'))))
+?>  =(lines:(undo-action:ursketch-room-extras r e ~zod 'already-removed') lines.r)
 =/  pruned=extra:ursketch-room-extras  (prune:ursketch-room-extras (undo:ursketch-room-extras r e ~zod) e)
 ?>  =(1 ~(wyt by authors.pruned))
 ?>  ?=(~ (mole |.((claim:ursketch-room-extras e ~bud ~[a]))))
@@ -33,4 +37,4 @@
 ?>  =((scores:ursketch-room-extras left e) ~[['Silly People' 4]])
 ?>  =((normalize:ursketch-game 'STAMP') (normalize:ursketch-game 'stamp'))
 ?>  !=((normalize:ursketch-game 'postage stamp') (normalize:ursketch-game 'stamp'))
-[%noun 'PASS: per-author whole-action undo, collision rejection, round reset, team totals/case/lifetime/frozen winners, exact guess matching']
+[%noun 'PASS: per-author whole-action undo, collision rejection, round reset, team totals/case/lifetime/frozen winners, whole-answer matching and targeted ownership/idempotency']

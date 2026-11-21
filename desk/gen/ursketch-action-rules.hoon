@@ -51,16 +51,17 @@
 ?>  ?=(~ (mole |.((on-poke:original-admin %json !>(disabled-bank)))))
 ::  Ordinary guesses must still work on a game-admin's host ship.
 =.  r  (new-game:ursketch-game r ~2026.11.19)
+=.  r  r(answer 'wire')
 =/  playing=state-16  [%16 (~(put by rooms) 'room-test' r) ~ ~ ~ ~ ~ ~ ~ ~]
 =/  entered  (on-load:initial !>(playing))
 =/  game=agent:gall  ~(. +.entered bowl(src ~macrep-racdec))
-=/  guess=json  (obj ~[['host' s+'~sarhut'] ['room' s+'room-test'] ['action' s+'guess'] ['token' n+(scot %ud token.r)] ['text' s+answer.r]])
+=/  guess=json  (obj ~[['host' s+'~sarhut'] ['room' s+'room-test'] ['action' s+'guess'] ['token' n+(scot %ud token.r)] ['text' s+'wires']])
 =/  result  (on-poke:game %json !>(guess))
 =/  after=agent:gall  +.result
 =/  saved=state-19  !<(state-19 on-save:after)
 =/  player=player  (need (seat:ursketch-game players:(~(got by rooms.saved) 'room-test') ~macrep-racdec))
 ?>  ?&(solved.player =(10 score.player))
-[%noun 'PASS: actual agent rejects lower-level game-admin kicks and forged revocations, applies authenticated game-admin suspension, grants/revokes room-scoped admin access, rejects disabled word banks, preserves names, and accepts normal guesses']
+[%noun 'PASS: actual agent rejects lower-level game-admin kicks and forged revocations, applies authenticated game-admin suspension, grants/revokes room-scoped admin access, rejects disabled word banks, preserves names, and scores plural guesses']
 ++  obj
   |=  pairs=(list [@t json])
   ^-  json

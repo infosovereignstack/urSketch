@@ -1,0 +1,15 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+(async()=>{
+ const browser=await chromium.launch(),page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setContent('<div id="messages"></div>');
+ await page.evaluate(()=>{window.actions=[];window.available=true;window.member=false;window.channel=false;window.polls=0;window.installations=0;window.rows=[];window.statuses=[];window.active=true;
+  window.fetch=async p=>{if(p.includes('/groups/'))return {ok:available,status:404,json:async()=>member?{'~sarhut/v1ptuanl':{seats:{'~zod':{}}}}:{}};
+   polls++;return {ok:channel,status:404,json:async()=>({posts:{'two':{essay:{author:'~nec',sent:200,content:[{inline:['<b>plain text</b> ',{bold:['bold']},{ship:'~sarhut'}]}]}},'one':{essay:{author:'~zod',sent:100,content:[{inline:['first']}]}}}})};};
+ });
+ await page.addScriptTag({content:fs.readFileSync(path.resolve(__dirname,'../web/lounge.js'),'utf8')});
+ await page.evaluate(()=>{window.chat=createLoungeChat({self:'~zod',perform:async(app,mark,json)=>{actions.push({app,mark,json});if(mark==='group-join')member=true;else if(json.channel?.action.join)channel=true;},ensureGroups:async()=>{installations++;available=true;},onMessages:m=>rows=m,onStatus:s=>statuses.push(s),active:()=>active});});
+ await page.evaluate(()=>chat.connect());assert.equal(await page.evaluate(()=>chat.ready),true);assert.deepEqual(await page.evaluate(()=>actions.map(a=>a.mark)),['group-join','channel-action']);assert.equal(await page.evaluate(()=>rows[0].text),'first');assert.equal(await page.evaluate(()=>rows[1].text),'<b>plain text</b> bold~sarhut');
+ assert.deepEqual(await page.evaluate(()=>actions[1].json),{channel:{nest:'chat/~sarhut/vjf1fsu',action:{join:'~sarhut/v1ptuanl'}}});await page.evaluate(()=>chat.connect());assert.equal(await page.evaluate(()=>actions.length),2,'Existing membership is reused');
+ await page.evaluate(()=>chat.send('hello'));const post=await page.evaluate(()=>actions.at(-1));assert.equal(post.app,'channels');assert.equal(post.json.channel.action.post.add.author,'~zod');assert.deepEqual(post.json.channel.action.post.add.content,[{inline:['hello']}]);assert.equal(await page.evaluate(()=>actions.filter(a=>a.json.channel?.action.post).length),1,'Only explicit send creates a post');
+ await page.evaluate(()=>{chat.stop();available=false;window.other=createLoungeChat({self:'~zod',perform:async()=>{throw Error('Existing membership should be reused');},ensureGroups:async()=>{installations++;available=true;},onMessages:m=>rows=m,onStatus:s=>statuses.push(s)});});await page.evaluate(()=>other.connect());assert.equal(await page.evaluate(()=>installations),1);await page.evaluate(()=>other.stop());
+ assert.deepEqual(errors,[]);await browser.close();console.log('PASS: automatic Lounge/channel joins, existing membership reuse, native post payload, chronological plain-text history and Groups setup retry; no real messages sent');
+})().catch(e=>{console.error(e);process.exit(1);});

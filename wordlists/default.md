@@ -324,7 +324,6 @@
 - comedian
 - compass
 - computer
-- condor
 - conductor
 - constellation
 - contact lens
@@ -989,7 +988,6 @@
 - oarfish
 - oatmeal
 - observatory
-- obstacle course
 - ocean
 - ocelot
 - octopus
@@ -1608,7 +1606,7 @@
 - unicycle
 - university
 - flash drive
-- vacuum cleaner
+- vacuum
 - valley
 - vampire
 - vase

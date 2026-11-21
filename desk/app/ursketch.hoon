@@ -203,6 +203,13 @@
         ?>  =(src.bowl our.bowl)
         =/  request=@t  (text j 'request')
         [~[[%pass /relay/[request] %agent [target %ursketch] %poke %json !>(j)]] state]
+      ?:  =(act 'ensure-groups')
+        ?>  =(src.bowl our.bowl)
+        ?:  ?&(.^(? %gu /[(scot %p our.bowl)]/groups/[(scot %da now.bowl)]/$) .^(? %gu /[(scot %p our.bowl)]/channels/[(scot %da now.bowl)]/$))
+          [~ state]
+        ?:  (~(has in .^((set desk) %cd /[(scot %p our.bowl)]//[(scot %da now.bowl)])) %groups)
+          [~[[%pass /groups-install %agent [our.bowl %hood] %poke %kiln-revive !>(%groups)]] state]
+        [~[[%pass /groups-install %agent [our.bowl %hood] %poke %kiln-install !>([%groups ~sogryp-dister-dozzod-dozzod %groups])]] state]
       =/  previous-name=@t  (player-name src.bowl)
       =/  provided=(unit json)  (~(get by p.j) 'name')
       =.  names
@@ -346,7 +353,8 @@
         ?.  ?=(%drawing phase.r)  %.n
         ?:  =(act 'guess')  (close-guess:ursketch-game guess-text answer.r)
         ?.  =(act 'chat')  %.n
-        ?|  (close-guess:ursketch-game guess-text answer.r)
+        ?|  (correct-guess:ursketch-game guess-text answer.r)
+            (close-guess:ursketch-game guess-text answer.r)
             ?&(!=('' answer.r) ?=(^ (find (trip (normalize:ursketch-game answer.r)) (trip (normalize:ursketch-game guess-text)))))
         ==
       =.  r
@@ -365,6 +373,9 @@
             (hint:ursketch-game r now.bowl)
           %undo
             ?>  ?&(?|(?&(?=(%waiting phase.r) !started.r) ?&(?=(%drawing phase.r) is-drawer)) =(token.r (number j 'token')))
+            =/  selected=(unit json)  (~(get by p.j) 'undoAction')
+            ?^  selected
+              (undo-action:ursketch-room-extras r (extra-for rid r) src.bowl (so:dejs:format u.selected))
             ?:  ?&(?=(%waiting phase.r) !started.r)
               (undo:ursketch-room-extras r (extra-for rid r) src.bowl)
             (undo:ursketch-game r)
@@ -391,7 +402,7 @@
             =/  p=player  (need (find-player players.r src.bowl))
             ?>  !solved.p
             =/  guess=@t  (crip (scag 160 (trip (text j 'text'))))
-            ?:  =((normalize:ursketch-game guess) (normalize:ursketch-game answer.r))
+            ?:  (correct-guess:ursketch-game guess answer.r)
               =/  first=?  =(solves.r 0)
               =/  points=@ud  (guess-points:ursketch-game solves.r)
               =/  artist=@t  (player-name drawer)
@@ -436,7 +447,7 @@
         ?:  =(act 'kick')  (~(del by leases) [rid (slav %p (text j 'player'))])
         ?:  =(act 'leave')  (~(del by leases) [rid src.bowl])
         leases
-      =/  cards=(list card)  (welp presence (publish rid))
+      =/  cards=(list card)  (welp presence (publish-as rid =(act 'undo')))
       =.  cards
         ?:  ?&(?|(!=(old-token token.r) !=(old-deadline deadline.r)) (gth deadline.r now.bowl))
           (snoc cards (timer rid r))
@@ -796,12 +807,16 @@
 ++  publish
   |=  rid=@t
   ^-  (list card)
+  (publish-as rid %.n)
+++  publish-as
+  |=  [rid=@t snapshot=?]
+  ^-  (list card)
   %-  zing
   %+  turn  watched
   |=  p=path
   ?:  ?=([%stream @ @ ~] p)
     ?.  =(rid i.t.p)  ~
-    ~[(stream-card rid (slav %p i.t.t.p) %.n)]
+    ~[(stream-card rid (slav %p i.t.t.p) snapshot)]
   ?.  ?=([%room @ @ ~] p)  ~
   ?.  =(rid i.t.p)  ~
   ~[(view-card rid (slav %p i.t.t.p))]
@@ -812,6 +827,7 @@
   =/  payload=json
     %-  obj
     :~  ['kind' s+'draw']
+        ['actor' s+(scot %p src.bowl)]
         ['encoding' (numb 1)]
         ['token' (numb token.r)]
         ['from' (numb start)]
@@ -896,6 +912,8 @@
       ['choices' a+choices]
       ['players' a+ps]
       ['lines' a+ls]
+      ['undoTargets' b+%.y]
+      ['ownActions' a+(turn (murn ~(tap by authors.e) |=([key=@t author=@p] ?:(=(author viewer) `key ~))) |=(key=@t s+key))]
       ['logVersion' (numb 1)]
       ['messages' a+ms]
   ==

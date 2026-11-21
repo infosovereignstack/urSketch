@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.38.0 is published from `~dister-dozzod-sarhut`.
+urSketch 0.39.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -719,3 +719,30 @@ displaying after one hour. The host filters expired chat from room payloads;
 an idle browser also removes it without waiting for another message. Game
 messages remain available for the current entry within the existing bounded
 log. Stored current logs and per-player boundaries survive host reloads.
+
+
+## Responsive drawing, recovery, and Lounge chat (0.39.0)
+
+The Default bank contains 1,714 unique entries from the revised Desktop list.
+Four repeated entries were deduplicated on import; the Desktop original is untouched.
+Correct guesses accept common singular/plural variants, including wire/wires,
+while extra words and synonyms still require the actual answer.
+
+Undo immediately hides your own latest action and sends its exact action ID to
+the host. The host checks ownership and returns a complete canvas snapshot;
+failed requests restore the drawing. In free draw, other players’ actions remain.
+RESET TOOLS beside Undo selects the black pen and your saved default stroke width.
+Leaving a room closes its audio context and output stream, cancels queued cues,
+and prevents browser interactions from restarting old ticking or fireworks.
+
+The previous room appears as a yellow expanded browser row with host, Reconnect,
+a two-minute countdown dial, and Forget. Joining a different room preserves the
+previous shortcut for ten seconds to allow accidental joins to be reversed.
+After that, only the new room is remembered. This limits the reconnect shortcut,
+not the host’s archived score records.
+
+The browser joins the public urSketch Lounge (~sarhut/v1ptuanl) and its
+In-Game Chat Box channel (chat/~sarhut/vjf1fsu) on the player’s own ship. Recent
+channel messages appear below the welcome instructions and black divider.
+Missing Groups is installed locally through the authenticated urSketch agent.
+Room searches use the host-search field independently of chat.

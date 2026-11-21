@@ -1,7 +1,7 @@
 /* Game cues use decoded buffers: overlapping voices and an audio-clock ticker. */
 function createGameAudio({urls,getPrefs,notify}) {
   let context=null,master=null,bridge=null,output=null,loading=null,disposed=false;
-  let resting=false,restPromise=null,wakePromise=null;
+  let resting=false,restPromise=null,wakePromise=null,parked=false,generation=0;
   let deadline=0,ticker=null,outputRevision=0,tickKey=null,tickOrigin=0,tickLimit=0,tickDone=false;
   const tickVoices=new Map(),tickFinished=new Set();
   const buffers=new Map(),voices=new Set();
@@ -9,18 +9,20 @@ function createGameAudio({urls,getPrefs,notify}) {
   const fireworksFinished=new Set();
   const category=cue=>cue==='Fireworks'?'fireworksVolume':cue==='RemindsRules'?'socialVolume':'eventsVolume';
   const categoryGain=cue=>Math.max(0,Math.min(100,getPrefs()[category(cue)]??100))/100;
-  const audible=()=>!disposed&&!getPrefs().muted&&getPrefs().volume>0&&context?.state==='running';
+  const audible=()=>!disposed&&!parked&&!getPrefs().muted&&getPrefs().volume>0&&context?.state==='running';
   function restOutput(){
     if(!context||disposed||voices.size||resting)return;
     // Release the idle output during the silent half of the finale. In
     // particular, do not leave a mobile audio destination playing stale PCM.
     resting=true;output?.pause();
-    restPromise=context.suspend().catch(()=>{resting=false;});
+    const target=context;restPromise=target.suspend().catch(()=>{if(context===target)resting=false;});
   }
   function wakeOutput(){
     if(wakePromise)return wakePromise;
     if(!resting)return Promise.resolve();
-    wakePromise=(async()=>{await restPromise;if(disposed)return;resting=false;await context.resume();if(output&&!resting)await output.play();})().catch(()=>{}).finally(()=>{wakePromise=null;});
+    const target=context,revision=generation,media=output;
+    const promise=(async()=>{await restPromise;if(disposed||parked||context!==target||generation!==revision)return;resting=false;await target.resume();if(media&&context===target&&!parked&&!resting)await media.play();})().catch(()=>{}).finally(()=>{if(wakePromise===promise)wakePromise=null;});
+    wakePromise=promise;
     return wakePromise;
   }
   function stopVoice(voice){voice.cancelled=true;if(tickVoices.get(voice.urSketchTickIndex)===voice)tickVoices.delete(voice.urSketchTickIndex);if(voice.urSketchTickIndex!=null&&performance.now()>=tickOrigin+voice.urSketchTickIndex*250-5)tickFinished.add(voice.urSketchTickIndex);try{voice.urSketchGainNode.gain.cancelScheduledValues(context.currentTime);voice.urSketchGainNode.gain.setValueAtTime(0,context.currentTime);}catch{}try{voice.stop();}catch{}try{voice.disconnect();voice.urSketchGainNode?.disconnect();}catch{}voices.delete(voice);}
@@ -35,16 +37,17 @@ function createGameAudio({urls,getPrefs,notify}) {
   }
   async function routeOutput(){
     if(!context)return;
-    const revision=++outputRevision,id=getPrefs().output||'';
+    const revision=++outputRevision,id=getPrefs().output||'',target=context,media=output;
     try{
-      if(context.setSinkId)await context.setSinkId(id);
-      else if(output?.setSinkId){await output.setSinkId(id);if(revision===outputRevision)await output.play();}
+      if(target.setSinkId)await target.setSinkId(id);
+      else if(media?.setSinkId){await media.setSinkId(id);if(revision===outputRevision&&context===target&&!parked)await media.play();}
     }catch{
-      if(revision!==outputRevision)return;
-      try{if(context.setSinkId)await context.setSinkId('');else if(output?.setSinkId){await output.setSinkId('');await output.play();}}catch{}
+      if(revision!==outputRevision||context!==target||parked)return;
+      try{if(target.setSinkId)await target.setSinkId('');else if(media?.setSinkId){await media.setSinkId('');await media.play();}}catch{}
       notify?.('Saved audio output unavailable; using system default.');
     }
   }
+
   function settings(){
     if(!master)return;
     for(const voice of voices)voice.urSketchGainNode.gain.setValueAtTime(voice.urSketchGain*categoryGain(voice.urSketchCue),context.currentTime);
@@ -54,7 +57,7 @@ function createGameAudio({urls,getPrefs,notify}) {
     schedule();syncFireworks();
   }
   async function unlock(event){
-    if(disposed||event&&!event.isTrusted)return;
+    if(disposed||parked||event&&!event.isTrusted)return;
     if(context&&finaleQuiet&&loading)return;
     if(!context){
       const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
@@ -63,24 +66,27 @@ function createGameAudio({urls,getPrefs,notify}) {
       if(!context.setSinkId&&HTMLMediaElement.prototype.setSinkId){
         bridge=context.createMediaStreamDestination();output=new Audio();output.srcObject=bridge.stream;master.connect(bridge);void output.play().catch(()=>{});
       }else master.connect(context.destination);
-      context.addEventListener('statechange',()=>{if(context.state!=='running'){stopTicks();if(fireworksVoice)stopVoice(fireworksVoice);fireworksVoice=null;}else{schedule();syncFireworks();}});
+      const target=context;context.addEventListener('statechange',()=>{if(context!==target||parked)return;if(context.state!=='running'){stopTicks();if(fireworksVoice)stopVoice(fireworksVoice);fireworksVoice=null;}else{schedule();syncFireworks();}});
       settings();
     }
-    try{await wakeOutput();await context.resume();if(output)await output.play();}catch{return;}
+    const target=context,revision=generation,media=output;
+    try{await wakeOutput();if(context!==target||generation!==revision||parked)return;await target.resume();if(media&&context===target&&!parked)await media.play();}catch{return;}
+    if(context!==target||generation!==revision||parked)return;
     if(!loading)loading=Promise.all(Object.entries(urls).map(async([cue,url])=>{
-      try{const response=await fetch(url);if(!response.ok)throw new Error('Audio unavailable');const bytes=await response.arrayBuffer();let decoded=await context.decodeAudioData(bytes);
+      if(buffers.has(cue))return;
+      try{const response=await fetch(url);if(!response.ok)throw new Error('Audio unavailable');const bytes=await response.arrayBuffer();let decoded=await target.decodeAudioData(bytes);if(context!==target||generation!==revision||parked)return;
         // A tick is a short transient, not overlapping copies of a long MP3.
         if(cue==='TickingNoise'){
           const samples=decoded.getChannelData(0);let peak=0;for(let i=1;i<samples.length;i++)if(Math.abs(samples[i])>Math.abs(samples[peak]))peak=i;
           const start=Math.max(0,peak-Math.round(decoded.sampleRate*.02)),length=Math.min(decoded.length-start,Math.round(decoded.sampleRate*.2));
-          const clipped=context.createBuffer(decoded.numberOfChannels,length,decoded.sampleRate);
+          const clipped=target.createBuffer(decoded.numberOfChannels,length,decoded.sampleRate);
           for(let c=0;c<decoded.numberOfChannels;c++){const out=clipped.getChannelData(c),input=decoded.getChannelData(c);for(let i=0;i<length;i++)out[i]=input[start+i]*Math.min(1,i/(decoded.sampleRate*.001),(length-1-i)/(decoded.sampleRate*.005));}
           decoded=clipped;
         }
         if(cue==='Fireworks'){
           // Use finite PCM so an interrupted device never needs to resume
           // a native looping source. The audio ends independently of JS timers.
-          const finite=context.createBuffer(decoded.numberOfChannels,Math.ceil(decoded.sampleRate*20),decoded.sampleRate);
+          const finite=target.createBuffer(decoded.numberOfChannels,Math.ceil(decoded.sampleRate*20),decoded.sampleRate);
           for(let c=0;c<decoded.numberOfChannels;c++){
             const input=decoded.getChannelData(c),out=finite.getChannelData(c);
             for(let i=0;i<out.length;i++)out[i]=input[i%input.length];
@@ -90,15 +96,15 @@ function createGameAudio({urls,getPrefs,notify}) {
           decoded=finite;
         }
         buffers.set(cue,decoded);}
-      catch{notify?.(`Could not load ${cue}. Reopen the app to retry.`);}
-    })).then(()=>schedule());
-    await loading;settings();
+      catch{if(context===target&&generation===revision&&!parked)notify?.(`Could not load ${cue}. Reopen the app to retry.`);}
+    })).then(()=>{if(context===target&&generation===revision&&!parked)schedule();});
+    await loading;if(context===target&&generation===revision&&!parked)settings();
   }
   async function play(cue){
     if(cue==='NewRound')finaleQuiet=false;
-    const received=performance.now();if(disposed||getPrefs().muted||getPrefs().volume<=0)return;
-    await wakeOutput();if(!audible())return;
-    await loading;if(disposed||performance.now()-received>1500)return;source(cue);
+    const received=performance.now(),revision=generation;if(disposed||parked||getPrefs().muted||getPrefs().volume<=0)return;
+    await wakeOutput();if(generation!==revision||!audible())return;
+    await loading;if(disposed||parked||generation!==revision||performance.now()-received>1500)return;source(cue);
   }
   function schedule(){
     if(tickKey===null||tickDone||!deadline)return;
@@ -118,6 +124,7 @@ function createGameAudio({urls,getPrefs,notify}) {
     }
   }
   function countdown(ms,key='round'){
+    if(parked)return;
     if(key!==tickKey){stopTicks();tickKey=key;tickFinished.clear();tickDone=false;deadline=0;tickLimit=0;}
     if(fireworksState&&ms>0)return;
     if(ms==null||ms<=0){if(deadline){tickDone=true;stopTicks();}return;}
@@ -140,6 +147,7 @@ function createGameAudio({urls,getPrefs,notify}) {
     fireworksVoice=source('Fireworks',context.currentTime,null,buffer,{offset,duration:Math.min(remaining,buffer.duration-offset),gain:.5,onEnded:()=>{if(fireworksState?.key===key)finishFireworks();}});
   }
   function fireworks({key,elapsed,remaining}){
+    if(parked)return;
     stopTicks();tickDone=true;deadline=0;
     if(fireworksFinished.has(key))return;
     finaleQuiet=false;
@@ -151,9 +159,19 @@ function createGameAudio({urls,getPrefs,notify}) {
   }
   function finishFireworks(){if(fireworksState){fireworksFinished.add(fireworksState.key);if(fireworksFinished.size>64)fireworksFinished.delete(fireworksFinished.values().next().value);}stopFireworks();finaleQuiet=true;restOutput();}
   function stopFireworks(){fireworksState=null;if(fireworksVoice)stopVoice(fireworksVoice);fireworksVoice=null;}
-  function stop(){finaleQuiet=false;stopFireworks();deadline=0;tickKey=null;tickDone=true;stopTicks();for(const voice of [...voices])stopVoice(voice);}
+  function stop(){generation++;finaleQuiet=false;stopFireworks();deadline=0;tickKey=null;tickDone=true;stopTicks();for(const voice of [...voices])stopVoice(voice);}
+  function park(){
+    stop();parked=true;outputRevision++;
+    const target=context,media=output,destination=bridge;
+    try{master?.gain.cancelScheduledValues(target.currentTime);master?.gain.setValueAtTime(0,target.currentTime);master?.disconnect();destination?.disconnect();}catch{}
+    media?.pause();if(media)media.srcObject=null;
+    for(const track of destination?.stream?.getTracks?.()||[])track.stop();
+    context=master=bridge=output=null;loading=null;resting=false;restPromise=wakePromise=null;
+    void target?.close().catch(()=>{});
+  }
+  function activate(){if(disposed)return;parked=false;void unlock();}
   document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('keydown',unlock);
-  window.addEventListener('pagehide',()=>{stop();disposed=true;clearInterval(ticker);void context?.close();output?.pause();});
+  window.addEventListener('pagehide',()=>{park();disposed=true;clearInterval(ticker);});
   ticker=setInterval(()=>{schedule();syncFireworks();},25);
-  return {play,countdown,settings,stop,fireworks,stopFireworks,get context(){return context;},get master(){return master;},get ready(){return loading;},get loaded(){return [...buffers.keys()];}};
+  return {play,countdown,settings,stop,park,activate,fireworks,stopFireworks,get context(){return context;},get master(){return master;},get ready(){return loading;},get loaded(){return [...buffers.keys()];}};
 }

@@ -234,6 +234,51 @@
   |=  text=@t
   ^-  @t
   (crip (skip (cuss (trip text)) |=(c=@tD =(c ' '))))
+::  Conservative noun inflection; whole answers still match, never substrings.
+++  ends
+  |=  [word=@t ending=@t]
+  ^-  ?
+  =/  size=@ud  (met 3 ending)
+  ?&((gte (met 3 word) size) =((cut 3 [(sub (met 3 word) size) size] word) ending))
+++  without-end
+  |=  [word=@t count=@ud]
+  ^-  @t
+  (cut 3 [0 (sub (met 3 word) count)] word)
+++  plural
+  |=  word=@t
+  ^-  @t
+  =.  word  (crip (cass (trip word)))
+  =/  irregular=(map @t @t)
+    (malt ~[['mouse' 'mice'] ['person' 'people'] ['man' 'men'] ['woman' 'women'] ['child' 'children'] ['tooth' 'teeth'] ['foot' 'feet'] ['goose' 'geese'] ['ox' 'oxen'] ['knife' 'knives'] ['life' 'lives'] ['wife' 'wives'] ['leaf' 'leaves'] ['wolf' 'wolves'] ['shelf' 'shelves'] ['half' 'halves'] ['calf' 'calves'] ['loaf' 'loaves'] ['thief' 'thieves'] ['scarf' 'scarves'] ['elf' 'elves'] ['potato' 'potatoes'] ['tomato' 'tomatoes'] ['hero' 'heroes'] ['echo' 'echoes']])
+  =/  found=(unit @t)  (~(get by irregular) word)
+  ?^  found  u.found
+  ?:  (lth (met 3 word) 3)  ''
+  ?:  (~(has in (silt ~['news' 'series' 'species' 'sheep' 'deer' 'fish' 'rice' 'chess'])) word)  ''
+  ?:  (ends word 'y')
+    =/  previous=@t  (cut 3 [(sub (met 3 word) 2) 1] word)
+    ?:  (~(has in (silt ~['a' 'e' 'i' 'o' 'u'])) previous)  (cat 3 word 's')
+    (cat 3 (without-end word 1) 'ies')
+  ?:  ?|((ends word 'ch') (ends word 'sh') (ends word 'ss') (ends word 'x') (ends word 'z'))
+    (cat 3 word 'es')
+  ?:  (ends word 's')
+    ?:  (~(has in (silt ~['bus' 'gas' 'lens' 'atlas' 'canvas' 'alias' 'virus' 'walrus' 'cactus' 'octopus' 'status'])) word)  (cat 3 word 'es')
+    ''
+  (cat 3 word 's')
+++  correct-guess
+  |=  [guess=@t answer=@t]
+  ^-  ?
+  =/  a=@t  (normalize guess)
+  =/  b=@t  (normalize answer)
+  ?:  =(a b)  %.y
+  ?:  ?&(!=('' a) =(a (normalize (plural b))))  %.y
+  ?.  ?&(!=(b '') =(b (normalize (plural a))))  %.n
+  ?:  (~(has in (silt ~['NEWS' 'SERIES' 'SPECIES' 'SHEEP' 'DEER' 'FISH' 'RICE' 'CHESS'])) b)  %.n
+  ?:  (lien words |=(w=@t =((normalize w) a)))  %.y
+  ::  Unknown custom nouns may use regular plurals too. Ambiguous -e stems
+  ::  need a known word, so "buse"/"boxe"/"partie" do not earn points.
+  ?:  ?&((ends a 'IE') (ends b 'IES'))  %.n
+  ?:  ?&((ends a 'E') ?|((ends b 'SES') (ends b 'XES') (ends b 'ZES') (ends b 'CHES') (ends b 'SHES')))  %.n
+  %.y
 ++  edit-distance
   |=  [left=tape right=tape]
   ^-  @ud
@@ -267,7 +312,7 @@
   ^-  ?
   =/  a=tape  (trip (normalize guess))
   =/  b=tape  (trip (normalize answer))
-  ?:  =(a b)  %.n
+  ?:  (correct-guess guess answer)  %.n
   =/  n=@ud  (lent a)
   =/  m=@ud  (lent b)
   ?.  ?&((gte m 3) (gte n 2))  %.n
