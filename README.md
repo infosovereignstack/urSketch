@@ -107,10 +107,9 @@ preferences from another app are separate; create new rooms.
   Double-click Zoom to reset zoom and pan. **Tab** switches between Game and Chat inputs.
 - There are 24 reference colors including browns, an advanced color picker,
   width preview, and palettes whose grip allows rearrangement or double-click
-  rotation. Their placement is saved in your browser.
-- After a refresh or interrupted connection, the lobby offers **Rejoin** and
-  **Leave room**. Your identity and score are held for up to two minutes while
-  disconnected. Connected players renew their place automatically. Temporary heartbeat failures
+  rotation. Their placement is saved on your ship.
+- After a refresh or interrupted connection, the lobby expands the previous room with **Reconnect** and
+  **Forget** for two minutes. The host retains your archived identity and score. Connected players renew their place automatically. Temporary heartbeat failures
   retry within that window instead of immediately returning you to the lobby.
   Recovery state is synchronized between tabs. An expired lobby recovery card
   never sends a leave request for a game active in another tab. Departure
@@ -238,12 +237,15 @@ rooms or hosts counts once. The title tooltip reports reachable/known scope.
 Older hosts without player IDs contribute a conservative minimum, marked ≥.
 Unreachable hosts are excluded rather than presenting stale counts as live.
 
-Full means 10 players; empty means zero. The two filters are independent and
-saved locally. Point to a room name for its phase/capacity, or its player count
-for names and ship IDs. Click a room name to join. Rejoin/Leave recovery remains
-in the welcome panel. Direct invite URLs and the hidden code parser are retained.
+Full means the room’s configured capacity (normally 25); empty means zero.
+The two filters are independent and saved on your ship. Point to a room name for its phase/capacity, or its player count
+for names and ship IDs. Click a room name to join. Recovery expands the matching room row.
+The invitation UI is disabled.
 
-## Global Chat
+## Previous Global Chat service
+
+Version 0.39.0 replaces the browser UI below with the native Groups Lounge
+channel. The former service remains available to older clients.
 
 The room browser uses one shared native chat hosted on the shared-service comet,
 independently of the ship being searched. `web/chat-config.json` supplies that
@@ -539,7 +541,7 @@ persisted incoming requests, approval status, friends' display names and rooms,
 and links to preselected conversations in your own Groups app. Requesting or
 accepting installs Pals from `~paldev` if needed; stopped installations resume.
 The recipient can receive and deny a request in urSketch without Pals. The
-urSketch Lounge button is a placeholder for a future public Groups lounge.
+urSketch Lounge button joins the public group hosted by `~sarhut`.
 
 Public rooms now appear as ordinary rows in the browser. English US 1 is a
 persistent room on `~habryl-ragdus-dozzod-sarhut`, using the Default word bank.
