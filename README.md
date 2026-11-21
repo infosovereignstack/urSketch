@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.39.2 is published from `~dister-dozzod-sarhut`.
+urSketch 0.40.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -763,3 +763,46 @@ is saved on the player’s ship and synchronized across browsers.
 In 0.39.2, the Lounge channel arrow sits separately at the far right end of the
 divider, while its title remains centered. The duplicate label above the welcome
 panel has been removed.
+
+
+## Vector round archives and Sketch Gallury (0.40.0)
+
+The host captures completed drawing turns through the native game agent, even
+with no browser open. The new `%ursketch-gallery` agent stores the chronological
+compact drawing commands, assigned word, artist identity/name, scores, portraits,
+and the retained public guesses from that turn. Chat, close guesses and private
+messages are excluded. Archive reads require the authenticated artist, a recorded
+round participant, or the host; private personal indexes stay on each artist’s
+own ship. Records survive room removal and agent reload. Artist index receipts
+are acknowledged and retry after five minutes if an older client rejects them.
+
+The winner celebration includes a scrollable review of the game’s drawings.
+Settings → Social lists your previous drawings, with lazy previews. Selecting a
+capture rebuilds a Classic keepsake independently of the current theme, with SVG
+and PNG download controls and the full retained public guesses below. Canonical
+vector data is embedded in the SVG metadata; flood-fill regions export as vector
+paths, and existing character SVGs are embedded without stretching. The logo
+uses its supplied raster asset. Archives are kept on their original host, so it
+must be reachable when fetching a drawing that is not already loaded.
+
+Only the saved artist can use Post to Sketch Gallury. That explicit action
+creates a PNG on the artist’s ship and submits a native Groups image post as
+that artist’s authenticated Urbit ID, with the word and captured display name
+in its title. Shared PNG URLs are public and immutable; posting requires opening
+urSketch from a public ship address, rather than localhost, so other readers
+can load the image. Original vectors remain on the room host. No images are
+posted automatically. These persistent archives and shared images grow with use.
+
+The browser’s left-aligned divider selector switches between urSketch Lounge
+Game Feed and Sketch Gallury (`heap/~sarhut/v11s4925`). The right-hand arrow
+switches to the corresponding native Groups channel. Gallery images retain
+their complete aspect ratios; opening one reveals existing comments and a
+plain-text comment form, with comment counts on collapsed cards. Both posts
+and comments use the player’s own Groups identity. The Social visibility
+preference covers the feed/gallery area.
+
+Validation includes native capture, archive/receipt/PNG persistence, viewer
+authentication, state/log/feedback regressions, Groups image/reply codecs,
+SVG-to-canvas pixel comparisons, mocked sharing/comment flows, and a read-only
+preview against the existing Gallery example. No test posts or comments were
+sent to the Lounge.

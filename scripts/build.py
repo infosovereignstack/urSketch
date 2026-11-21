@@ -53,7 +53,7 @@ for path in sorted((ROOT/'web/theme-art').glob('*.svg')):
     theme_css=theme_css.replace('THEME_ART_'+path.stem.upper().replace('-','_'),'data:image/svg+xml;base64,'+base64.b64encode(path.read_bytes()).decode())
 for name in ('swing','peter','goblin'):
     theme_css=theme_css.replace('SPIDER_MAN_'+name.upper()+'_IMAGE',assets['themes/spider-man/'+name+'.png']['url'])
-html = html.replace('/* URSKETCH_CSS */', (ROOT / 'web/style.css').read_text().replace('/* URSKETCH_CLASSIC */', classic).replace('/* URSKETCH_CONNECT */', (ROOT/'web/connect.css').read_text()).replace('/* URSKETCH_BROWSER */', (ROOT/'web/browser.css').read_text()).replace('/* URSKETCH_BLINGEE */', (ROOT/'web/blingee.css').read_text()).replace('/* URSKETCH_THEMES */',theme_css))
+html = html.replace('/* URSKETCH_CSS */', (ROOT / 'web/style.css').read_text().replace('/* URSKETCH_CLASSIC */', classic).replace('/* URSKETCH_CONNECT */', (ROOT/'web/connect.css').read_text()).replace('/* URSKETCH_BROWSER */', (ROOT/'web/browser.css').read_text()+'\n'+(ROOT/'web/gallery.css').read_text()).replace('/* URSKETCH_BLINGEE */', (ROOT/'web/blingee.css').read_text()).replace('/* URSKETCH_THEMES */',theme_css))
 html=html.replace('</style>',(ROOT/'web/settings-layout.css').read_text()+(ROOT/'web/social.css').read_text()+(ROOT/'web/chrome.css').read_text()+'</style>',1)
 for name in ('skip', 'done'):
     uri = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / f'web/hint-{name}.svg').read_bytes()).decode()
@@ -64,6 +64,7 @@ for entries in characters['parts'].values():
     for entry in entries:
         if entry.get('asset'):entry['url']=assets[entry['asset']]['url']
 html=html.replace('/* URSKETCH_CHARACTERS */',(ROOT/'web/characters.js').read_text().replace('URSKETCH_CHARACTER_CATALOG',json.dumps(characters,separators=(',',':'))))
+html = html.replace('/* URSKETCH_ARCHIVE */',(ROOT/'web/archive.js').read_text()).replace('/* URSKETCH_SKETCHBOOK */',(ROOT/'web/sketchbook.js').read_text())
 html = html.replace('/* URSKETCH_DRAWING */', (ROOT / 'web/drawing.js').read_text())
 html = html.replace('/* URSKETCH_GROUPS_DM */',(ROOT/'web/groups-dm.js').read_text()).replace('/* URSKETCH_FEEDBACK */',(ROOT/'web/feedback.js').read_text().replace('URSKETCH_FEEDBACK_VERSION',VERSION))
 html = html.replace('/* URSKETCH_SETTINGS */', (ROOT / 'web/settings.js').read_text())

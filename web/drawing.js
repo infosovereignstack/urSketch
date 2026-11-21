@@ -8,6 +8,49 @@ const UrSketchWire={
     return {kind:this.kinds[l[0]],color:'#'+l[1].toString(16).padStart(6,'0'),width:l[2],x1:l[3],y1:l[4],x2:l[5],y2:l[6],opacity:l[7],filled:l[8],seed:l[9],id:l[10]};
   }
 };
+/* Shared replay/export renderer. Flood fills export as vector scanline paths. */
+const UrSketchArt=(()=>{
+  function flood(target,x,y,hex,trace=null){
+    const image=target.getImageData(0,0,1000,700),d=image.data,start=(y*1000+x)*4;
+    const old=[d[start],d[start+1],d[start+2],d[start+3]],rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16));
+    if(old[0]===rgb[0]&&old[1]===rgb[1]&&old[2]===rgb[2]&&old[3]===255)return;
+    const match=p=>p>=0&&p<700000&&!(d[p*4]===rgb[0]&&d[p*4+1]===rgb[1]&&d[p*4+2]===rgb[2]&&d[p*4+3]===255)&&Math.abs(d[p*4]-old[0])+Math.abs(d[p*4+1]-old[1])+Math.abs(d[p*4+2]-old[2])+Math.abs(d[p*4+3]-old[3])<=24;
+    const stack=[y*1000+x];
+    while(stack.length){let p=stack.pop();if(!match(p))continue;const row=Math.floor(p/1000),left=row*1000,right=left+1000;while(p>left&&match(p-1))p--;const runStart=p-left;let above=false,below=false;for(;p<right&&match(p);p++){const i=p*4;d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2];d[i+3]=255;const a=row>0&&match(p-1000),b=row<699&&match(p+1000);if(a&&!above)stack.push(p-1000);if(b&&!below)stack.push(p+1000);above=a;below=b;}if(trace){const n=p-left-runStart;trace.push(`M${runStart} ${row}h${n}v1h${-n}z`);}}
+    target.putImageData(image,0,0);
+  }
+  function paint(target,l){
+    const kind=l.kind||'stroke';
+    if(kind==='fill'){flood(target,Math.min(999,l.x2),Math.min(699,l.y2),l.color);return;}
+    target.save();target.globalAlpha=(l.opacity??100)/100;target.strokeStyle=l.color;target.fillStyle=l.color;target.lineWidth=l.width;target.lineCap=kind==='eraser'?'square':'round';target.lineJoin='round';
+    const x=Math.min(l.x1,l.x2),y=Math.min(l.y1,l.y2),w=Math.max(1,Math.abs(l.x2-l.x1)),h=Math.max(1,Math.abs(l.y2-l.y1));
+    if(kind==='clear'){target.globalAlpha=1;target.fillRect(0,0,1000,700);}
+    else if(kind==='rectangle'){if(l.filled)target.fillRect(x,y,w,h);else target.strokeRect(x,y,w,h);}
+    else if(kind==='ellipse'){target.beginPath();target.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);l.filled?target.fill():target.stroke();}
+    else if(kind==='spray'){let seed=l.seed>>>0;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<Math.max(12,l.width*3);i++){const angle=random()*Math.PI*2,r=Math.sqrt(random())*l.width/2;target.fillRect(Math.round(l.x2+Math.cos(angle)*r),Math.round(l.y2+Math.sin(angle)*r),1,1);}}
+    else {target.beginPath();target.moveTo(l.x1,l.y1);target.lineTo(l.x2,l.y2);target.stroke();}
+    target.restore();
+  }
+
+  const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+  function svg(lines){
+    const c=document.createElement('canvas');c.width=1000;c.height=700;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,1000,700);
+    let parts=['<rect width="1000" height="700" fill="#fff"/>'];
+    for(const raw of lines){const l=UrSketchWire.unpack(raw),kind=l.kind||'stroke',colour=escape(l.color),opacity=(l.opacity??100)/100,x=Math.min(l.x1,l.x2),y=Math.min(l.y1,l.y2),w=Math.max(1,Math.abs(l.x2-l.x1)),h=Math.max(1,Math.abs(l.y2-l.y1));
+      if(!/^#[0-9a-f]{6}$/i.test(l.color))throw new Error('Invalid drawing colour');
+      if(kind==='fill'){const runs=[];flood(ctx,Math.min(999,l.x2),Math.min(699,l.y2),l.color,runs);if(runs.length)parts.push(`<path d="${runs.join('')}" fill="${colour}"/>`);continue;}
+      paint(ctx,l);
+      if(kind==='clear'){parts=[`<rect width="1000" height="700" fill="${colour}"/>`];continue;}
+      const style=`stroke="${colour}" stroke-width="${l.width}" fill="none" stroke-linecap="${kind==='eraser'?'square':'round'}" stroke-linejoin="round" opacity="${opacity}"`;
+      if(kind==='rectangle')parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" ${l.filled?`fill="${colour}" opacity="${opacity}"`:style}/>`);
+      else if(kind==='ellipse')parts.push(`<ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${w/2}" ry="${h/2}" ${l.filled?`fill="${colour}" opacity="${opacity}"`:style}/>`);
+      else if(kind==='spray'){let seed=l.seed>>>0;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};let dots='';for(let i=0;i<Math.max(12,l.width*3);i++){const angle=random()*Math.PI*2,r=Math.sqrt(random())*l.width/2;dots+=`M${Math.round(l.x2+Math.cos(angle)*r)} ${Math.round(l.y2+Math.sin(angle)*r)}h1v1h-1z`;}parts.push(`<path d="${dots}" fill="${colour}" opacity="${opacity}"/>`);}
+      else parts.push(`<path d="M${l.x1} ${l.y1}L${l.x2} ${l.y2}" ${style}/>`);
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700">${parts.join('')}</svg>`;
+  }
+  return{paint,svg,escape};
+})();
 /* Replayable drawing tools. The host stores commands; every viewer renders them. */
 function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,isShared=()=>false,canTargetUndo=()=>true,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:5,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
   const ctx=canvas.getContext('2d'), board=document.createElement('canvas');
@@ -62,27 +105,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   $('width').oninput=()=>{preview();rememberTools();};$('lighter').onclick=()=>brighten(16);$('darker').onclick=()=>brighten(-16);
   $('color-preview').onclick=()=>{$('advanced-palette').hidden=!$('advanced-palette').hidden;};
   $('custom-color').oninput=e=>setColor(e.target.value);
-  function flood(target,x,y,hex){
-    const image=target.getImageData(0,0,1000,700),d=image.data,start=(y*1000+x)*4;
-    const old=[d[start],d[start+1],d[start+2],d[start+3]],rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16));
-    if(old[0]===rgb[0]&&old[1]===rgb[1]&&old[2]===rgb[2]&&old[3]===255)return;
-    const match=p=>p>=0&&p<700000&&!(d[p*4]===rgb[0]&&d[p*4+1]===rgb[1]&&d[p*4+2]===rgb[2]&&d[p*4+3]===255)&&Math.abs(d[p*4]-old[0])+Math.abs(d[p*4+1]-old[1])+Math.abs(d[p*4+2]-old[2])+Math.abs(d[p*4+3]-old[3])<=24;
-    const stack=[y*1000+x];
-    while(stack.length){let p=stack.pop();if(!match(p))continue;const row=Math.floor(p/1000),left=row*1000,right=left+1000;while(p>left&&match(p-1))p--;let above=false,below=false;for(;p<right&&match(p);p++){const i=p*4;d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2];d[i+3]=255;const a=row>0&&match(p-1000),b=row<699&&match(p+1000);if(a&&!above)stack.push(p-1000);if(b&&!below)stack.push(p+1000);above=a;below=b;}}
-    target.putImageData(image,0,0);
-  }
-  function paint(target,l){
-    const kind=l.kind||'stroke';
-    if(kind==='fill'){flood(target,Math.min(999,l.x2),Math.min(699,l.y2),l.color);return;}
-    target.save();target.globalAlpha=(l.opacity??100)/100;target.strokeStyle=l.color;target.fillStyle=l.color;target.lineWidth=l.width;target.lineCap=kind==='eraser'?'square':'round';target.lineJoin='round';
-    const x=Math.min(l.x1,l.x2),y=Math.min(l.y1,l.y2),w=Math.max(1,Math.abs(l.x2-l.x1)),h=Math.max(1,Math.abs(l.y2-l.y1));
-    if(kind==='clear'){target.globalAlpha=1;target.fillRect(0,0,1000,700);}
-    else if(kind==='rectangle'){if(l.filled)target.fillRect(x,y,w,h);else target.strokeRect(x,y,w,h);}
-    else if(kind==='ellipse'){target.beginPath();target.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);l.filled?target.fill():target.stroke();}
-    else if(kind==='spray'){let seed=l.seed>>>0;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<Math.max(12,l.width*3);i++){const angle=random()*Math.PI*2,r=Math.sqrt(random())*l.width/2;target.fillRect(Math.round(l.x2+Math.cos(angle)*r),Math.round(l.y2+Math.sin(angle)*r),1,1);}}
-    else {target.beginPath();target.moveTo(l.x1,l.y1);target.lineTo(l.x2,l.y2);target.stroke();}
-    target.restore();
-  }
+  const paint=UrSketchArt.paint;
   function resetBase(){base.globalAlpha=1;base.fillStyle='#ffffff';base.fillRect(0,0,1000,700);serverCount=0;serverLast='';}
   const actionKey=l=>String(l.id||'').split(':')[0];
   function repaint(){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,1000,700);ctx.drawImage(board,0,0);for(const l of optimistic.values())if(!hiddenActions.has(actionKey(l)))paint(ctx,l);if(gesture?.shape)paint(ctx,gesture.shape);}

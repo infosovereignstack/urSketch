@@ -14,7 +14,7 @@ let activeCharacter=normalizeCharacter(null),characterReady=Promise.resolve(),ch
 try{const saved=JSON.parse(UrSketchStore.getItem(characterKey)||'null');if(saved){hasLocalCharacter=true;activeCharacter=normalizeCharacter(saved.value||saved);characterDraft=saved.pending===true;}}catch{}
 function rememberCharacter(value,pending=false){activeCharacter=normalizeCharacter(value);characterDraft=pending;try{UrSketchStore.setItem(characterKey,JSON.stringify({value:activeCharacter,pending}));}catch{}}
 let host = SELF, roomId = '', state = null, lobbySub = null, roomSub = null;
-let drawing,roomAdmin,social;let nameDraft=false;let rosterSignature='';const messageSignatures=new Map();
+let drawing,roomAdmin,social,sketchbook;let nameDraft=false;let rosterSignature='';const messageSignatures=new Map();
 let rosterOrder=[];
 const PENCIL_URL='URSKETCH_PENCIL_URL';
 let finale=null,gameAudio=null,roomTimeline=[],serverMessages=[],feedbackSeen=new Set(),selectedChat='game',lastTheme='',bannerDismissed=null;
@@ -56,7 +56,7 @@ class Eyre {
         recoveryTarget='';recoverySub=null;if(savedRoom)void watchRecovery();
         if(state)restartRoomUpdates();
         if(globalChatSub!==null){const old=globalChatSub;globalChatSub=null;globalChatReady=false;chatControls();void this.unsubscribe(old).catch(()=>{});}
-        void connectGlobalChat();void social?.reconnect();
+        void connectGlobalChat();void social?.reconnect();sketchbook?.reconnect();
         for(const [ship,entry] of knownHosts){if(entry.id===null)continue;const old=entry.id;entry.id=null;void this.unsubscribe(old).catch(()=>{});void watchHost(ship).catch(()=>{});}
       }
     };
@@ -140,7 +140,7 @@ async function watchRecovery(){
   const old=recoverySub;recoverySub=null;if(old!==null)void api.unsubscribe(old).catch(()=>{});
   try{const id=await api.subscribe('/lobby',data=>{if(target!==recoveryTarget||!savedRoom||savedRoom.host!==record.host||savedRoom.id!==record.id)return;const room=data.rooms?.find(r=>r.id===record.id);if(!room){if(!state)saveRecovery(null);return;}roomRecovery.update({host:record.host,id:record.id,title:room.title,count:room.count,capacity:room.capacity});},true,record.host);if(target===recoveryTarget)recoverySub=id;else void api.unsubscribe(id);}catch{if(target===recoveryTarget)recoveryTarget='';}
 }
-function showLobby({keepRoom=true}={}){roomRecovery.leaving();void social?.presence(null);const old=roomSub;roomEpoch++;clearTimeout(roomRecoveryTimer);roomRecoveryTimer=null;roomReceiver=null;roomRecovering=false;roomRecoveryAttempt=0;roomRecoveryInFlight=null;if(snapshotRequest){clearTimeout(snapshotRequest.timer);snapshotRequest=null;}roomId='';state=null;roomSub=null;rosterOrder=[];finale?.stop();gameAudio?.park();roomAdmin?.render(null);roomTimeline=[];serverMessages=[];feedbackSeen.clear();if(old!=null)api.unsubscribe(old).catch(()=>{});drawing?.cancel();$('game').hidden=true;$('lobby').hidden=false;document.body.classList.remove('playing','is-artist','is-guesser');history.replaceState(null,'',location.pathname);if(!keepRoom)saveRecovery(null);renderRecovery();if(savedRoom)void watchRecovery();}
+function showLobby({keepRoom=true}={}){sketchbook?.leaveRoom();roomRecovery.leaving();void social?.presence(null);const old=roomSub;roomEpoch++;clearTimeout(roomRecoveryTimer);roomRecoveryTimer=null;roomReceiver=null;roomRecovering=false;roomRecoveryAttempt=0;roomRecoveryInFlight=null;if(snapshotRequest){clearTimeout(snapshotRequest.timer);snapshotRequest=null;}roomId='';state=null;roomSub=null;rosterOrder=[];finale?.stop();gameAudio?.park();roomAdmin?.render(null);roomTimeline=[];serverMessages=[];feedbackSeen.clear();if(old!=null)api.unsubscribe(old).catch(()=>{});drawing?.cancel();$('game').hidden=true;$('lobby').hidden=false;document.body.classList.remove('playing','is-artist','is-guesser');history.replaceState(null,'',location.pathname);if(!keepRoom)saveRecovery(null);renderRecovery();if(savedRoom)void watchRecovery();}
 const knownHostsKey=`ursketch.hosts.${SELF}`,knownHosts=new Map();
 let hideFull=false,hideEmpty=false;
 try{const saved=JSON.parse(UrSketchStore.getItem('ursketch.roomFilters')||'{}');hideFull=saved.full===true;hideEmpty=saved.empty===true;}catch{}
@@ -264,7 +264,7 @@ function renderGlobalChat(data){
     const row=element('p','global-message'),name=element('button','global-chat-name',message.name||message.ship);name.type='button';name.title=message.ship;name.onclick=()=>inspectPlayer(message);
     row.append(name,document.createTextNode(': '+message.text));return row;
   }));
-  if(atBottom||first&&globalMessages.length)requestAnimationFrame(()=>guide.scrollTop=guide.scrollHeight);
+  if((atBottom||first&&globalMessages.length)&&sketchbook?.mode!=='gallery')requestAnimationFrame(()=>guide.scrollTop=guide.scrollHeight);
 }
 async function connectGlobalChat(){
   try{await api.ensure();await loungeChat.connect();}catch{}
@@ -515,6 +515,7 @@ function renderRoom(data) {
   $('drawing-status').textContent=freeDraw()?'Free draw together until the host starts.':canDraw()?'Draw the word. No letters or numbers.':data.phase==='drawing'?'Watch the drawing. Enter guesses in Game.':'Everyone has an artist in them.';
   roomInputControls();
   finale?.update(data,`${host}/${roomId}/${data.token}`);
+  void sketchbook?.followRoom(data,host,roomId);
   renderRoomMessages();
   $('skip').textContent=solved?'Done':'Skip';
   $('round-controls').dataset.done=String(solved);
@@ -690,17 +691,20 @@ characterReady=(async()=>{
   }catch{}
 })();
 installClassicScrollbars();
-const preferences=createSettings({notify:toast,onNameChange:async name=>{await UrSketchStore.rename(name);rememberProfile(name);$('player-name').value=name;if(state&&host!==SELF)await api.poke(state.profileUpdates?'rename':'heartbeat',{name});await UrSketchStore.flush();},onResetDrawing:()=>drawing?.resetTools(),onStrokeWidth:value=>drawing?.setWidth(value),onChange:prefs=>{drawing?.configure(prefs);if(lastTheme!==prefs.theme){drawing?.resetView();lastTheme=prefs.theme;for(const row of $('players').children){const player=state?.players.find(p=>p.ship===row.dataset.ship);if(player)row.querySelector('.player-avatar')?.replaceChildren(createCharacter(viewAvatar(player)));}rosterSignature='';}gameAudio?.settings();syncThemeLayout();requestAnimationFrame(fitCanvas);}});
+const preferences=createSettings({notify:toast,onSocialOpen:connectPage?null:()=>void sketchbook?.refreshMine(),onNameChange:async name=>{await UrSketchStore.rename(name);rememberProfile(name);$('player-name').value=name;if(state&&host!==SELF)await api.poke(state.profileUpdates?'rename':'heartbeat',{name});await UrSketchStore.flush();},onResetDrawing:()=>drawing?.resetTools(),onStrokeWidth:value=>drawing?.setWidth(value),onChange:prefs=>{drawing?.configure(prefs);if(lastTheme!==prefs.theme){drawing?.resetView();lastTheme=prefs.theme;for(const row of $('players').children){const player=state?.players.find(p=>p.ship===row.dataset.ship);if(player)row.querySelector('.player-avatar')?.replaceChildren(createCharacter(viewAvatar(player)));}rosterSignature='';}gameAudio?.settings();syncThemeLayout();requestAnimationFrame(fitCanvas);}});
 if(!connectPage){gameAudio=createGameAudio({urls:URSKETCH_CUE_URLS,getPrefs:()=>preferences.values,notify:toast});gameAudio.park();}
 if(!connectPage)finale=createFinale({surface:$('canvas').parentElement,layer:$('game-finale'),getAudio:()=>gameAudio,getPrefs:()=>preferences.values,onEnd:()=>{if(state?.phase==='finished'){state={...state,celebrating:false,remainingMs:0,seconds:0};renderRoom(state);}}});
 roomAdmin=createRoomAdmin({getState:()=>state,perform:(action,data)=>api.poke(action,data),notify:toast});
 social=createSocial({self:SELF,coordinator:GLOBAL_CHAT_HOST,perform:(action,data)=>api.poke(action,data,{host:SELF,room:''},'ursketch-social'),subscribe:handler=>api.subscribe('/friends',handler,true,SELF,'ursketch-social'),unsubscribe:id=>api.unsubscribe(id),profile:()=>({name:activeName,avatar:activeCharacter}),inspect:inspectPlayer,notify:toast,currentRoom:()=>state&&roomId?{host,room:roomId,title:state.title,players:state.players.map(p=>p.ship)}:null,joinLounge:()=>api.nativePoke('groups','group-join',{flag:URSKETCH_LOUNGE_GROUP,'join-all':true}),join:async target=>{if(roomId&&host===target.host&&roomId===target.room)return;if(roomId)await leaveCurrentRoom();await browse(target.host);await joinRoom(target.room,target.title||'Drawing room');}});
-const loungeChat=createLoungeChat({self:SELF,perform:(app,mark,json)=>api.nativePoke(app,mark,json),ensureGroups:()=>api.poke('ensure-groups',{}, {host:SELF,room:''}),onStatus:(text,retry)=>{if(retry){globalChatReady=false;chatControls();}chatStatus(text,retry);},onMessages:messages=>renderGlobalChat({kind:'global-chat',messages}),active:()=>!state&&!connectPage&&!document.hidden&&preferences.values.showLoungeFeed});
+const loungeChat=createLoungeChat({self:SELF,perform:(app,mark,json)=>api.nativePoke(app,mark,json),ensureGroups:()=>api.poke('ensure-groups',{}, {host:SELF,room:''}),onStatus:(text,retry)=>{if(retry){globalChatReady=false;chatControls();}chatStatus(text,retry);},onMessages:messages=>renderGlobalChat({kind:'global-chat',messages}),active:()=>!state&&!connectPage&&!document.hidden&&preferences.values.showLoungeFeed&&sketchbook?.mode!=='gallery'});
+if(!connectPage)sketchbook=createSketchbook({self:SELF,subscribe:async(...args)=>{await api.ensure();return api.subscribe(...args);},unsubscribe:id=>api.unsubscribe(id),nativePoke:(...args)=>api.nativePoke(...args),connectLounge:()=>loungeChat.connect(),currentRoom:()=>state&&roomId?{host,id:roomId,data:state}:null,notify:toast});
 renderProfiles();drawing=createDrawing({canvas:$('canvas'),colors,canDraw,isShared:freeDraw,canTargetUndo:()=>state?.undoTargets===true,send:(action,data)=>api.poke(action,action==='draw'&&roomStream?{encoding:1,lines:data.lines.map(l=>UrSketchWire.pack(l))}:data),error:e=>toast(e.message||String(e)),onDraw:dismissBanner,onSwitchChat:()=>selectChat(selectedChat==='game'?'chat':'game',true),getPrefs:()=>preferences.values,onArrangementChange:value=>preferences.setToolArrangement(value),storageKey:`ursketch.palettes.${SELF}`});restoreRecovery();
 if(!connectPage)run(async()=>{if(!SELF)throw new Error('Open urSketch through your Urbit ship at /apps/ursketch.');restoreKnownHosts();void connectGlobalChat();await api.ensure();void social.start();host=SELF;$('host').value='';history.replaceState(null,'',location.pathname);operation('browse-status','');renderRoomList();busyControls();void watchOtherHosts();void watchHost(SELF).catch(()=>{});});
 
 window.addEventListener('ursketch:ship-sync',event=>{const saved=event.detail;if(saved.name&&!nameDraft){activeName=saved.name;$('player-name').value=activeName;renderProfiles();}if(saved.avatar&&!characterDraft&&!characterBuilder.dirty){activeCharacter=normalizeCharacter(saved.avatar);characterBuilder.restore(activeCharacter);}});
 
-window.addEventListener('pagehide',()=>loungeChat.stop());
+window.addEventListener('pagehide',()=>{loungeChat.stop();sketchbook?.stop();});
 
 window.addEventListener('ursketch:ship-sync',()=>{if(!state)restoreRecovery();});
+
+if(!connectPage&&new URLSearchParams(location.search).get('settings')==='social'){$('browser-settings').click();$('tab-social').click();}

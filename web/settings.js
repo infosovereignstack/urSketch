@@ -1,5 +1,5 @@
 /* Ship-backed preferences and the audio output used by game sounds. */
-function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=>{},onNameChange=name=>UrSketchStore.rename(name)}) {
+function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=>{},onNameChange=name=>UrSketchStore.rename(name),onSocialOpen=null}) {
   const $=id=>document.getElementById(id),key='ursketch.settings.v1';
   const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man'];
   const defaults={theme:'classic',volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,showLoungeFeed:true,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:5,toolArrangement:'default'};
@@ -67,6 +67,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   $('settings-player-name').value=playerName;
   async function changeName(name){const saveButton=$('save-player-name'),resetButton=$('reset-player-name');saveButton.disabled=resetButton.disabled=true;$('name-settings-status').textContent='Saving name…';try{await onNameChange(name.trim());playerName=name.trim();$('settings-player-name').value=playerName;$('name-settings-status').textContent='Name saved on your ship.';}catch(error){$('name-settings-status').textContent=error.message||'Could not save your name.';}finally{saveButton.disabled=resetButton.disabled=false;}}
   $('save-player-name').onclick=()=>void changeName($('settings-player-name').value);$('reset-player-name').onclick=()=>void changeName(UrSketchStore.ship||window.URSKETCH_SHIP);
+  if(!onSocialOpen){$('my-sketches-refresh').textContent='View saved drawings';$('my-sketches-refresh').onclick=()=>location.assign('/apps/ursketch/play?settings=social');}
   const dialog=$('settings-dialog');
   async function flushOnClose(){
     for(const [id,name] of [['sound','volume'],['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']]){const field=$(id+'-volume-custom'),value=Number(field.value);if(field.value!==''&&Number.isFinite(value)&&value>=0&&value<=100)prefs[name]=value;}
@@ -84,7 +85,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   window.addEventListener('ursketch:ship-sync',e=>{prefs=readPrefs();apply();if(document.activeElement!==$('settings-player-name'))$('settings-player-name').value=e.detail.name||playerName;});
   UrSketchFeedback.setup();
   const tabs=[...document.querySelectorAll('.settings-tabs [role=tab]')];
-  function selectTab(tab){if(tab.id==='tab-feedback')UrSketchFeedback.render();for(const button of tabs){const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;}}
+  function selectTab(tab){if(tab.id==='tab-feedback')UrSketchFeedback.render();if(tab.id==='tab-social')onSocialOpen?.();for(const button of tabs){const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;}}
   for(const [i,tab] of tabs.entries()){tab.onclick=()=>selectTab(tab);tab.onkeydown=e=>{let index;if(e.key==='ArrowRight')index=(i+1)%tabs.length;else if(e.key==='ArrowLeft')index=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=tabs.length-1;else return;e.preventDefault();selectTab(tabs[index]);tabs[index].focus();};}
   $('reset-turn-tools').onchange=e=>{prefs.resetTurnTools=e.target.checked;save();};
   for(const [id,name] of [['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']])$(id+'-volume').oninput=e=>{prefs[name]=Number(e.target.value);save();};

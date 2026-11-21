@@ -91,8 +91,9 @@
     on-init
   ++  on-poke
     |=  [=mark =vase]
+    =/  before=(map @t room)  rooms
     =^  cards  state  (poke:cor mark vase)
-    [cards this]
+    [(welp cards (archive-cards:cor before)) this]
   ++  on-watch
     |=  =path
     =^  cards  state  (watch:cor path)
@@ -111,14 +112,57 @@
     [cards this]
   ++  on-arvo
     |=  [=wire =sign-arvo]
+    =/  before=(map @t room)  rooms
     =^  cards  state  (arvo:cor wire sign-arvo)
-    [cards this]
+    [(welp cards (archive-cards:cor before)) this]
   ++  on-fail
     |=  [=term =tang]
     ~&  tang
     [~ this]
 --
 |_  =bowl:gall
+++  archive-cards
+  |=  before=(map @t room)
+  ^-  (list card)
+  %-  zing
+  %+  turn  ~(tap by before)
+  |=  [rid=@t old=room]
+  ?.  ?&(?=(%drawing phase.old) !=(answer.old ''))  ~
+  =/  current=(unit room)  (~(get by rooms) rid)
+  ?:  ?~(current %.n ?&(?=(%drawing phase.u.current) =(token.old token.u.current)))  ~
+  =/  ended=room  ?~(current old u.current)
+  =/  guesses=(list message)
+    =/  messages=(list message)  chat.ended
+    |-  ^-  (list message)
+    ?~  messages  ~
+    ?:  =(kind.i.messages 'round')  ~
+    ?:  ?&(?=(~ audience.i.messages) =(kind.i.messages 'guess'))
+      [i.messages $(messages t.messages)]
+    $(messages t.messages)
+  =/  participants=(list json)
+    %+  turn  players.old
+    |=  p=player
+    =/  updated=player  (~(gut by absent.ended) who.p p)
+    =.  updated  ?~((find-player players.ended who.p) updated (need (find-player players.ended who.p)))
+    (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['score' (numb score.updated)] ['avatar' (avatar-json who.p)]])
+  =/  entry=json
+    %-  obj
+    :~  ['id' s+(cat 3 rid (cat 3 '-' (scot %ud token.old)))]
+        ['host' s+(scot %p our.bowl)]
+        ['room' s+rid]
+        ['title' s+title.old]
+        ['token' (numb token.old)]
+        ['round' (numb +(turn.old))]
+        ['rounds' (numb rounds.old)]
+        ['at' (numb (milliseconds:rl now.bowl))]
+        ['artist' s+(scot %p artist.old)]
+        ['name' s+(player-name artist.old)]
+        ['answer' s+answer.old]
+        ['lines' a+(turn (flop lines.old) pack:ursketch-wire)]
+        ['players' a+participants]
+        ['guesses' a+(turn (flop guesses) |=(m=message (obj ~[['name' s+who.m] ['text' s+text.m]])))]
+    ==
+  ~[[%pass /archive/[rid]/[(scot %ud token.old)] %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'capture'] ['entry' entry]]))]]
 ++  init
   ^-  (quip card state-19)
   =.  rooms  (provision:ursketch-servers rooms our.bowl)

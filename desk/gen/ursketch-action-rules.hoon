@@ -61,7 +61,12 @@
 =/  saved=state-19  !<(state-19 on-save:after)
 =/  player=player  (need (seat:ursketch-game players:(~(got by rooms.saved) 'room-test') ~macrep-racdec))
 ?>  ?&(solved.player =(10 score.player))
-[%noun 'PASS: actual agent rejects lower-level game-admin kicks and forged revocations, applies authenticated game-admin suspension, grants/revokes room-scoped admin access, rejects disabled word banks, preserves names, and scores plural guesses']
+::  Round completion queues a host-local archive independently of browsers.
+=/  artist-agent=agent:gall  ~(. +.entered bowl(src ~zod))
+=/  skip-msg=json  (obj ~[['host' s+'~sarhut'] ['room' s+'room-test'] ['action' s+'skip'] ['token' n+(scot %ud token.r)]])
+=/  skipped  (on-poke:artist-agent %json !>(skip-msg))
+?>  (lien -.skipped |=(c=card:agent:gall ?=([%pass [%archive *] *] c)))
+[%noun 'PASS: actual agent rejects lower-level game-admin kicks and forged revocations, applies authenticated game-admin suspension, grants/revokes room-scoped admin access, rejects disabled word banks, preserves names, scores plural guesses, and queues host archives on round completion']
 ++  obj
   |=  pairs=(list [@t json])
   ^-  json
