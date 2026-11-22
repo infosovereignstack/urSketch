@@ -701,3 +701,9 @@ snapshot, confirm early guesses still earn no points, and verify clock replies
 reach only the requesting player's subscription. Proxy-cache checks preserve
 both vector commands and the mosaic/time metadata. All native cards remain
 unexecuted on `%ursketch-check`.
+
+Immediate Unveil timer selection is tested through the visible Admin Panel for
+all four options, with no Save button interaction. Native tests assert each
+new deadline, unchanged artwork/word/scores, the thirty-second reveal point,
+compatibility with the existing admin-save action, rejection of non-admins,
+and an old timer alarm being ignored after resetting an already revealed turn.

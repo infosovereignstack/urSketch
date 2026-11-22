@@ -108,5 +108,46 @@
   =/  v=state-20  !<(state-20 on-save:+.finished)
   =/  final=room  (~(got by rooms.v) 'unveil-test')
   ?>  ?&(?=(%reveal phase.final) =(deadline.final (add now ~s143)))
+  ::  Selecting any supported length immediately resets the current drawing timer.
+  =/  setter=agent:gall  ~(. host bowl(src ~zod, now (add now ~s10)))
+  ?>  %+  levy  `(list @ud)`~[30 60 120 180]
+      |=  seconds=@ud
+      =/  j=json
+        [%o (~(gas by *(map @t json)) ~[['action' s+'unveil-length'] ['host' s+'~sarhut'] ['room' s+'unveil-test'] ['seconds' (numb:enjs:format seconds)]])]
+      =/  changed  (on-poke:setter %json !>(j))
+      =/  saved=state-20  !<(state-20 on-save:+.changed)
+      =/  current=room  (~(got by rooms.saved) 'unveil-test')
+      =/  previous=room  (~(got by rooms.host-state) 'unveil-test')
+      ?&  =(seconds seconds.settings.current)
+          =(deadline.current (add (add now ~s10) (mul (add seconds 20) ~s1)))
+          =(answer.current answer.previous)
+          =(lines.current lines.previous)
+          =(players.current players.previous)
+          =(token.current token.previous)
+          !finish-clock.current
+      ==
+  ::  The older Save room settings route must also apply a changed timer now.
+  =/  save=json  (need (de:json:html '{"action":"admin","host":"~sarhut","room":"unveil-test","seconds":30,"enabled":["default"]}'))
+  =/  saved  (on-poke:setter %json !>(save))
+  =/  saved-state=state-20  !<(state-20 on-save:+.saved)
+  =/  thirty=room  (~(got by rooms.saved-state) 'unveil-test')
+  ?>  ?&(=(30 seconds.settings.thirty) =(deadline.thirty (add now ~s60)))
+  ?>  (veiled:ursketch-game thirty (add now ~s39))
+  ?>  !(veiled:ursketch-game thirty (add now ~s40))
+  =/  thirty-host=agent:gall  ~(. +.saved bowl(now (add now ~s40)))
+  =/  thirty-reveal  (on-arvo:thirty-host /turn/unveil-test/1 [%behn %wake ~])
+  =/  thirty-state=state-20  !<(state-20 on-save:+.thirty-reveal)
+  ?>  finish-clock:(~(got by rooms.thirty-state) 'unveil-test')
+  =/  forbidden=json  (need (de:json:html '{"action":"unveil-length","host":"~sarhut","room":"unveil-test","seconds":30}'))
+  ?>  ?=(~ (mole |.((on-poke:guest %json !>(forbidden)))))
+  =/  revealed-owner=agent:gall  ~(. +.opened bowl(src ~zod, now (add now ~s125)))
+  =/  restarted  (on-poke:revealed-owner %json !>(forbidden))
+  =/  restarted-state=state-20  !<(state-20 on-save:+.restarted)
+  =/  restarted-room=room  (~(got by rooms.restarted-state) 'unveil-test')
+  ?>  ?&(!finish-clock.restarted-room =(deadline.restarted-room (add now ~s175)))
+  =/  old-timer=agent:gall  ~(. +.restarted bowl(now (add now ~s140)))
+  =/  ignored  (on-arvo:old-timer /turn/unveil-test/1 [%behn %wake ~])
+  ?>  =(on-save:+.restarted on-save:+.ignored)
+
   'PASS: Unveil defaults/options, no hints, no early scoring, no early vector/answer leak, five-second preload, 25-cell mosaic, timed unveil, fixed 20-second scoring window even after all solves, 3-second hold and v19 migration'
 [%noun result]

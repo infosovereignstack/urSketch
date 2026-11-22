@@ -1053,3 +1053,12 @@ late strokes, delayed packets, background browser timers, or asymmetric network
 paths reveal at precisely the same physical instant on every device. Strokes
 still in transit catch up after the cached drawing appears. No drawing freeze
 is introduced during the final five seconds.
+
+Unveil time-limit selection now saves immediately and restarts the active
+round's drawing countdown, without needing Save room settings or Reset timer.
+All four choices (30/60/120/180 seconds) reset the deadline to the selected
+drawing period plus the fixed twenty-second guessing window. The current word,
+canvas, turn and scores are retained. Older clients using Save room settings
+also reset an active Unveil timer when its duration changes. Old timer alarms
+cannot prematurely reveal or end the restarted timer. Ordinary urSketch
+round-length settings retain their existing behavior.

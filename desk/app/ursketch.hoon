@@ -488,6 +488,9 @@
           %reset-timer
             ?>  ?&(?=(%drawing phase.r) (admin-allowed rid src.bowl r))
             r(deadline (add now.bowl (mul (round-seconds:ursketch-game r) ~s1)), finish-clock %.n)
+          %unveil-length
+            ?>  (admin-allowed rid src.bowl r)
+            (unveil-length r (number j 'seconds'))
           %admin
             ?>  (admin-allowed rid src.bowl r)
             (configure r j)
@@ -1144,7 +1147,19 @@
   ?>  ?&((gth (lent enabled) 0) (lte (lent enabled) 10))
   ?>  (levy enabled |=(id=@t (gth (lent (bank:ursketch-game r id)) 100)))
   ?>  ?|(!(unveil:ursketch-game r) (lien `(list @ud)`~[30 60 120 180] |=(n=@ud =(n seconds))))
+  =.  r
+    ?:  ?&((unveil:ursketch-game r) !=(seconds seconds.settings.r))
+      (unveil-length r seconds)
+    r
   r(settings settings.r(seconds seconds, enabled enabled, individual ~))
+++  unveil-length
+  |=  [r=room seconds=@ud]
+  ^-  room
+  ?>  (unveil:ursketch-game r)
+  ?>  (lien `(list @ud)`~[30 60 120 180] |=(n=@ud =(n seconds)))
+  =.  r  r(settings settings.r(seconds seconds))
+  ?.  ?=(%drawing phase.r)  r
+  r(deadline (add now.bowl (mul (add seconds 20) ~s1)), finish-clock %.n)
 ++  upload-words
   |=  [r=room j=json]
   ^-  room
