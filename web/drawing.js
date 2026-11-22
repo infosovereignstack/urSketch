@@ -60,7 +60,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   function rememberTools(){if(restoring)return;try{if(toolPrefs.rememberTools)UrSketchStore.setItem(storageKey+'.tools',JSON.stringify({revision:toolPrefs.toolsRevision||0,selected,color,width:Number($('width').value),filled}));else UrSketchStore.removeItem(storageKey+'.tools');}catch{}}
   let selected='pen', color='#000000', filled=true, gesture=null, space=false;
   let pending=[],optimistic=new Map(),sending=null,sendingBatch=[],canonical=[],ownActions=null,hiddenActions=new Set(),undoQueue=Promise.resolve(),sequence=0,action=0,serverCount=0,serverLast='',serverToken=null;
-  let zoom=1,panX=0,panY=0;
+  let zoom=1,panX=0,panY=0,surfaceDirty=true;
   const uid=crypto.randomUUID(), sizes=[1,2,3,4,5,6,7,8,16,32];
   const $=id=>document.getElementById(id);
   const paths={
@@ -106,17 +106,18 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   $('color-preview').onclick=()=>{$('advanced-palette').hidden=!$('advanced-palette').hidden;};
   $('custom-color').oninput=e=>setColor(e.target.value);
   const paint=UrSketchArt.paint;
-  function resetBase(){base.globalAlpha=1;base.fillStyle='#ffffff';base.fillRect(0,0,1000,700);serverCount=0;serverLast='';}
+  function resetBase(){surfaceDirty=true;base.globalAlpha=1;base.fillStyle='#ffffff';base.fillRect(0,0,1000,700);serverCount=0;serverLast='';}
   const actionKey=l=>String(l.id||'').split(':')[0];
-  function repaint(){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,1000,700);ctx.drawImage(board,0,0);for(const l of optimistic.values())if(!hiddenActions.has(actionKey(l)))paint(ctx,l);if(gesture?.shape)paint(ctx,gesture.shape);}
+  function repaint(){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,1000,700);ctx.drawImage(board,0,0);for(const l of optimistic.values())if(!hiddenActions.has(actionKey(l)))paint(ctx,l);if(gesture?.shape)paint(ctx,gesture.shape);surfaceDirty=false;}
+  // Score/chat snapshots share this path; copy the board only when pixels changed.
   function render(lines,token,authors=undefined){
     if(token!==serverToken){pending=[];optimistic.clear();hiddenActions.clear();sending=null;sendingBatch=[];undoQueue=Promise.resolve();gesture=null;serverToken=token;resetBase();setZoom(1);}
     canonical=lines;ownActions=Array.isArray(authors)?new Set(authors):null;
-    for(const l of lines)if(l.id)optimistic.delete(l.id);
+    for(const l of lines)if(l.id&&optimistic.delete(l.id))surfaceDirty=true;
     const visible=lines.filter(l=>!hiddenActions.has(actionKey(l)));
     if(visible.length<serverCount||(serverCount&&JSON.stringify(visible[serverCount-1])!==serverLast))resetBase();
-    for(let i=serverCount;i<visible.length;i++)paint(base,visible[i]);
-    serverCount=visible.length;serverLast=visible.length?JSON.stringify(visible.at(-1)):'';repaint();
+    for(let i=serverCount;i<visible.length;i++){paint(base,visible[i]);surfaceDirty=true;}
+    serverCount=visible.length;serverLast=visible.length?JSON.stringify(visible.at(-1)):'';if(surfaceDirty)repaint();
   }
   function command(kind,a,b){return {kind,color,width:Number($('width').value),x1:a.x,y1:a.y,x2:b.x,y2:b.y,opacity:kind==='brush'?25:100,filled,seed:kind==='spray'?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:`${uid}-${action}:${++sequence}`};}
   function queue(l){if(l.kind!=='clear')onDraw?.();optimistic.set(l.id,l);pending.push(l);repaint();}

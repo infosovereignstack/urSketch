@@ -873,3 +873,29 @@ use a separate footer for an ellipsized caption and a matching-size comment
 count. Intrinsic row heights and contained image frames prevent the image or
 footer being clipped. Browser checks cover laptop and mobile card bounds, long
 comet names, quiet polling, selection and existing comments/sharing flows.
+
+### 0.41.2 — theme rendering efficiency
+
+Player rows and layered cat portraits are reused across score/chat updates.
+Only changed labels, scores, solved states, team labels and artist markers are
+updated; profiles use the current player data. Garfield's local character
+override still updates immediately when changing themes. Unchanged canvas
+snapshots and round headings avoid redundant repainting, and canvas/tool fitting
+runs for geometry, turn, phase or tool visibility changes. Timer painting is
+contained to its small surface. Blingee keeps its artwork with one brief shimmer
+on selection instead of an endless background animation.
+
+The controlled 25-player benchmark in `tests/theme-performance.cjs` sends 30 room
+updates, including six stroke changes, under each of the 13 themes. The recorded
+run reduced renderer CPU TaskDuration by approximately 21%, portrait rebuilds
+from 750 to zero per theme, and canvas copies from 30 to six. This is a local
+Chromium measurement, not a hardware-independent FPS guarantee; the report is
+`artifacts/theme-performance-0.41.2.json`. Game screenshot comparisons found zero
+pixels differing by more than two channel values, with the moving clock and
+version masked. Tests also exercise ranking, profile freshness, Garfield
+overrides, joins/departures, artist rotation, focus and mobile canvas sizing.
+
+The benchmark builds the current mock client by default. For an older baseline,
+set `THEME_BENCH_HTML` and `THEME_BENCH_ASSERT_REUSE=0`; optional
+`THEME_BENCH_SHOTS` / `THEME_BENCH_COMPARE` directories record and compare the
+13 theme screenshots. All requests in this test are mocked.

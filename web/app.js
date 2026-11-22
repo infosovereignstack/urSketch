@@ -377,6 +377,11 @@ window.addEventListener('online',()=>{void api.ensure().then(()=>maintainPresenc
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void maintainPresence();});
 window.addEventListener('pagehide',()=>{api.closed=true;clearTimeout(api.reconnectTimer);clearTimeout(roomRecoveryTimer);if(!api.events&&!api.opening)return;const actions=[];if(state&&roomId)actions.push({id:api.next++,action:'poke',ship:SELF.slice(1),app:'ursketch-social',mark:'json',json:{action:'presence',name:activeName,avatar:activeCharacter,title:'',room:'',host:SELF}});if(state&&roomId){rememberRoom(state.title);roomRecovery.leaving();void UrSketchStore.flush().catch(()=>{});actions.push({id:api.next++,action:'poke',ship:SELF.slice(1),app:'ursketch',mark:'json',json:{action:'leave',host,room:roomId,request:`leave-${api.uid}`,name:activeName}});}actions.push({id:api.next++,action:'delete'});api.events?.close();fetch(api.url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(actions),keepalive:true}).catch(()=>{});});
 
+function updatePlayerPortrait(row,player){
+  const portrait=row.querySelector('.player-avatar'),avatar=normalizeCharacter(viewAvatar(player)),key=JSON.stringify(avatar);
+  if(portrait.dataset.avatar===key)return;
+  portrait.dataset.avatar=key;portrait.replaceChildren(createCharacter(avatar));
+}
 function viewAvatar(player){return player.ship!==SELF&&document.body.dataset.theme==='garfield'?{body:'orange',face:'garfield',hat:'none'}:player.avatar;}
 function isArtist() { return state?.players[0]?.ship === SELF; }
 function freeDraw(){return state?.freeDraw===true&&state.phase==='waiting'&&!state.started;}
@@ -453,7 +458,7 @@ function renderRoom(data) {
   if (data.kind === 'removed') { localLeave(); return; }
   if (data.kind !== 'room') return;
   if (!data.players.some(p => p.ship === SELF)) { localLeave(); return; }
-  const changedTurn=state?.token!==data.token;
+  const changedTurn=state?.token!==data.token,toolsWereHidden=$('tools').hidden;
   sketchbook?.beforeUpdate(state,data,host,roomId);
   const before=state,fresh=appendRoomMessages(data.messages,{initial:!state,scoped:data.logVersion===1});
   UrSketchFeedback.observe(data,before?fresh:[],{host,room:roomId,title:data.title});
@@ -468,8 +473,8 @@ function renderRoom(data) {
   const artist=data.players.find(p=>p.ship===(data.artist||data.players[0]?.ship)), name=data.artistName||artist?.name||artist?.ship||'The artist';
   const labels={waiting:'Waiting for players',choosing:`${name} is choosing a word`,drawing:`${name} is drawing`,reveal:'Artwork pause — next round in 3 seconds',finished:'Game over'};
   const round=Math.min(data.rounds||10,data.turn+1);
-  $('classic-round').replaceChildren(document.createTextNode(`Round ${round} of ${data.rounds||10} in ${data.title} by `),element('b','',name));
-  $('classic-round').title=$('classic-round').textContent;
+  const roundPrefix=`Round ${round} of ${data.rounds||10} in ${data.title} by `,roundText=roundPrefix+name,roundLabel=$('classic-round');
+  if(roundLabel.textContent!==roundText){roundLabel.replaceChildren(document.createTextNode(roundPrefix),element('b','',name));roundLabel.title=roundText;}
   $('classic-player-count').textContent=data.players.length;
   $('phase-label').textContent=labels[data.phase];$('game-status').textContent=data.phase;
   $('artist-secret').hidden=!(isArtist()&&data.phase==='drawing');
@@ -479,15 +484,39 @@ function renderRoom(data) {
   for(const p of data.players)if(!rosterOrder.includes(p.ship))rosterOrder.push(p.ship);
   const roster=rosterOrder.map(ship=>data.players.find(p=>p.ship===ship)).sort((a,b)=>b.score-a.score);
   const nextRoster=JSON.stringify([document.body.dataset.theme,data.phase,roster,data.players[0]?.ship]);
-  if(rosterSignature!==nextRoster){rosterSignature=nextRoster;$('players').replaceChildren(...roster.map(p=>{
-    const li=element('li',[(p.ship===SELF?'me':''),(data.phase==='drawing'&&p.solved?'solved':'')].filter(Boolean).join(' '));li.dataset.ship=p.ship;
-    const portrait=element('div','player-avatar');portrait.setAttribute('aria-hidden','true');portrait.append(createCharacter(viewAvatar(p)));
-    const label=element('div','player-name',p.name||p.ship);if(p.team){const team=element('span','player-team',p.team);team.title='Team '+p.team;label.append(team);}label.title=p.ship;li.tabIndex=0;li.setAttribute('role','button');li.setAttribute('aria-label',`Inspect ${p.name||p.ship}`);li.onclick=()=>inspectPlayer(p);li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectPlayer(p);}};
-    const score=element('span','player-score',`${p.score} Points`);
-    const marker=element('span','player-drawing-marker');
-    if(data.phase==='drawing'&&p.ship===data.players[0]?.ship){const pencil=element('img','artist-pencil');pencil.src=PENCIL_URL;pencil.alt='Drawing';pencil.title='Currently drawing';marker.append(pencil);}
-    li.append(portrait,label,score,marker);return li;
-  }));
+  // Keep decoded portrait layers and unchanged rows attached across room updates.
+  if(rosterSignature!==nextRoster){
+    rosterSignature=nextRoster;
+    const holder=$('players'),existing=new Map([...holder.children].map(row=>[row.dataset.ship,row])),wanted=new Set(roster.map(p=>p.ship));
+    for(const row of [...holder.children])if(!wanted.has(row.dataset.ship))row.remove();
+    let cursor=holder.firstElementChild;
+    for(const p of roster){
+      let row=existing.get(p.ship);
+      if(!row){
+        row=element('li');row.dataset.ship=p.ship;row.tabIndex=0;row.setAttribute('role','button');
+        const portrait=element('div','player-avatar');portrait.setAttribute('aria-hidden','true');
+        row.append(portrait,element('div','player-name'),element('span','player-score'),element('span','player-drawing-marker'));
+        row.onclick=()=>inspectPlayer(row.player);row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectPlayer(row.player);}};
+      }
+      row.player=p;
+      const classes=[p.ship===SELF?'me':'',data.phase==='drawing'&&p.solved?'solved':''].filter(Boolean).join(' ');
+      if(row.className!==classes)row.className=classes;
+      updatePlayerPortrait(row,p);
+      const label=row.querySelector('.player-name'),name=p.name||p.ship,nameKey=JSON.stringify([name,p.team||'']);
+      if(label.dataset.nameKey!==nameKey){
+        label.dataset.nameKey=nameKey;label.replaceChildren(document.createTextNode(name));label.title=p.ship;
+        if(p.team){const team=element('span','player-team',p.team);team.title='Team '+p.team;label.append(team);}
+        row.setAttribute('aria-label',`Inspect ${name}`);
+      }
+      const score=row.querySelector('.player-score'),points=`${p.score} Points`;
+      if(score.textContent!==points)score.textContent=points;
+      const marker=row.querySelector('.player-drawing-marker'),drawingNow=data.phase==='drawing'&&p.ship===data.players[0]?.ship;
+      if(marker.dataset.drawing!==String(drawingNow)){
+        marker.dataset.drawing=String(drawingNow);marker.replaceChildren();
+        if(drawingNow){const pencil=element('img','artist-pencil');pencil.src=PENCIL_URL;pencil.alt='Drawing';pencil.title='Currently drawing';marker.append(pencil);}
+      }
+      if(row===cursor)cursor=cursor.nextElementSibling;else holder.insertBefore(row,cursor);
+    }
   }
   drawing.render(data.lines,`${host}/${roomId}/${data.token}`,data.ownActions);rememberRoom(data.title);void social?.presence({host,room:roomId,title:data.title});roomAdmin?.render(data);
   const waiting=['waiting','finished'].includes(data.phase)&&!data.celebrating;
@@ -522,7 +551,9 @@ function renderRoom(data) {
   $('round-controls').dataset.done=String(solved);
   if(changedTurn){roomDrafts.game='';if(selectedChat==='game')$('guess').value='';}
   const doneDrawing=before?.players[0]?.ship===SELF&&before.phase==='drawing'&&(data.players[0]?.ship!==SELF||data.phase!=='drawing');
-  updateDial();requestAnimationFrame(()=>{fitCanvas();if(doneDrawing||changedTurn&&data.phase==='drawing'&&!isArtist())focusGuess();});
+  updateDial();
+  if(changedTurn||before?.phase!==data.phase||toolsWereHidden!==$('tools').hidden)requestAnimationFrame(fitCanvas);
+  if(doneDrawing||changedTurn&&data.phase==='drawing'&&!isArtist())requestAnimationFrame(focusGuess);
 }
 function renderMessages(id,messages){
   const signature=JSON.stringify(messages);if(messageSignatures.get(id)===signature)return;messageSignatures.set(id,signature);
@@ -692,7 +723,7 @@ characterReady=(async()=>{
   }catch{}
 })();
 installClassicScrollbars();
-const preferences=createSettings({notify:toast,onSocialOpen:connectPage?null:()=>void sketchbook?.refreshMine(),onNameChange:async name=>{await UrSketchStore.rename(name);rememberProfile(name);$('player-name').value=name;if(state&&host!==SELF)await api.poke(state.profileUpdates?'rename':'heartbeat',{name});await UrSketchStore.flush();},onResetDrawing:()=>drawing?.resetTools(),onStrokeWidth:value=>drawing?.setWidth(value),onChange:prefs=>{drawing?.configure(prefs);if(lastTheme!==prefs.theme){drawing?.resetView();lastTheme=prefs.theme;for(const row of $('players').children){const player=state?.players.find(p=>p.ship===row.dataset.ship);if(player)row.querySelector('.player-avatar')?.replaceChildren(createCharacter(viewAvatar(player)));}rosterSignature='';}gameAudio?.settings();syncThemeLayout();requestAnimationFrame(fitCanvas);}});
+const preferences=createSettings({notify:toast,onSocialOpen:connectPage?null:()=>void sketchbook?.refreshMine(),onNameChange:async name=>{await UrSketchStore.rename(name);rememberProfile(name);$('player-name').value=name;if(state&&host!==SELF)await api.poke(state.profileUpdates?'rename':'heartbeat',{name});await UrSketchStore.flush();},onResetDrawing:()=>drawing?.resetTools(),onStrokeWidth:value=>drawing?.setWidth(value),onChange:prefs=>{drawing?.configure(prefs);if(lastTheme!==prefs.theme){drawing?.resetView();lastTheme=prefs.theme;for(const row of $('players').children){const player=state?.players.find(p=>p.ship===row.dataset.ship);if(player)updatePlayerPortrait(row,player);}rosterSignature='';}gameAudio?.settings();syncThemeLayout();requestAnimationFrame(fitCanvas);}});
 if(!connectPage){gameAudio=createGameAudio({urls:URSKETCH_CUE_URLS,getPrefs:()=>preferences.values,notify:toast});gameAudio.park();}
 if(!connectPage)finale=createFinale({surface:$('canvas').parentElement,layer:$('game-finale'),getAudio:()=>gameAudio,getPrefs:()=>preferences.values,onEnd:()=>{if(state?.phase==='finished'){state={...state,celebrating:false,remainingMs:0,seconds:0};renderRoom(state);}}});
 roomAdmin=createRoomAdmin({getState:()=>state,perform:(action,data)=>api.poke(action,data),notify:toast});

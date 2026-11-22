@@ -80,6 +80,8 @@ body.extra-theme:is(.browsing,.playing){background-attachment:scroll}
 body.playing[data-theme=blingee]::before{animation:none;filter:none;opacity:.7}
 body.playing.extra-theme :is(.classic-scroll-shell,.studio){box-shadow:none}
 body.playing :is(#players,#messages,#chat-messages){contain:layout paint}
+/* Bound clock repainting to its own small, fixed-size surface. */
+#timer-dial{contain:layout paint}
 body.playing[data-layout=classic][data-mobile=true]{height:100dvh;overflow:hidden}
 body.playing[data-layout=classic][data-mobile=true] header{height:58px}
 body.playing[data-layout=classic][data-mobile=true] main{padding:2px 5px 5px;min-height:0}
