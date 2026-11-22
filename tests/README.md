@@ -656,3 +656,38 @@ return/reopen, and desktop/mobile fit. Native `ursketch-studio-rules` checks
 local-only reads/writes, prompts, author undo and reload. Native
 `ursketch-local-gallery-rules` verifies local saves never migrate to the central
 image host or public PNG store, including after reload.
+
+
+Free Draw refinements (unreleased):
+
+- `drawing-resolution.cjs`: real 5000×2500 vector rasterization, comparison with
+  a stretched raster, exact fill/resize/undo replay, unchanged wire format and
+  ordinary-room pixels.
+- `modes-and-solo.cjs`: complete built client, plain-text disclosure, matched
+  palette heights/insets, text prompt/regenerate, privacy controls, public mode
+  listing, local captures, editable saved vectors, expiry, Admin tab gating,
+  desktop/mobile fit and transitions back to multiplayer.
+- `free-draw-sharing.cjs`: Invite placement, inbox/dot, shared canvas join,
+  Free Draw presence, owner-only visibility, host-confirmed acknowledgments and
+  hidden private join shortcuts. All network delivery is mocked.
+- Native `ursketch-studio-rules`: private/public access, authenticated invitations,
+  guest drawing and author-only undo, duplicate submissions, prompt preservation,
+  editable restore/session revocation, reload/legacy migration, actual Behn expiry,
+  friendship policy, and source-authenticated directory records with TTL pruning.
+  Run only on `%ursketch-check`; returned cards are never executed.
+
+Native simulation and mocked browser delivery do not replace a multi-ship Ames
+play test after publication.
+
+Friends Only browser discovery is covered by the full-client mode test: live
+player count, removal on Private, and removal after friendship ends. Native
+studio rules check metadata contains no vectors/prompt and private rooms return
+no listing. Existing invitation and social-presence checks also pass.
+
+
+Unveil: `tests/unveil.cjs` checks actual 25-cell mean RGB, obscured/full canvas
+rendering, timer labels, four admin options, hidden hints and ticking limited
+to the final ten seconds before reveal. `ursketch-unveil-rules` simulates the
+real host through v19 migration, early guesses, authenticated drawing, filtered
+guest snapshots, timed reveal, correct guesses, fixed 20-second expiry and the
+three-second artwork hold. Hint regressions verify 10/8/6/4 artist rewards.

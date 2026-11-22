@@ -149,7 +149,7 @@
   ?.  ?&(?=(%waiting phase.r) started.r (gte (lent players.r) 2))  r
   ?^  outcome.r  (new-game r now)
   ?:  ?&(!=(answer.r '') (gth (lent recent.r) 0) ?=(^ order.r) =(i.order.r who:(head players.r)))
-    r(phase %drawing, deadline (add now (mul seconds.settings.r ~s1)))
+    r(phase %drawing, deadline (add now (mul (round-seconds r) ~s1)))
   (choose r now)
 ++  winners
   |=  ps=(list player)
@@ -159,7 +159,7 @@
 ++  hint
   |=  [r=room now=@da]
   ^-  room
-  ?>  ?&(?=(%drawing phase.r) (lth hints.r 3))
+  ?>  ?&(!(unveil r) ?=(%drawing phase.r) (lth hints.r 3))
   ?>  ?&(=(solves.r 0) !(lien players.r |=(p=player solved.p)))
   =.  r  r(hints +(hints.r))
   ?:  =(hints.r 1)  r
@@ -335,12 +335,20 @@
   %+  lien  (gulf 0 (sub small span))
   |=  offset=@ud
   ?=(^ (find (scag span (slag offset short)) long))
+++  unveil
+  |=(r=room =(difficulty.settings.r 'unveil'))
+++  veiled
+  |=  [r=room now=@da]
+  ^-  ?
+  ?&((unveil r) ?=(%drawing phase.r) (gth deadline.r (add now ~s20)))
+++  round-seconds
+  |=(r=room (add seconds.settings.r ?:((unveil r) 20 0)))
 ++  finish-window
   |=  [r=room solver=@p now=@da]
   ^-  room
   =/  first=?  =(solves.r 0)
   =.  r  (award r solver)
-  ?:(first r(deadline (add now ~s20), finish-clock %.y) r)
+  ?:((unveil r) r ?:(first r(deadline (add now ~s20), finish-clock %.y) r))
 ++  guess-points
   |=  previous=@ud
   ^-  @ud
@@ -348,7 +356,7 @@
 ++  drawer-points
   |=  [previous=@ud hints=@ud]
   ^-  @ud
-  ?:(=(0 previous) ?:(=(hints 0) 10 (sub 6 (min hints 3))) 1)
+  ?:(=(0 previous) (sub 10 (mul 2 (min hints 3))) 1)
 ++  award
   |=  [r=room solver=@p]
   ^-  room
@@ -394,7 +402,7 @@
   |=  [r=room word=@t now=@da]
   ^-  room
   =/  history=(list @t)  [word recent.r]
-  r(phase %drawing, answer word, choices ~, lines ~, token +(token.r), deadline (add now (mul seconds.settings.r ~s1)), hints 0, revealed ~, solves 0, solvers ~, outcome ~, started %.y, recent (scag 100 history), finish-clock %.n, absent (~(run by absent.r) |=(p=player p(solved %.n))), order (rotate-order order.r who:(head players.r)), artist who:(head players.r))
+  r(phase %drawing, answer word, choices ~, lines ~, token +(token.r), deadline (add now (mul (round-seconds r) ~s1)), hints 0, revealed ~, solves 0, solvers ~, outcome ~, started %.y, recent (scag 100 history), finish-clock %.n, absent (~(run by absent.r) |=(p=player p(solved %.n))), order (rotate-order order.r who:(head players.r)), artist who:(head players.r))
 ++  reveal
   |=  [r=room now=@da]
   ^-  room

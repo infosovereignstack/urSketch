@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.42.1 is published from `~dister-dozzod-sarhut`.
+urSketch 0.43.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -972,3 +972,61 @@ Leaving Solo clears its temporary roster and logs before the multiplayer keyed
 renderer runs. Log signatures reset at the lobby boundary. The full built-client
 regression now leaves solo, reopens it, then joins a simulated multiplayer room
 and verifies both complete score rows and clean logs.
+
+
+### 0.43.0 — Free Draw refinement and sharing
+
+Users & Chat uses plain text and a chevron, with a collapsed, non-destructive
+overlay. Free Draw renders vectors into a display-density canvas (bounded to
+16 million pixels); the canonical command grid and flood-fill decisions stay
+1000×700 for wire compatibility. Ordinary game-room rendering is unchanged.
+The default toolbar has equal top/left canvas insets. Stroke, color and Save
+palettes are 48px high. Custom arrangements remain honored. Generated prompts
+are text, with a separate circular regenerate control.
+
+`%ursketch-studio` owns Free Draw sessions. An owner heartbeat keeps a canvas
+alive; leaving or closing the page permits rejoining for 120 seconds. Behn
+expires the vectors, prompt, membership and invitations after this interval,
+even when the browser is closed. Saved captures remain in the artist's local
+Gallery library. “Free Draw with this” imports their editable commands into a
+new private session without altering the saved drawing.
+
+Access defaults to Private. Host-issued invitations admit specific ships;
+Friends Only also checks mutual Pals records on the host, and Public admits
+viewers through the shared Free Draw directory. The directory is on the existing
+social coordinator; it holds expiring metadata, never drawing vectors. Friend
+status reads “Free Draw,” and the owner can Invite from the Friends menu. Guests
+receive a persistent invitation notification. Remote actions wait for the host's
+acceptance, and undo is restricted to the issuing artist's actions. Changing
+access or replacing a canvas invalidates unauthorized watches. Legacy private
+studio state migrates without losing its vectors.
+
+Admin Panel is hidden from non-admins unless their ship owns rooms; keyboard
+tab navigation skips hidden categories. These changes ship with Unveil in 0.43.0.
+
+Friends Only Free Draw canvases also appear in friends’ Free Draw server lists.
+The host exposes a separate Pals-authenticated metadata subscription (room name,
+count and expiry, without prompts or vectors). Switching to Private, expiry,
+or losing the friendship removes the listing. Friends Only rooms remain outside
+the public directory.
+
+
+### 0.43.0 — Unveil
+
+Create Room on the Unveil tab makes an Unveil room on your own ship. Admins
+choose a 30-, 60-, 120- (default) or 180-second drawing period. The artist sees
+the full canvas while guessers receive only a 5×5 average-RGB mosaic. The host
+withholds drawing vectors and the answer from guessers until the drawing period
+ends; the last ten seconds play the existing ticking cue. Guesses entered early
+remain ordinary guesses with no score, close-guess cue or automatic later award.
+
+The reveal begins a fixed 20-second guessing window. A correct guess does not
+extend it, and all-correct guesses do not shorten it. The usual three-second
+artwork hold follows, then the next round. Hints are unavailable in Unveil.
+urSketch hints now deduct two artist points each: first-solve rewards are
+10 / 8 / 6 / 4 for zero through three hints; additional guessers still add one.
+
+State v20 preserves all v19 rooms, settings, profiles, artwork, scores, logs,
+admin grants and feedback queues, and adds a bounded per-room mosaic cache.
+Room mode uses the previously retired internal difficulty marker; word-list
+selection remains independent and does not change a room's mode.

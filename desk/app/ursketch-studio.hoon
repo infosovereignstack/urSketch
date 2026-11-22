@@ -1,52 +1,283 @@
-::  A private, ship-local solo canvas. No remote rooms, clocks, or publication.
-/+  *ursketch-types, ursketch-wire, ursketch-game, ursketch-words
-|%
-+$  state-0  [%0 lines=(list line) prompt=@t revision=@ud recent=(list @t)]
---
-=|  state-0
-=*  state  -
+::  Host-owned Free Draw sessions, with private invitations and authenticated peers.
+/+  *ursketch-types, ursketch-wire, ursketch-game, ursketch-words, st=ursketch-studio, *ursketch-social-config
+=+  initial=empty:st
+=|  s=state:st
+=.  s  initial
 ^-  agent:gall
+=<
 |_  =bowl:gall
-+*  this  .
-++  on-init  [~ this]
-++  on-save  !>(state)
-++  on-load
-  |=  old=vase
-  [~ this(state !<(state-0 old))]
-++  on-poke
-  |=  [=mark =vase]
-  ?>  ?&(=(our.bowl src.bowl) =(mark %json))
-  =/  j=json  !<(json vase)
-  ?>  ?=(%o -.j)
-  =/  action=@t  (so:dejs:format (need (~(get by p.j) 'action')))
-  =.  state
-    ?+  action  !!
-      %draw
-        =/  raw=json  (need (~(get by p.j) 'lines'))
-        ?>  ?=(%a -.raw)
-        ?>  ?&((gth (lent p.raw) 0) (lte (lent p.raw) 80) (lte (add (lent lines) (lent p.raw)) 12.000))
-        state(lines (welp lines (turn p.raw decode:ursketch-wire)))
-      %undo
-        =/  target=(unit json)  (~(get by p.j) 'undoAction')
-        =/  last=(unit line)  ?~(lines ~ `(head (flop lines)))
-        ?~  last  state
-        =/  key=@t  ?~(target (action-key:ursketch-game id.u.last) (so:dejs:format u.target))
-        state(lines (skip lines |=(l=line =((action-key:ursketch-game id.l) key))))
-      %prompt
-        =/  bank=(list @t)  default:ursketch-words
-        ?>  (gth (lent bank) 0)
-        =/  index=@ud  (mod (mug [now.bowl revision]) (lent bank))
-        state(prompt (snag index bank))
+  +*  this  .
+      cor  ~(. +> bowl)
+  ++  on-init
+    [(welp ?:((gth until.s now.bowl) ~[expiry-card:cor] ~) ?:(=(our.bowl coordinator) ~[directory-timer:cor] ~)) this]
+  ++  on-save  !>(s)
+  ++  on-load
+    |=  old=vase
+    =/  current=(unit state:st)  (mole |.(!<(state:st old)))
+    =.  s
+      ?^  current  u.current
+      =/  previous=old-state:st  !<(old-state:st old)
+      =/  base=state:st  empty:st
+      base(lines lines.previous, prompt prompt.previous, revision revision.previous, recent recent.previous)
+    =.  s  ?:((expired:st s now.bowl) (reset:st s) s)
+    on-init
+  ++  on-poke
+    |=  [=mark =vase]
+    ?>  =(mark %json)
+    =/  message=json  !<(json vase)
+    =/  action=@t  (text:cor message 'action')
+    =^  cards  s  (poke:cor message)
+    =/  listing-change=?  (lien `(list @t)`~['open' 'join' 'leave' 'heartbeat' 'visibility' 'import'] |=(v=@t =(v action)))
+    [(welp cards ?:(listing-change listings:cor ~)) this]
+  ++  on-watch
+    |=  =path
+    ?:  ?=([%proxy @ *] path)
+      ?>  =(src.bowl our.bowl)
+      [~[[%pass path %agent [(slav %p i.t.path) %ursketch-studio] %watch t.t.path]] this]
+    ?:  ?=([%listing @ ~] path)
+      ?>  =((slav %p i.t.path) src.bowl)
+      ?>  ?|(=(src.bowl our.bowl) (friend:cor src.bowl))
+      [~[[%give %fact ~[path] %json !>(listing:cor)]] this]
+    ?:  =(path /directory)
+      ?>  =(our.bowl coordinator)
+      [~[directory-card:cor] this]
+    ?:  ?|(=(path /events) =(path /invitations))
+      ?>  =(src.bowl our.bowl)
+      [~[[%give %fact ~[path] %json !>((obj:cor ~[['kind' s+'studio-invitations'] ['entries' a+(turn ~(tap by incoming.s) |=([who=@p j=json] j))]]))]] this]
+    ?:  =(path /studio)
+      ?>  =(src.bowl our.bowl)
+      [~[[%give %fact ~[path] %json !>(view:cor)]] this]
+    ?>  ?=([%studio @ @ ~] path)
+    ?>  ?&(=((slav %p i.t.path) src.bowl) =((slav %ud i.t.t.path) session.s) (admitted:cor src.bowl))
+    [~[[%give %fact ~[path] %json !>(view:cor)]] this]
+  ++  on-leave
+    |=  =path
+    ?.  ?=([%proxy @ *] path)  [~ this]
+    ?:  (lien ~(tap by sup.bowl) |=([duct who=ship p=(list @ta)] =(p path)))  [~ this]
+    [~[[%pass path %agent [(slav %p i.t.path) %ursketch-studio] %leave ~]] this]
+  ++  on-peek  |=(path ~)
+  ++  on-agent
+    |=  [=wire =sign:agent:gall]
+    ?:  ?=([%command @ @ ~] wire)
+      ?.  ?=(%poke-ack -.sign)  [~ this]
+      [~[[%give %fact ~[/events] %json !>((obj:cor ~[['kind' s+'studio-ack'] ['request' s+i.t.wire] ['ok' b+?=(~ p.sign)]]))]] this]
+    ?.  ?=([%proxy @ *] wire)  [~ this]
+    ?+  -.sign  [~ this]
+      %fact  [~[[%give %fact ~[wire] %json !>(!<(json q.cage.sign))]] this]
+      %kick  [~[[%give %kick ~[wire] ~]] this]
+      %watch-ack  ?~(p.sign [~ this] [~[[%give %kick ~[wire] ~]] this])
     ==
-  =.  revision  +(revision)
-  [~[[%give %fact ~[/studio] %json !>([%o (~(gas by *(map @t json)) ~[['kind' s+'solo'] ['revision' n+(scot %ud revision)] ['prompt' s+prompt] ['lines' a+(turn lines pack:ursketch-wire)]])])]] this]
-++  on-watch
-  |=  =path
-  ?>  ?&(=(our.bowl src.bowl) =(path /studio))
-  [~[[%give %fact ~[path] %json !>([%o (~(gas by *(map @t json)) ~[['kind' s+'solo'] ['revision' n+(scot %ud revision)] ['prompt' s+prompt] ['lines' a+(turn lines pack:ursketch-wire)]])])]] this]
-++  on-leave  |=(path [~ this])
-++  on-peek  |=(path ~)
-++  on-agent  |=([wire sign:agent:gall] [~ this])
-++  on-arvo  |=([wire sign-arvo] [~ this])
-++  on-fail  |=([term tang] [~ this])
+  ++  on-arvo
+    |=  [=wire =sign-arvo]
+    ?.  ?=([%behn %wake *] sign-arvo)  [~ this]
+    ?:  ?=([%expire @ @ ~] wire)
+      ?.  ?&(=((slav %ud i.t.wire) session.s) =((slav %da i.t.t.wire) until.s) (expired:st s now.bowl))  [~ this]
+      =.  s  (reset:st s)
+      [(welp publish:cor (snoc listings:cor advertise:cor)) this]
+    ?.  ?&(?=([%directory-tick *] wire) =(our.bowl coordinator))  [~ this]
+    =.  s  s(directory live-directory:cor)
+    [~[directory-card:cor directory-timer:cor] this]
+  ++  on-fail  |=([term tang] [~ this])
+--
+|_  =bowl:gall
+++  obj
+  |=  pairs=(list [@t json])
+  ^-  json
+  [%o (~(gas by *(map @t json)) pairs)]
+++  text
+  |=  [j=json k=@t]
+  ^-  @t
+  ?>  ?=(%o -.j)
+  (so:dejs:format (need (~(get by p.j) k)))
+++  field
+  |=  [j=json k=@t]
+  ^-  json
+  ?>  ?=(%o -.j)
+  (~(gut by p.j) k ~)
+++  number
+  |=  [j=json k=@t]
+  ^-  @ud
+  (ni:dejs:format (field j k))
+++  numb
+  |=  n=@ud
+  ^-  json
+  (numb:enjs:format n)
+++  friend
+  |=  who=@p
+  ^-  ?
+  ?.  .^(? %gu /[(scot %p our.bowl)]/pals/[(scot %da now.bowl)]/$)  %.n
+  =/  records=pals-records:st  .^(pals-records:st %gx /[(scot %p our.bowl)]/pals/[(scot %da now.bowl)]/noun)
+  ?&((~(has by outgoing.records) who) (~(has in incoming.records) who))
+++  permitted
+  |=  who=@p
+  ^-  ?
+  (allowed:st s our.bowl who ?:(=(access.s 'friends') (friend who) %.n))
+++  admitted
+  |=  who=@p
+  ^-  ?
+  ?.  ?&(!(expired:st s now.bowl) (permitted who))  %.n
+  =/  member=(unit peer:st)  (~(get by members.s) who)
+  ?~  member  %.n
+  active.u.member
+++  view
+  ^-  json
+  =/  peers=(list json)
+    (turn (skim ~(tap by members.s) |=([who=@p p=peer:st] (present:st p now.bowl))) |=([who=@p p=peer:st] (obj ~[['ship' s+(scot %p who)] ['name' s+name.p] ['avatar' avatar.p]])))
+  (obj ~[['kind' s+'studio'] ['host' s+(scot %p our.bowl)] ['session' (numb session.s)] ['until' (numb ?:(=(until.s ~2000.1.1) 0 (div (mul 1.000 (sub until.s ~1970.1.1)) ~s1)))] ['active' b+active.s] ['access' s+access.s] ['revision' (numb revision.s)] ['prompt' s+prompt.s] ['players' a+peers] ['lines' a+(turn lines.s pack:ursketch-wire)] ['authors' (obj (turn ~(tap by authors.s) |=([key=@t who=@p] [key s+(scot %p who)])))]])
+::  Friends discover metadata directly from the host, never via the public directory.
+++  listing
+  ^-  json
+  =/  owner=(unit peer:st)  (~(get by members.s) our.bowl)
+  =/  label=@t  ?~(owner (scot %p our.bowl) name.u.owner)
+  =/  room=json
+    ?.  ?&(=(access.s 'friends') (gth until.s now.bowl))  ~
+    (obj ~[['id' s+'free-draw'] ['host' s+(scot %p our.bowl)] ['title' s+(cat 3 'Free Draw by ' label)] ['mode' s+'free-draw'] ['access' s+'friends'] ['phase' s+'drawing'] ['session' (numb session.s)] ['count' (numb (lent (skim ~(tap by members.s) |=([who=@p p=peer:st] (present:st p now.bowl)))))] ['capacity' (numb 25)] ['expires' (numb (div (mul 1.000 (sub until.s ~1970.1.1)) ~s1))]])
+  (obj ~[['kind' s+'studio-listing'] ['room' room]])
+++  listings
+  ^-  (list card:agent:gall)
+  =/  paths=(set path)  (silt (turn ~(tap by sup.bowl) |=([duct who=ship p=path] p)))
+  %+  murn  ~(tap in paths)
+  |=  p=path
+  ?.  ?=([%listing @ ~] p)  ~
+  =/  who=@p  (slav %p i.t.p)
+  ?.  ?|(=(who our.bowl) (friend who))  `[%give %kick ~[p] ~]
+  `[%give %fact ~[p] %json !>(listing)]
+++  publish
+  ^-  (list card:agent:gall)
+  =/  paths=(set path)  (silt (turn ~(tap by sup.bowl) |=([duct who=ship p=path] p)))
+  %+  murn  ~(tap in paths)
+  |=  p=path
+  ?:  =(p /studio)  `[%give %fact ~[p] %json !>(view)]
+  ?.  ?=([%studio @ @ ~] p)  ~
+  ?:  ?&(=((slav %ud i.t.t.p) session.s) (admitted (slav %p i.t.p)))  `[%give %fact ~[p] %json !>(view)]
+  `[%give %kick ~[p] ~]
+++  expiry-card
+  ^-  card:agent:gall
+  [%pass /expire/[(scot %ud session.s)]/[(scot %da until.s)] %arvo %b %wait until.s]
+++  advertise
+  ^-  card:agent:gall
+  =/  owner=(unit peer:st)  (~(get by members.s) our.bowl)
+  =/  label=@t  ?~(owner (scot %p our.bowl) name.u.owner)
+  [%pass /advertise %agent [coordinator %ursketch-studio] %poke %json !>((obj ~[['action' s+'advertise'] ['public' b+?&(=(access.s 'public') (gth until.s now.bowl))] ['title' s+(cat 3 'Free Draw by ' label)] ['session' (numb session.s)] ['count' (numb (lent (skim ~(tap by members.s) |=([who=@p p=peer:st] (present:st p now.bowl)))))]]))]
+++  live-directory
+  ^-  (map @p json)
+  (~(gas by *(map @p json)) (skim ~(tap by directory.s) |=([who=@p j=json] (gth (number j 'expires') (div (mul 1.000 (sub now.bowl ~1970.1.1)) ~s1)))))
+++  directory-card
+  ^-  card:agent:gall
+  [%give %fact ~[/directory] %json !>((obj ~[['kind' s+'studio-directory'] ['rooms' a+(turn ~(tap by live-directory) |=([who=@p j=json] j))]]))]
+++  directory-timer
+  ^-  card:agent:gall
+  [%pass /directory-tick %arvo %b %wait (add now.bowl ~s30)]
+++  poke
+  |=  j=json
+  ^-  (quip card:agent:gall state:st)
+  ?>  ?=(%o -.j)
+  =/  action=@t  (text j 'action')
+  ?:  =(action 'advertise')
+    ?>  =(our.bowl coordinator)
+    =.  s  s(directory live-directory)
+    =/  visible=?  (bo:dejs:format (field j 'public'))
+    ?.  visible
+      =.  s  s(directory (~(del by directory.s) src.bowl))
+      [~[directory-card] s]
+    ?>  (lte (met 3 (text j 'title')) 144)
+    ?>  ?|((~(has by directory.s) src.bowl) (lth ~(wyt by directory.s) 4.096))
+    =/  record=json  (obj ~[['host' s+(scot %p src.bowl)] ['id' s+'free-draw'] ['title' (field j 'title')] ['session' (field j 'session')] ['mode' s+'free-draw'] ['phase' s+'drawing'] ['count' (field j 'count')] ['capacity' (numb 25)] ['expires' (numb (div (mul 1.000 (sub (add now.bowl ~m3) ~1970.1.1)) ~s1))]])
+    =.  s  s(directory (~(put by directory.s) src.bowl record))
+    [~[directory-card] s]
+  ?:  =(action 'invitation')
+    ?>  =((text j 'host') (scot %p src.bowl))
+    ?>  ?&((lte (met 3 (text j 'name')) 96) (lte ~(wyt by incoming.s) 512))
+    =.  s  s(incoming (~(put by incoming.s) src.bowl j))
+    [~[[%give %fact ~[/invitations] %json !>((obj ~[['kind' s+'studio-invitations'] ['entries' a+(turn ~(tap by incoming.s) |=([who=@p v=json] v))]]))]] s]
+  ?:  =(action 'dismiss-invite')
+    ?>  =(src.bowl our.bowl)
+    =.  s  s(incoming (~(del by incoming.s) (slav %p (text j 'ship'))))
+    [~[[%give %fact ~[/invitations] %json !>((obj ~[['kind' s+'studio-invitations'] ['entries' a+(turn ~(tap by incoming.s) |=([who=@p v=json] v))]]))]] s]
+  =/  target=@p  (slav %p (text j 'host'))
+  ?:  !=(target our.bowl)
+    ?>  =(src.bowl our.bowl)
+    =/  request=@t  (text j 'request')
+    ?>  ?&((lte (met 3 request) 80) (gth (met 3 request) 0))
+    [~[[%pass /command/[request]/[(scot %p target)] %agent [target %ursketch-studio] %poke %json !>(j)]] s]
+  =.  s  ?:((expired:st s now.bowl) (reset:st s) s)
+  ?:  ?|(=(action 'open') =(action 'join'))
+    ?:  =(src.bowl our.bowl)
+      =.  s  s(active %.y, until (add now.bowl ~m2))
+      =.  s  s(members (~(put by members.s) src.bowl [(text j 'name') (field j 'avatar') %.y now.bowl now.bowl]))
+      [(welp publish ~[expiry-card advertise]) s]
+    ?>  ?&((gth until.s now.bowl) =((number j 'session') session.s) (permitted src.bowl) ?|((~(has by members.s) src.bowl) (lth (lent (skim ~(tap by members.s) |=([who=@p p=peer:st] (present:st p now.bowl)))) 25)))
+    =/  name=@t  (text j 'name')
+    ?>  ?&((gth (met 3 name) 0) (lte (met 3 name) 96) (lte (met 3 (en:json:html (field j 'avatar'))) 4.096))
+    =.  s  s(members (~(put by members.s) src.bowl [name (field j 'avatar') %.y now.bowl now.bowl]))
+    [(snoc publish advertise) s]
+  ?>  ?&((admitted src.bowl) =((number j 'session') session.s))
+  ?:  =(action 'heartbeat')
+    =/  member=peer:st  (~(got by members.s) src.bowl)
+    =.  s  s(members (~(put by members.s) src.bowl member(seen now.bowl)))
+    =.  s  ?:(=(src.bowl our.bowl) s(until (add now.bowl ~m2)) s)
+    [(welp publish (welp ?:(=(src.bowl our.bowl) ~[expiry-card] ~) ~[advertise])) s]
+  ?:  =(action 'leave')
+    =/  member=peer:st  (~(got by members.s) src.bowl)
+    =.  s  s(members (~(put by members.s) src.bowl member(active %.n, seen now.bowl)))
+    =.  s  ?:(=(src.bowl our.bowl) s(active %.n, until (add now.bowl ~m2)) s)
+    [(welp publish (welp ?:(=(src.bowl our.bowl) ~[expiry-card] ~) ~[advertise])) s]
+  ?:  =(action 'invite')
+    ?>  =(src.bowl our.bowl)
+    =/  who=@p  (slav %p (text j 'ship'))
+    =.  s  s(invited (~(put in invited.s) who))
+    =/  owner=peer:st  (~(got by members.s) our.bowl)
+    [~[[%pass /invite/[(scot %p who)] %agent [who %ursketch-studio] %poke %json !>((obj ~[['action' s+'invitation'] ['host' s+(scot %p our.bowl)] ['name' s+name.owner] ['session' (numb session.s)]]))]] s]
+  ?:  =(action 'visibility')
+    ?>  =(src.bowl our.bowl)
+    =/  access=@t  (text j 'access')
+    ?>  (lien `(list @t)`~['private' 'friends' 'public'] |=(v=@t =(v access)))
+    =.  s  s(access access)
+    [(snoc publish advertise) s]
+  ?:  =(action 'import')
+    ?>  =(src.bowl our.bowl)
+    =/  raw=json  (field j 'lines')
+    ?>  ?=(%a -.raw)
+    ?>  (lte (lent p.raw) 12.000)
+    =.  s  s(lines (turn p.raw decode:ursketch-wire), prompt (text j 'prompt'), revision +(revision.s), access 'private', invited ~, members (~(put by *(map @p peer:st)) our.bowl (~(got by members.s) our.bowl)), session +(session.s), authors (~(gas by *(map @t @p)) (turn (turn p.raw decode:ursketch-wire) |=(l=line [(action-key:ursketch-game id.l) our.bowl]))))
+    [(welp publish ~[expiry-card advertise]) s]
+  ?:  =(action 'prompt')
+    =/  bank=(list @t)  default:ursketch-words
+    ?>  (gth (lent bank) 0)
+    =/  index=@ud  (mod (mug [now.bowl revision.s]) (lent bank))
+    =.  s  s(prompt (snag index bank), revision +(revision.s))
+    [publish s]
+  ?:  =(action 'chat')
+    =/  message=@t  (text j 'text')
+    ?>  ?&((gth (met 3 message) 0) (lte (met 3 message) 240))
+    =/  member=peer:st  (~(got by members.s) src.bowl)
+    =/  paths=(list path)  (skim (turn ~(tap by sup.bowl) |=([duct who=ship p=path] p)) |=(p=path ?|(=(p /studio) ?&(?=([%studio @ @ ~] p) =((slav %ud i.t.t.p) session.s) (admitted (slav %p i.t.p))))))
+    [~[[%give %fact paths %json !>((obj ~[['kind' s+'studio-chat'] ['name' s+name.member] ['text' s+message] ['ship' s+(scot %p src.bowl)]]))]] s]
+  ?:  =(action 'undo')
+    =/  key=@t  (text j 'undoAction')
+    ?>  =(`src.bowl (~(get by authors.s) key))
+    =.  s  s(lines (skip lines.s |=(l=line =((action-key:ursketch-game id.l) key))), authors (~(del by authors.s) key), revision +(revision.s))
+    [publish s]
+  ?>  =(action 'draw')
+  =/  raw=json  (field j 'lines')
+  ?>  ?=(%a -.raw)
+  ?>  ?&((gth (lent p.raw) 0) (lte (lent p.raw) 80) (lte (add (lent lines.s) (lent p.raw)) 12.000))
+  =/  batch=(list line)  (turn p.raw decode:ursketch-wire)
+  =/  authors=(map @t @p)
+    =/  acc=(map @t @p)  authors.s
+    =/  rest=(list line)  batch
+    |-  ^-  (map @t @p)
+    ?~  rest  acc
+    =/  key=@t  (action-key:ursketch-game id.i.rest)
+    ?>  ?&(!=('' key) =(src.bowl (~(gut by acc) key src.bowl)))
+    $(rest t.rest, acc (~(put by acc) key src.bowl))
+  =/  known=(set @t)  (silt (turn lines.s |=(l=line id.l)))
+  =/  fresh=(list line)
+    =/  out=(list line)  ~
+    |-  ^-  (list line)
+    ?~  batch  (flop out)
+    ?:  (~(has in known) id.i.batch)  $(batch t.batch)
+    $(batch t.batch, known (~(put in known) id.i.batch), out [i.batch out])
+  =.  s  s(lines (welp lines.s fresh), authors authors, revision +(revision.s))
+  [publish s]
 --

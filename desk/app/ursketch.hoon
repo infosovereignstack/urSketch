@@ -22,8 +22,9 @@
 +$  state-17  [%17 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb]
 +$  state-18  [%18 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p))]
 +$  state-19  [%19 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl]
++$  state-20  [%20 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl veils=(map @t [token=@ud colors=(list @ud)])]
 --
-=|  state-19
+=|  state-20
 =*  state  -
 ^-  agent:gall
 =<
@@ -36,21 +37,25 @@
   ++  on-save  !>(state)
   ++  on-load
     |=  old=vase
+    =/  v20=(unit state-20)  (mole |.(!<(state-20 old)))
+    ?^  v20
+      =.  state  u.v20
+      on-init
     =/  v19=(unit state-19)  (mole |.(!<(state-19 old)))
     ?^  v19
-      =.  state  u.v19
+      =.  state  [%20 rooms.u.v19 proxies.u.v19 names.u.v19 leases.u.v19 global-chat.u.v19 avatars.u.v19 preferences.u.v19 extras.u.v19 revoked.u.v19 reports.u.v19 grants.u.v19 logs.u.v19 ~]
       on-init
     =/  v18=(unit state-18)  (mole |.(!<(state-18 old)))
     ?^  v18
-      =.  state  [%19 rooms.u.v18 proxies.u.v18 names.u.v18 leases.u.v18 global-chat.u.v18 avatars.u.v18 preferences.u.v18 extras.u.v18 revoked.u.v18 reports.u.v18 grants.u.v18 ~]
+      =.  state  [%20 rooms.u.v18 proxies.u.v18 names.u.v18 leases.u.v18 global-chat.u.v18 avatars.u.v18 preferences.u.v18 extras.u.v18 revoked.u.v18 reports.u.v18 grants.u.v18 ~ ~]
       on-init
     =/  v17=(unit state-17)  (mole |.(!<(state-17 old)))
     ?^  v17
-      =.  state  [%19 rooms.u.v17 proxies.u.v17 names.u.v17 leases.u.v17 global-chat.u.v17 avatars.u.v17 preferences.u.v17 extras.u.v17 revoked.u.v17 reports.u.v17 ~ ~]
+      =.  state  [%20 rooms.u.v17 proxies.u.v17 names.u.v17 leases.u.v17 global-chat.u.v17 avatars.u.v17 preferences.u.v17 extras.u.v17 revoked.u.v17 reports.u.v17 ~ ~ ~]
       on-init
     =/  v16=(unit state-16)  (mole |.(!<(state-16 old)))
     ?^  v16
-      =.  state  [%19 rooms.u.v16 proxies.u.v16 names.u.v16 leases.u.v16 global-chat.u.v16 avatars.u.v16 preferences.u.v16 extras.u.v16 revoked.u.v16 ~ ~ ~]
+      =.  state  [%20 rooms.u.v16 proxies.u.v16 names.u.v16 leases.u.v16 global-chat.u.v16 avatars.u.v16 preferences.u.v16 extras.u.v16 revoked.u.v16 ~ ~ ~ ~]
       on-init
     =/  v15=(unit state-15)  (mole |.(!<(state-15 old)))
     =/  v14=(unit state-14)  (mole |.(!<(state-14 old)))
@@ -85,7 +90,7 @@
       ?^  v1  [%15 (~(run by rooms.u.v1) migrate-room:ursketch-game) proxies.u.v1 ~ ~ ~ ~ ~ ~]
       =/  previous=state-0  !<(state-0 old)
       [%15 (~(run by rooms.previous) migrate-room:ursketch-game) ~ ~ ~ ~ ~ ~ ~]
-    =.  state  [%19 rooms.migrated proxies.migrated names.migrated leases.migrated global-chat.migrated avatars.migrated preferences.migrated extras.migrated ~ ~ ~ ~]
+    =.  state  [%20 rooms.migrated proxies.migrated names.migrated leases.migrated global-chat.migrated avatars.migrated preferences.migrated extras.migrated ~ ~ ~ ~ ~]
     =.  rooms
       (~(gas by *(map @t room)) (turn ~(tap by rooms) |=([rid=@t r=room] [rid ?:(?&((configured:ursketch-servers our.bowl rid) =(difficulty.settings.r 'easy') =(enabled.settings.r ~['easy'])) r(settings settings.r(difficulty 'default')) r)])))
     on-init
@@ -208,7 +213,7 @@
     ==
   ~[[%pass /archive-free/[rid]/[(scot %ud token.r)] %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'capture'] ['entry' entry]]))]]
 ++  init
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   =.  rooms  (provision:ursketch-servers rooms our.bowl)
   =.  rooms
     (~(gas by *(map @t room)) (turn ~(tap by rooms) |=([rid=@t r=room] [rid ?:((configured:ursketch-servers our.bowl rid) (idle:ursketch-servers r) r)])))
@@ -245,7 +250,7 @@
   (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns presence)))
 ++  poke
   |=  [=mark =vase]
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   ?+  mark  ~|('unsupported mark' !!)
     %handle-http-request
       =/  req  !<([id=@ta req=inbound-request:eyre] vase)
@@ -355,7 +360,11 @@
           =^  presence  state  (touch rid src.bowl)
           [(welp presence (snoc (publish rid) lobby-card)) state]
         ?>  (lth ~(wyt by rooms) 64)
-        =.  state  (save-room rid (fresh:ursketch-game title src.bowl))
+        =/  mode=@t  ?:((~(has by p.j) 'mode') (text j 'mode') 'ursketch')
+        ?>  ?|(=(mode 'ursketch') =(mode 'unveil'))
+        =/  fresh=room  (fresh:ursketch-game title src.bowl)
+        =.  fresh  fresh(settings settings.fresh(difficulty ?:(=(mode 'unveil') 'unveil' 'default')))
+        =.  state  (save-room rid fresh)
         =^  presence  state  (touch rid src.bowl)
         [(welp presence (snoc (publish rid) lobby-card)) state]
       =/  r=room  (~(got by rooms) rid)
@@ -408,6 +417,11 @@
         =.  grants  (~(put by grants) rid ?:(disabled granted (~(put in granted) who)))
         =.  revoked  (~(put by revoked) rid (revoke:ursketch-admins src.bowl who disabled blocked))
         [(welp presence (publish rid)) state]
+      =.  veils
+        ?.  ?&((unveil:ursketch-game r) =(src.bowl who:(head players.r)) (~(has by p.j) 'mosaic'))  veils
+        =/  cells=(list @ud)  (turn (array j 'mosaic') ni:dejs:format)
+        ?>  ?&(?=(%drawing phase.r) =(token.r (number j 'token')) =(25 (lent cells)) (levy cells |=(n=@ud (lte n 0xff.ffff))))
+        (~(put by veils) rid [token.r cells])
       ?:  =(act 'sync')
         [(welp presence ~[(stream-card rid src.bowl %.y)]) state]
       ?:  =(act 'draw')
@@ -438,7 +452,7 @@
       =/  is-drawer=?  =(src.bowl drawer)
       =/  guess-text=@t  ?:(?&(!=(act 'guess') !=(act 'chat')) '' (crip (scag ?:(=(act 'chat') 240 160) (trip (text j 'text')))))
       =/  close=?
-        ?.  ?=(%drawing phase.r)  %.n
+        ?.  ?&(?=(%drawing phase.r) !(veiled:ursketch-game r now.bowl))  %.n
         ?:  =(act 'guess')  (close-guess:ursketch-game guess-text answer.r)
         ?.  =(act 'chat')  %.n
         ?|  (correct-guess:ursketch-game guess-text answer.r)
@@ -469,7 +483,7 @@
             (undo:ursketch-game r)
           %reset-timer
             ?>  ?&(?=(%drawing phase.r) (admin-allowed rid src.bowl r))
-            r(deadline (add now.bowl (mul seconds.settings.r ~s1)), finish-clock %.n)
+            r(deadline (add now.bowl (mul (round-seconds:ursketch-game r) ~s1)), finish-clock %.n)
           %admin
             ?>  (admin-allowed rid src.bowl r)
             (configure r j)
@@ -484,12 +498,14 @@
             ?>  =(token.r (number j 'token'))
             (end-round r 'skip')
           %guess
-            ?>  ?&(?=(%drawing phase.r) !is-drawer)
+            ?>  ?&(?=(%drawing phase.r) !is-drawer (gth deadline.r now.bowl))
             ?>  =(token.r (number j 'token'))
             =/  r=room  r
             =/  p=player  (need (find-player players.r src.bowl))
             ?>  !solved.p
             =/  guess=@t  (crip (scag 160 (trip (text j 'text'))))
+            ?:  (veiled:ursketch-game r now.bowl)
+              (say:ursketch-game r (player-name src.bowl) guess 'guess')
             ?:  (correct-guess:ursketch-game guess answer.r)
               =/  first=?  =(solves.r 0)
               =/  points=@ud  (guess-points:ursketch-game solves.r)
@@ -497,12 +513,12 @@
               =.  r  (finish-window:ursketch-game r src.bowl now.bowl)
               =.  r  r(solvers (snoc solvers.r [src.bowl (player-name src.bowl) points]))
               =.  r
-                ?:  !first  r
+                ?:  ?|(!first (unveil:ursketch-game r))  r
                 (say:ursketch-game r '' 'The word has been found! The round will end in 20 seconds!' 'announcement')
               =.  r  (whisper:ursketch-game r src.bowl (rap 3 ~['You found the word: ' answer.r '!']) 'found-word')
               =.  r  (whisper:ursketch-game r src.bowl (rap 3 ~['You found ' artist '\27s word and get ' (scot %ud points) ' points!']) 'reward')
               =.  r  (log:ursketch-game r (player-name src.bowl) 'guessed the word!' 'correct' ~ `src.bowl)
-              ?:  (all-solved:ursketch-game r)  (end-round r 'all')
+              ?:  ?&(!(unveil:ursketch-game r) (all-solved:ursketch-game r))  (end-round r 'all')
               r
             ?:  close  r
             (say:ursketch-game r (player-name src.bowl) guess 'guess')
@@ -552,7 +568,7 @@
   ==
 ++  watch
   |=  =path
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   ?:  ?=([%http-response *] path)  [~ state]
   ?:  ?=([%proxy @ *] path)
     ?>  =(src.bowl our.bowl)
@@ -585,7 +601,7 @@
   [~[(view-card rid viewer)] state]
 ++  leave
   |=  =path
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   ?.  ?=([%proxy @ *] path)  [~ state]
   ?:  (lien ~(tap by sup.bowl) |=([d=duct who=ship p=(list @ta)] =(p path)))
     [~ state]
@@ -598,7 +614,7 @@
   ~
 ++  agent
   |=  [=wire =sign:agent:gall]
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   ?:  ?=([%word-feedback @ @ ~] wire)
     ?.  ?=(%poke-ack -.sign)  [~ state]
     =/  who=@p  (slav %p i.t.wire)
@@ -637,7 +653,7 @@
   [~[[%give %fact ~[/relay] %json !>(payload)]] state]
 ++  arvo
   |=  [=wire =sign-arvo]
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   ?:  ?=([%presence @ @ ~] wire)
     ?.  ?=([%behn %wake *] sign-arvo)  [~ state]
     (expire i.t.wire (slav %p i.t.t.wire))
@@ -648,6 +664,10 @@
   ?~  found  [~ state]
   =/  r=room  u.found
   ?.  =((slav %ud i.t.t.wire) token.r)  [~ state]
+  ?:  ?&((unveil:ursketch-game r) ?=(%drawing phase.r) !finish-clock.r (lte (sub deadline.r ~s20) now.bowl) (gth deadline.r now.bowl))
+    =.  r  r(finish-clock %.y)
+    =.  state  (save-room rid r)
+    [(snoc (publish-as rid %.y) (timer rid r)) state]
   ?:  (gth deadline.r now.bowl)  [~ state]
   =.  r
     ?:  ?=(%finished phase.r)  (new-game:ursketch-game r now.bowl)
@@ -661,7 +681,7 @@
   [cards state]
 ++  fail
   |=  [=term =tang]
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   ~&  tang
   [~ state]
 ++  text
@@ -683,7 +703,7 @@
   p.value
 ++  touch
   |=  [rid=@t who=@p]
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   =/  exists=?  (~(has by leases) [rid who])
   =/  until=@da  (add now.bowl ~m2)
   =.  leases  (~(put by leases) [rid who] until)
@@ -696,7 +716,7 @@
   [%pass /presence/[rid]/[(scot %p who)] %arvo %b %wait (max until (add now.bowl ~s1))]
 ++  expire
   |=  [rid=@t who=@p]
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   =/  until=(unit @da)  (~(get by leases) [rid who])
   ?~  until  [~ state]
   ?:  (gth u.until now.bowl)
@@ -733,13 +753,13 @@
   (seed:rl chat.r players.r)
 ++  save-room
   |=  [rid=@t r=room]
-  ^-  state-19
+  ^-  state-20
   (save-room-log rid r 0)
 ++  save-room-log
   |=  [rid=@t r=room minimum=@ud]
-  ^-  state-19
+  ^-  state-20
   ?:  ?&(?=(~ players.r) !(configured:ursketch-servers our.bowl rid))
-    state(rooms (~(del by rooms) rid), extras (~(del by extras) rid), revoked (~(del by revoked) rid), grants (~(del by grants) rid), logs (~(del by logs) rid))
+    state(rooms (~(del by rooms) rid), extras (~(del by extras) rid), revoked (~(del by revoked) rid), grants (~(del by grants) rid), veils (~(del by veils) rid), logs (~(del by logs) rid))
   =.  r  ?:((configured:ursketch-servers our.bowl rid) (idle:ursketch-servers r) r)
   state(rooms (~(put by rooms) rid r), extras (~(put by extras) rid (extra-for rid r)), logs (~(put by logs) rid (book-for rid r minimum)))
 ++  find-player
@@ -751,10 +771,10 @@
 ++  timer
   |=  [rid=@t r=room]
   ^-  card
-  [%pass /turn/[rid]/[(scot %ud token.r)] %arvo %b %wait deadline.r]
+  [%pass /turn/[rid]/[(scot %ud token.r)] %arvo %b %wait ?:(?&((unveil:ursketch-game r) ?=(%drawing phase.r) !finish-clock.r) (sub deadline.r ~s20) deadline.r)]
 ++  save-personal
   |=  [id=@ta url=@t body=(unit octs)]
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   ?~  body  (respond id 400 'text/plain' 'Missing preferences.')
   ?:  (gth p.u.body 65.536)  (respond id 413 'text/plain' 'Preferences are too large.')
   =/  decoded=(unit json)  (de:json:html q.u.body)
@@ -767,7 +787,7 @@
     [(welp cards reply) state]
   =/  updates=(list [key=@t value=json])  ~(tap by p.u.decoded)
   ?>  (lte (lent updates) 64)
-  |-  ^-  (quip card state-19)
+  |-  ^-  (quip card state-20)
   ?~  updates
     ?>  ?&((lte ~(wyt by preferences) 128) (lte (met 3 (en:json:html [%o preferences])) 262.144))
     (respond id 200 'application/json; charset=utf-8' (en:json:html personal-data))
@@ -779,7 +799,7 @@
   $(updates t.updates)
 ++  personal-data
   ^-  json
-  (obj ~[['ship' s+(scot %p our.bowl)] ['name' s+(player-name our.bowl)] ['avatar' (avatar-json our.bowl)] ['data' [%o preferences]]])
+  (obj ~[['ownsRooms' b+(gth ~(wyt by rooms) 0)] ['ship' s+(scot %p our.bowl)] ['name' s+(player-name our.bowl)] ['avatar' (avatar-json our.bowl)] ['data' [%o preferences]]])
 ++  pref-flag
   |=  key=@t
   ^-  ?
@@ -794,7 +814,7 @@
   =([%b %.y] u.value)
 ++  redirect
   |=  [id=@ta destination=@t]
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   :_  state
   :~  [%give %fact ~[/http-response/[id]] %http-response-header !>([303 ~[['Location' destination] ['Cache-Control' 'no-store']]])]
       [%give %fact ~[/http-response/[id]] %http-response-data !>(`[0 ''])]
@@ -802,7 +822,7 @@
   ==
 ++  respond
   |=  [id=@ta code=@ud mime=@t body=@t]
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   =/  headers=(list [@t @t])
     ~[['Content-Type' mime] ['Cache-Control' 'no-store'] ['X-Content-Type-Options' 'nosniff'] ['Cross-Origin-Resource-Policy' 'same-origin']]
   =.  headers
@@ -815,7 +835,7 @@
   ==
 ++  respond-media
   |=  [id=@ta mime=@t etag=@t body=octs]
-  ^-  (quip card state-19)
+  ^-  (quip card state-20)
   =/  headers=(list [@t @t])
     :~  ['Content-Type' mime]
         ['Cache-Control' 'private, max-age=31536000, immutable']
@@ -854,7 +874,7 @@
       %+  turn  players.r
       |=  p=player
       (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['avatar' (avatar-json who.p)]])
-    (obj ~[['id' s+rid] ['title' s+title.r] ['count' (numb (lent players.r))] ['phase' s+phase.r] ['round' (numb (min rounds.r +(turn.r)))] ['rounds' (numb rounds.r)] ['capacity' (numb 25)] ['players' a+people]])
+    (obj ~[['id' s+rid] ['mode' s+?:((unveil:ursketch-game r) 'unveil' 'ursketch')] ['title' s+title.r] ['count' (numb (lent players.r))] ['phase' s+phase.r] ['round' (numb (min rounds.r +(turn.r)))] ['rounds' (numb rounds.r)] ['capacity' (numb 25)] ['players' a+people]])
   [%give %fact ~[/lobby] %json !>((obj ~[['kind' s+'lobby'] ['rooms' a+items]]))]
 ++  numb
   |=  n=@ud
@@ -930,16 +950,25 @@
   |=  p=path
   ?:  ?=([%stream @ @ ~] p)
     ?.  =(rid i.t.p)  ~
+    ?:  ?&((veiled:ursketch-game r now.bowl) !=((slav %p i.t.t.p) who:(head players.r)))
+      ~[(stream-card rid (slav %p i.t.t.p) %.y)]
     ~[[%give %fact ~[p] %json !>(payload)]]
   ?.  ?=([%room @ @ ~] p)  ~
   ?.  =(rid i.t.p)  ~
   ~[(view-card rid (slav %p i.t.t.p))]
+++  mosaic
+  |=  [rid=@t r=room]
+  ^-  (list @ud)
+  =/  found=(unit [token=@ud colors=(list @ud)])  (~(get by veils) rid)
+  ?:  ?&(?=(^ found) =(token.u.found token.r))  colors.u.found
+  (reap 25 `@ud`0xff.ffff)
 ++  view-json
   |=  [rid=@t r=room viewer=@p mode=?(%legacy %snapshot %state)]
   =/  e=extra:ursketch-room-extras  (extra-for rid r)
   ^-  json
   =/  drawing=?  ?=(%drawing phase.r)
   =/  private=?  ?&(?=(^ players.r) =(viewer who.i.players.r))
+  =/  obscured=?  ?&((veiled:ursketch-game r now.bowl) !private)
   =/  visible=?  ?|(?=(%reveal phase.r) ?=(%finished phase.r) private)
   =/  answer=@t
     ?:  visible  answer.r
@@ -949,7 +978,7 @@
     |=  p=player
     (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['avatar' (avatar-json who.p)] ['score' (numb score.p)] ['team' s+(~(gut by teams.e) who.p '')] ['solved' b+solved.p]])
   =/  ls=(list json)
-    ?:  ?=(%state mode)  ~
+    ?:  ?|(?=(%state mode) obscured)  ~
     %+  turn  (flop lines.r)
     |=  l=line
     ?.  ?=(%legacy mode)  (pack:ursketch-wire l)
@@ -968,7 +997,11 @@
   %-  obj
   :~  ['kind' s+?:(?=(%state mode) 'state' 'room')]
       ['encoding' (numb ?:(?=(%legacy mode) 0 1))]
-      ['count' (numb (lent lines.r))]
+      ['count' (numb ?:(obscured 0 (lent lines.r)))]
+      ['mode' s+?:((unveil:ursketch-game r) 'unveil' 'ursketch')]
+      ['unveiled' b+!(veiled:ursketch-game r now.bowl)]
+      ['unveilSeconds' (numb seconds.settings.r)]
+      ['mosaic' a+(turn ?:(obscured (mosaic rid r) ~) numb)]
       ['title' s+title.r]
       ['owner' s+(scot %p owner.r)]
       ['artist' s+(scot %p artist.r)]
@@ -990,7 +1023,7 @@
       ['celebrating' b+?&(?=(%finished phase.r) (gth deadline.r now.bowl))]
       ['winner' ?~(outcome.r ~ (obj ~[['name' s+label.u.outcome.r] ['score' (numb score.u.outcome.r)]]))]
       ['finishing' b+?&(drawing finish-clock.r)]
-      ['duration' (numb ?:(drawing ?:(finish-clock.r 20 seconds.settings.r) ?:(?=(%reveal phase.r) 3 ?:(?=(%finished phase.r) 40 seconds.settings.r))))]
+      ['duration' (numb ?:(drawing ?:(finish-clock.r 20 (round-seconds:ursketch-game r)) ?:(?=(%reveal phase.r) 3 ?:(?=(%finished phase.r) 40 seconds.settings.r))))]
       ['canStart' b+(admin-allowed rid viewer r)]
       ['gameAdmin' b+(game-admin:ursketch-admins viewer)]
       ['admin' ?:((admin-allowed rid viewer r) (admin-json r rid viewer) ~)]
@@ -1060,7 +1093,7 @@
   =/  artist=?  ?&(?=(%drawing phase.r) ?|(?&(?=(^ players.r) =(who who.i.players.r)) (lte (lent players.r) 2)))
   =.  r  ?:(!artist r (end-round r 'left'))
   =.  r  (depart:ursketch-game (say:ursketch-game r (player-name who) text 'system') who now.bowl)
-  ?:  (all-solved:ursketch-game r)  (end-round r 'all')
+  ?:  ?&(!(unveil:ursketch-game r) (all-solved:ursketch-game r))  (end-round r 'all')
   r
 ++  configure
   |=  [r=room j=json]
@@ -1070,7 +1103,8 @@
   =/  enabled=(list @t)  (turn (array j 'enabled') |=(v=json (so:dejs:format v)))
   ?>  ?&((gth (lent enabled) 0) (lte (lent enabled) 10))
   ?>  (levy enabled |=(id=@t (gth (lent (bank:ursketch-game r id)) 100)))
-  r(settings settings.r(seconds seconds, difficulty 'default', enabled enabled, individual ~))
+  ?>  ?|(!(unveil:ursketch-game r) (lien `(list @ud)`~[30 60 120 180] |=(n=@ud =(n seconds))))
+  r(settings settings.r(seconds seconds, enabled enabled, individual ~))
 ++  upload-words
   |=  [r=room j=json]
   ^-  room
@@ -1108,7 +1142,7 @@
     %+  turn  ~(tap in candidates)
     |=  who=@p
     (obj ~[['ship' s+(scot %p who)] ['name' s+(player-name who)] ['revoked' b+(~(has in (~(gut by revoked) rid ~)) who)] ['protected' b+(game-admin:ursketch-admins who)]])
-  (obj ~[['gameAdmin' b+(game-admin:ursketch-admins viewer)] ['access' a+?:((game-admin:ursketch-admins viewer) access ~)] ['seconds' (numb seconds.settings.r)] ['enabled' a+(turn (available-lists:ursketch-game r) |=(id=@t s+id))] ['custom' a+custom]])
+  (obj ~[['gameAdmin' b+(game-admin:ursketch-admins viewer)] ['access' a+?:((game-admin:ursketch-admins viewer) access ~)] ['mode' s+?:((unveil:ursketch-game r) 'unveil' 'ursketch')] ['seconds' (numb seconds.settings.r)] ['enabled' a+(turn (available-lists:ursketch-game r) |=(id=@t s+id))] ['custom' a+custom]])
 ++  valid-part
   |=  value=@t
   ^-  ?

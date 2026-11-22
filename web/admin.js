@@ -1,5 +1,5 @@
 /* Room-admin actions are validated again by the hosting ship. */
-function createRoomAdmin({getState,perform,notify}){
+function createRoomAdmin({getState,perform,notify,hasCreatedRooms=()=>false}){
   const $=id=>document.getElementById(id);let signature='',busy=false;
   const choices=[['default','Default'],['easy','Easy'],['hard','Hard'],['urbit','Urbit Words'],['milady','Milady Words']];
   const lorem='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vitae erat at neque interdum facilisis. Sed posuere, arcu quis commodo tincidunt, justo urna consequat velit, vitae aliquet nisl augue quis ipsum.';
@@ -29,13 +29,14 @@ function createRoomAdmin({getState,perform,notify}){
     }catch(e){$('admin-status').textContent=e.message;}finally{event.target.value='';}
   };
   function render(state){
-    const allowed=!!state?.admin;$('admin-controls').hidden=!allowed;$('admin-unavailable').hidden=allowed;document.body.classList.toggle('room-owner',allowed);
+    const allowed=!!state?.admin;const visible=allowed||hasCreatedRooms();$('tab-admin').hidden=!visible;if(!visible&&$('tab-admin').getAttribute('aria-selected')==='true')$('tab-general').click();$('admin-controls').hidden=!allowed;$('admin-unavailable').hidden=allowed;document.body.classList.toggle('room-owner',allowed);
     if(!allowed){signature='';return;}
     $('admin-access-section').hidden=!state.gameAdmin;
     $('admin-reset-timer').disabled=state.phase!=='drawing'||busy;
     const next=JSON.stringify([state.admin,state.gameAdmin,busy,state.players.map(p=>[p.ship,p.name])]);if(next===signature)return;signature=next;
     $('admin-access-list').replaceChildren(...(state.admin.access||[]).map(p=>{const row=document.createElement('div');row.className='admin-access-row';const name=document.createElement('span');name.textContent=p.name||p.ship;name.title=p.ship;const button=document.createElement('button');button.type='button';button.textContent=p.protected?'Game admin (permanent)':p.revoked?'Restore room admin':'Revoke room admin';button.disabled=busy||p.protected;button.onclick=()=>act('admin-access',{player:p.ship,revoked:!p.revoked});row.append(name,button);return row;}));
-    const a=state.admin,standard=[120,150,180].includes(a.seconds);$('admin-length').value=standard?String(a.seconds):'custom';$('admin-seconds').value=a.seconds;$('admin-custom-length').hidden=standard;
+    const unveil=state.mode==='unveil';$('admin-length').replaceChildren(...(unveil?[[30,'30 seconds'],[60,'1 minute'],[120,'2 minutes (default)'],[180,'3 minutes']]:[[120,'120 seconds (default)'],[150,'150 seconds'],[180,'180 seconds'],['custom','Custom length']]).map(([v,label])=>new Option(label,String(v))));$('admin-length-label').textContent=unveil?'Unveil timer':'Round length';$('admin-timer-note').textContent=unveil?'After the unveil timer, everyone has a fixed 20 seconds to guess. Changes apply to new rounds; reset applies them immediately.':'Round length applies to new rounds. Reset timer applies it to the current round.';
+    const a=state.admin,standard=(unveil?[30,60,120,180]:[120,150,180]).includes(a.seconds);$('admin-length').value=standard?String(a.seconds):'custom';$('admin-seconds').value=a.seconds;$('admin-custom-length').hidden=standard;
     for(const input of $('admin-word-lists').querySelectorAll('input'))input.checked=!input.disabled&&(a.enabled.includes(input.value)||input.value==='custom'&&a.enabled.some(id=>id.startsWith('custom-')));
     const playerSelect=$('admin-grant-player'),prior=playerSelect.value;playerSelect.replaceChildren(new Option('Select a player…',''),...state.players.map(p=>new Option(`${p.name||p.ship} (${p.ship})`,p.ship)));if(state.players.some(p=>p.ship===prior))playerSelect.value=prior;$('admin-grant').disabled=playerSelect.disabled=busy;
     const select=$('admin-custom-list');select.replaceChildren(...(a.custom||[]).map(list=>new Option(`${list.id.slice(7)} (${list.count} words)`,list.id)));select.disabled=!select.options.length;

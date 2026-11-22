@@ -76,3 +76,9 @@ body.playing[data-layout=classic] .chat .classic-scroll-shell{border-bottom:2px 
 .friend-list-heading{display:grid;grid-template-columns:minmax(200px,1fr) minmax(150px,1fr);gap:12px;margin:12px 0 5px;font-weight:bold}
 
 .friend-list-heading{grid-template-columns:minmax(376px,1fr) minmax(0,1fr) 112px 64px;gap:8px}.friend-presence{white-space:normal;overflow-wrap:normal;line-height:1.35}@media(max-width:700px){.friend-list-heading{grid-template-columns:1fr 1fr}.friend-list-heading span:last-child{text-align:right}}
+
+/* Invitation occupies its own compact column immediately before DM. */
+.friend-row,.friend-list-heading{grid-template-columns:minmax(260px,1fr) minmax(100px,1fr) 94px 72px 64px}
+@media(min-width:701px){.friend-row .friend-invite{grid-column:4}.friend-row .friend-dm{grid-column:5}}
+.studio-invite-dot{display:inline-block;width:6px;height:6px;margin-left:4px;border-radius:50%;background:#000}
+@media(max-width:700px){.friend-row{grid-template-columns:minmax(0,1fr) auto auto auto}.friend-row .friend-name{grid-column:1/-1}.friend-row .friend-invite{grid-column:3}.friend-row .friend-dm{grid-column:4}.friend-list-heading{grid-template-columns:1fr 1fr}}

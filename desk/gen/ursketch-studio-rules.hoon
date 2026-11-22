@@ -1,32 +1,131 @@
-/+  *ursketch-types
-|%
-+$  studio  [%0 lines=(list line) prompt=@t revision=@ud recent=(list @t)]
---
+/+  *ursketch-types, st=ursketch-studio, cfg=ursketch-social-config
 :-  %say
 |=  [[now=@da eny=@uvJ bek=beak:clay] [[desk=@tas ~] *]]
-=/  app=agent:gall  !<(agent:gall .^(vase %ca /[(scot %p p.bek)]/[desk]/[(scot %da now)]/app/ursketch-studio/hoon))
-=/  bowl=bowl:gall  *bowl:gall
-=.  bowl  bowl(our ~zod, src ~zod, now now)
-=/  initial=agent:gall  ~(. app bowl)
-=/  draw=json  (need (de:json:html '{"action":"draw","lines":[[0,0,3,10,10,100,100,100,false,0,"solo-a:1"]]}'))
-=/  drawn  (on-poke:initial %json !>(draw))
-=/  artist=agent:gall  +.drawn
-=/  data=studio  !<(studio on-save:artist)
-?>  =(1 (lent lines.data))
-=/  choose=json  (need (de:json:html '{"action":"prompt"}'))
-=/  prompted  (on-poke:artist %json !>(choose))
-=/  inspired=agent:gall  +.prompted
-=/  prompt-state=studio  !<(studio on-save:inspired)
-?>  !=('' prompt.prompt-state)
-?>  =(lines.data lines.prompt-state)
-=/  undo=json  (need (de:json:html '{"action":"undo","undoAction":"solo-a"}'))
-=/  undone  (on-poke:inspired %json !>(undo))
-=/  restored=agent:gall  +.undone
-=/  empty=studio  !<(studio on-save:restored)
-?>  ?=(~ lines.empty)
-=/  loaded  (on-load:inspired on-save:inspired)
-?>  =(on-save:inspired on-save:+.loaded)
-=/  stranger=agent:gall  ~(. artist bowl(src ~nec))
-?>  ?=(~ (mole |.((on-poke:stranger %json !>(draw)))))
-?>  ?=(~ (mole |.((on-watch:stranger /studio))))
-[%noun 'PASS: private solo strokes, prompts preserve canvas, author undo, reload persistence, and rejection of remote reads/writes; no cards executed']
+=/  result
+  %-  mule
+  |.
+  =/  app=agent:gall  !<(agent:gall .^(vase %ca /[(scot %p p.bek)]/[desk]/[(scot %da now)]/app/ursketch-studio/hoon))
+  =/  bowl=bowl:gall  *bowl:gall
+  =.  bowl  bowl(our ~zod, src ~zod, now now)
+  =/  initial=agent:gall  ~(. app bowl)
+  =/  open=json  (need (de:json:html '{"action":"open","host":"~zod","name":"Artist","avatar":null}'))
+  =/  opened  (on-poke:initial %json !>(open))
+  =/  artist=agent:gall  +.opened
+  =/  data=state:st  !<(state:st on-save:artist)
+  ?>  ?&(=(access.data 'private') =(until.data (add now ~m2)))
+  =/  draw=json  (need (de:json:html '{"action":"draw","host":"~zod","session":1,"lines":[[0,0,3,10,10,100,100,100,false,0,"solo-a:1"]]}'))
+  =/  drawn  (on-poke:artist %json !>(draw))
+  =.  artist  +.drawn
+  =.  data  !<(state:st on-save:artist)
+  ?>  =(1 (lent lines.data))
+  =/  retry  (on-poke:artist %json !>(draw))
+  =/  retried=state:st  !<(state:st on-save:+.retry)
+  ?>  =(1 (lent lines.retried))
+  =/  choose=json  (need (de:json:html '{"action":"prompt","host":"~zod","session":1}'))
+  =/  prompted  (on-poke:artist %json !>(choose))
+  =.  artist  +.prompted
+  =/  prompt-state=state:st  !<(state:st on-save:artist)
+  ?>  ?&(!=('' prompt.prompt-state) =(lines.data lines.prompt-state))
+  =/  stranger=agent:gall  ~(. artist bowl(src ~nec))
+  =/  join=json  (need (de:json:html '{"action":"join","host":"~zod","session":1,"name":"Friend","avatar":null}'))
+  ?>  ?=(~ (mole |.((on-poke:stranger %json !>(join)))))
+  ?>  ?=(~ (mole |.((on-watch:stranger /studio))))
+  ?>  ?=(~ (mole |.((on-watch:stranger /studio/~nec/1))))
+  =/  invite=json  (need (de:json:html '{"action":"invite","host":"~zod","session":1,"ship":"~nec"}'))
+  =/  sent  (on-poke:artist %json !>(invite))
+  =.  artist  +.sent
+  =/  invited-state=state:st  !<(state:st on-save:artist)
+  ?>  (~(has in invited.invited-state) ~nec)
+  =.  stranger  ~(. artist bowl(src ~nec))
+  =/  joined  (on-poke:stranger %json !>(join))
+  =/  guest=agent:gall  +.joined
+  ?>  ?=(^ (mole |.((on-watch:guest /studio/~nec/1))))
+  =/  guest-draw=json  (need (de:json:html '{"action":"draw","host":"~zod","session":1,"lines":[[0,0,3,100,100,200,200,100,false,0,"guest-b:1"]]}'))
+  =/  guest-drawn  (on-poke:guest %json !>(guest-draw))
+  =.  guest  +.guest-drawn
+  =/  steal=json  (need (de:json:html '{"action":"undo","host":"~zod","session":1,"undoAction":"solo-a"}'))
+  ?>  ?=(~ (mole |.((on-poke:guest %json !>(steal)))))
+  =/  undo=json  (need (de:json:html '{"action":"undo","host":"~zod","session":1,"undoAction":"guest-b"}'))
+  =/  undone  (on-poke:guest %json !>(undo))
+  =/  left=state:st  !<(state:st on-save:+.undone)
+  ?>  ?&(=(1 (lent lines.left)) =(our.bowl (~(got by authors.left) 'solo-a')))
+  =.  artist  ~(. +.undone bowl)
+  =/  imported=json  (need (de:json:html '{"action":"import","host":"~zod","session":1,"prompt":"old sketch","lines":[[0,0,3,0,0,50,50,100,false,0,"restored-c:1"]]}'))
+  =/  restored  (on-poke:artist %json !>(imported))
+  =.  artist  +.restored
+  =/  after-import=state:st  !<(state:st on-save:artist)
+  ?>  ?&(=(session.after-import 2) =(1 ~(wyt by members.after-import)) ?=(~ invited.after-import) =('old sketch' prompt.after-import))
+  =.  stranger  ~(. artist bowl(src ~nec))
+  ?>  ?=(~ (mole |.((on-poke:stranger %json !>(join)))))
+  =/  loaded  (on-load:artist on-save:artist)
+  ?>  =(on-save:artist on-save:+.loaded)
+  =/  future=agent:gall  ~(. artist bowl(now (add now ~m2)))
+  =/  expired  (on-load:future on-save:artist)
+  =/  cleared=state:st  !<(state:st on-save:+.expired)
+  ?>  ?&(?=(~ lines.cleared) =('' prompt.cleared) =(session.cleared 3))
+  =/  old=old-state:st  [%0 lines.data 'legacy' 10 ~]
+  =/  migrated  (on-load:initial !>(old))
+  =/  migration=state:st  !<(state:st on-save:+.migrated)
+  ?>  ?&(=(lines.data lines.migration) =('legacy' prompt.migration))
+  =/  base=state:st  empty:st
+  ?>  !(allowed:st base ~zod ~nec %.n)
+  ?>  (allowed:st base(access 'friends') ~zod ~nec %.y)
+  ?>  !(allowed:st base(access 'friends') ~zod ~nec %.n)
+  ?>  (allowed:st base(access 'public') ~zod ~nec %.n)
+  ::  Behn expiration, not just reload, discards a departed owner's session.
+  =/  leave=json  (need (de:json:html '{"action":"leave","host":"~zod","session":2}'))
+  =/  departed  (on-poke:artist %json !>(leave))
+  =/  departed-state=state:st  !<(state:st on-save:+.departed)
+  ?>  ?&(!active.departed-state =(until.departed-state (add now ~m2)))
+  =/  delayed=agent:gall  ~(. +.departed bowl(now (add now ~m2)))
+  =/  wake  (on-arvo:delayed /expire/2/[(scot %da until.departed-state)] [%behn %wake ~])
+  =/  wake-state=state:st  !<(state:st on-save:+.wake)
+  ?>  ?&(?=(~ lines.wake-state) =(session.wake-state 3))
+  ::  A public session admits a guest; closing access rejects their next read.
+  =/  public-json=json  (need (de:json:html '{"action":"visibility","host":"~zod","session":1,"access":"public"}'))
+  =/  public-change  (on-poke:+.prompted %json !>(public-json))
+  =/  outsider=agent:gall  ~(. +.public-change bowl(src ~nec))
+  =/  public-join  (on-poke:outsider %json !>(join))
+  ?>  ?=(^ (mole |.((on-watch:+.public-join /studio/~nec/1))))
+  =/  close-json=json  (need (de:json:html '{"action":"visibility","host":"~zod","session":1,"access":"private"}'))
+  =/  private-owner=agent:gall  ~(. +.public-join bowl)
+  =/  closed  (on-poke:private-owner %json !>(close-json))
+  =/  denied=agent:gall  ~(. +.closed bowl(src ~nec))
+  ?>  ?=(~ (mole |.((on-watch:denied /studio/~nec/1))))
+  ::  Invitation delivery authenticates the issuing ship.
+  =/  receiver=agent:gall  ~(. app bowl(our ~nec, src ~zod))
+  =/  invitation=json  (need (de:json:html '{"action":"invitation","host":"~zod","name":"Artist","session":1}'))
+  =/  received  (on-poke:receiver %json !>(invitation))
+  =/  inbox=state:st  !<(state:st on-save:+.received)
+  ?>  (~(has by incoming.inbox) ~zod)
+  ::  The directory derives host from Gall's source and expires stale records.
+  =/  registry=agent:gall  ~(. app bowl(our coordinator:cfg, src ~nec))
+  =/  ad=json  (need (de:json:html '{"action":"advertise","host":"~zod","public":true,"title":"Free Draw by Friend","session":7,"count":1}'))
+  =/  advertised  (on-poke:registry %json !>(ad))
+  =/  directory-state=state:st  !<(state:st on-save:+.advertised)
+  ?>  ?&((~(has by directory.directory-state) ~nec) !(~(has by directory.directory-state) ~zod))
+  =/  reg-future=agent:gall  ~(. +.advertised bowl(our coordinator:cfg, now (add now ~m4)))
+  =/  pruned  (on-arvo:reg-future /directory-tick [%behn %wake ~])
+  =/  pruned-state=state:st  !<(state:st on-save:+.pruned)
+  ?>  ?=(~ directory.pruned-state)
+  ::  Metadata discovery is distinct from membership and contains no artwork.
+  =/  friends-json=json  (need (de:json:html '{"action":"visibility","host":"~zod","session":2,"access":"friends"}'))
+  =/  friends-owner  (on-poke:artist %json !>(friends-json))
+  =/  metadata  (on-watch:+.friends-owner /listing/~zod)
+  =/  fact=card:agent:gall  (snag 0 -.metadata)
+  ?>  ?=([%give %fact *] fact)
+  =/  packet=json  !<(json +.+.+.+.fact)
+  ?>  ?=(%o -.packet)
+  =/  room-json=json  (~(got by p.packet) 'room')
+  ?>  ?=(%o -.room-json)
+  ?>  ?&(!(~(has by p.room-json) 'lines') !(~(has by p.room-json) 'prompt') (~(has by p.room-json) 'count'))
+  =/  private-metadata  (on-watch:artist /listing/~zod)
+  =/  private-fact=card:agent:gall  (snag 0 -.private-metadata)
+  ?>  ?=([%give %fact *] private-fact)
+  =/  private-packet=json  !<(json +.+.+.+.private-fact)
+  ?>  ?=(%o -.private-packet)
+  ?>  ?=(~ (~(got by p.private-packet) 'room'))
+  =/  unknown=agent:gall  ~(. +.friends-owner bowl(src ~nec))
+  ?>  ?=(~ (mole |.((on-watch:unknown /listing/~zod))))
+  'PASS: private access, invitations, guest drawing, author-only undo, duplicate retry, non-destructive prompts, restored vectors, session revocation, expiry, migration and friendship policy; no external cards executed'
+[%noun result]

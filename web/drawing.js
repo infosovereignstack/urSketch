@@ -49,13 +49,14 @@ const UrSketchArt=(()=>{
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700">${parts.join('')}</svg>`;
   }
-  return{paint,svg,escape};
+  return{paint,svg,escape,flood};
 })();
 /* Replayable drawing tools. The host stores commands; every viewer renders them. */
 function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,isShared=()=>false,canTargetUndo=()=>true,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:3,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
   const ctx=canvas.getContext('2d'), board=document.createElement('canvas');
   board.width=1000;board.height=700;
   const base=board.getContext('2d',{willReadFrequently:true});
+  let displayBoard=board,displayBase=base;
   let restoring=true,toolPrefs=getPrefs(),arrangement=null;
   function rememberTools(){if(restoring)return;try{if(toolPrefs.rememberTools)UrSketchStore.setItem(storageKey+'.tools',JSON.stringify({revision:toolPrefs.toolsRevision||0,selected,color,shadeOrigin,shadeStep,width:Number($('width').value),filled}));else UrSketchStore.removeItem(storageKey+'.tools');}catch{}}
   let shadeOrigin='#000000',shadeStep=0;
@@ -108,9 +109,26 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   $('color-preview').onclick=()=>{$('advanced-palette').hidden=!$('advanced-palette').hidden;};
   $('custom-color').oninput=e=>setColor(e.target.value);
   const paint=UrSketchArt.paint;
-  function resetBase(){surfaceDirty=true;base.globalAlpha=1;base.fillStyle='#ffffff';base.fillRect(0,0,1000,700);serverCount=0;serverLast='';}
+  function resetBase(){surfaceDirty=true;base.globalAlpha=1;base.fillStyle='#ffffff';base.fillRect(0,0,1000,700);if(displayBase!==base){displayBase.globalAlpha=1;displayBase.fillStyle='#ffffff';displayBase.fillRect(0,0,1000,700);}serverCount=0;serverLast='';}
+  // Flood-fill decisions stay on the canonical 1000×700 grid. Its scanline mask
+  // is then painted as paths on the high-density presentation surface.
+  function paintPair(target,logical,l){if((l.kind||'stroke')==='fill'){const runs=[];UrSketchArt.flood(logical,Math.min(999,l.x2),Math.min(699,l.y2),l.color,runs);if(runs.length){target.save();target.globalAlpha=1;target.fillStyle=l.color;target.fill(new Path2D(runs.join('')));target.restore();}}else{paint(logical,l);paint(target,l);}}
+  function resolution(width,height,dpr=1){
+    let w=Math.max(1,Math.ceil(width*dpr)),h=Math.max(1,Math.ceil(height*dpr));const limit=Math.min(1,8192/w,8192/h,Math.sqrt(16000000/(w*h)));w=Math.max(1,Math.floor(w*limit));h=Math.max(1,Math.floor(h*limit));
+    if(canvas.width===w&&canvas.height===h)return;
+    canvas.width=w;canvas.height=h;
+    if(w===1000&&h===700){displayBoard=board;displayBase=base;}else{displayBoard=document.createElement('canvas');displayBoard.width=w;displayBoard.height=h;displayBase=displayBoard.getContext('2d');displayBase.setTransform(w/1000,0,0,h/700,0,0);}
+    resetBase();render(canonical,serverToken,ownActions?[...ownActions]:undefined);
+  }
   const actionKey=l=>String(l.id||'').split(':')[0];
-  function repaint(){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,1000,700);ctx.drawImage(board,0,0);for(const l of optimistic.values())if(!hiddenActions.has(actionKey(l)))paint(ctx,l);if(gesture?.shape)paint(ctx,gesture.shape);surfaceDirty=false;}
+  function repaint(){
+    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(displayBoard,0,0);
+    ctx.save();ctx.setTransform(canvas.width/1000,0,0,canvas.height/700,0,0);
+    const visible=[...optimistic.values()].filter(l=>!hiddenActions.has(actionKey(l)));
+    let scratch=null;if(displayBase!==base&&visible.some(l=>l.kind==='fill')){const c=document.createElement('canvas');c.width=1000;c.height=700;scratch=c.getContext('2d',{willReadFrequently:true});scratch.drawImage(board,0,0);}
+    for(const l of visible)if(scratch)paintPair(ctx,scratch,l);else paint(ctx,l);
+    if(gesture?.shape)paint(ctx,gesture.shape);ctx.restore();surfaceDirty=false;
+  }
   // Score/chat snapshots share this path; copy the board only when pixels changed.
   function render(lines,token,authors=undefined){
     if(token!==serverToken){pending=[];optimistic.clear();hiddenActions.clear();sending=null;sendingBatch=[];undoQueue=Promise.resolve();gesture=null;serverToken=token;resetBase();setZoom(1);}
@@ -118,7 +136,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     for(const l of lines)if(l.id&&optimistic.delete(l.id))surfaceDirty=true;
     const visible=lines.filter(l=>!hiddenActions.has(actionKey(l)));
     if(visible.length<serverCount||(serverCount&&JSON.stringify(visible[serverCount-1])!==serverLast))resetBase();
-    for(let i=serverCount;i<visible.length;i++){paint(base,visible[i]);surfaceDirty=true;}
+    for(let i=serverCount;i<visible.length;i++){if(displayBase===base)paint(base,visible[i]);else paintPair(displayBase,base,visible[i]);surfaceDirty=true;}
     serverCount=visible.length;serverLast=visible.length?JSON.stringify(visible.at(-1)):'';if(surfaceDirty)repaint();
   }
   function command(kind,a,b){return {kind,color,width:Number($('width').value),x1:a.x,y1:a.y,x2:b.x,y2:b.y,opacity:kind==='brush'?25:100,filled,seed:kind==='spray'?crypto.getRandomValues(new Uint32Array(1))[0]:0,id:`${uid}-${action}:${++sequence}`};}
@@ -132,7 +150,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     if(space&&event.metaKey){setZoom(zoom/2,event);return;}
     if(space&&event.altKey){setZoom(zoom*2,event);return;}
     if(space){gesture={pan:true,startX:event.clientX,startY:event.clientY,panX,panY};canvas.setPointerCapture(event.pointerId);return;}
-    if(event.altKey){const p=point(event),v=ctx.getImageData(Math.min(999,p.x),Math.min(699,p.y),1,1).data;setColor('#'+Array.from(v).slice(0,3).map(n=>n.toString(16).padStart(2,'0')).join(''));return;}
+    if(event.altKey){const p=point(event),v=ctx.getImageData(Math.min(canvas.width-1,Math.floor(p.x*canvas.width/1000)),Math.min(canvas.height-1,Math.floor(p.y*canvas.height/700)),1,1).data;setColor('#'+Array.from(v).slice(0,3).map(n=>n.toString(16).padStart(2,'0')).join(''));return;}
     if(selected==='zoom'){setZoom(event.shiftKey?zoom/2:zoom*2,event);return;}
     action++;const p=point(event);if(selected==='fill'){queue(command('fill',p,p));return;}
     canvas.setPointerCapture(event.pointerId);gesture={start:p,last:p,tool:selected,token:serverToken};
@@ -252,5 +270,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   canvas.tabIndex=0;resetBase();repaint();setColor(color);select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||3);
   try{const saved=toolPrefs.rememberTools&&JSON.parse(UrSketchStore.getItem(storageKey+'.tools')||'null');if(saved&&(saved.revision||0)===(toolPrefs.toolsRevision||0)){filled=saved.filled!==false;if(/^#[0-9a-f]{6}$/i.test(saved.color))setColor(saved.color);if(/^#[0-9a-f]{6}$/i.test(saved.shadeOrigin)&&Number.isSafeInteger(saved.shadeStep)){shadeOrigin=saved.shadeOrigin.toLowerCase();shadeStep=saved.shadeStep;brighten(0);}if(Number.isFinite(saved.width))setWidth(saved.width);if(definitions.some(d=>d[0]===saved.selected&&!['clear','undo','reset-tools'].includes(d[0])))select(saved.selected,{toggle:false});}}catch{}
   restoring=false;configure(toolPrefs);
-  return {render,flushAll,clear,resetView(){setZoom(1);},configure,resetTools,resetPen,beginTurn,fit(){transform();fitClassic();},cancel(){gesture=null;pending=[];optimistic.clear();hiddenActions.clear();resetBase();render(canonical,serverToken,ownActions?[...ownActions]:undefined);setZoom(1);},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
+  function mosaic(){const sample=document.createElement('canvas');sample.width=1000;sample.height=700;const c=sample.getContext('2d',{willReadFrequently:true});c.drawImage(canvas,0,0,1000,700);const pixels=c.getImageData(0,0,1000,700).data,colors=[];for(let gy=0;gy<5;gy++)for(let gx=0;gx<5;gx++){let r=0,g=0,b=0;for(let y=gy*140;y<(gy+1)*140;y++)for(let x=gx*200;x<(gx+1)*200;x++){const i=(y*1000+x)*4;r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2];}colors.push((Math.round(r/28000)<<16)|(Math.round(g/28000)<<8)|Math.round(b/28000));}return colors;}
+  function obscure(colors){ctx.save();ctx.setTransform(canvas.width/5,0,0,canvas.height/5,0,0);ctx.globalAlpha=1;for(let i=0;i<25;i++){ctx.fillStyle='#'+(colors?.[i]??0xffffff).toString(16).padStart(6,'0');ctx.fillRect(i%5,Math.floor(i/5),1,1);}ctx.restore();}
+  return {render,resolution,mosaic,obscure,flushAll,clear,resetView(){setZoom(1);},configure,resetTools,resetPen,beginTurn,fit(){transform();fitClassic();},cancel(){gesture=null;pending=[];optimistic.clear();hiddenActions.clear();resetBase();render(canonical,serverToken,ownActions?[...ownActions]:undefined);setZoom(1);},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
 }

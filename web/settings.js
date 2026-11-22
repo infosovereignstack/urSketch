@@ -87,7 +87,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   UrSketchFeedback.setup();
   const tabs=[...document.querySelectorAll('.settings-tabs [role=tab]')];
   function selectTab(tab){if(tab.id==='tab-feedback')UrSketchFeedback.render();if(tab.id==='tab-social')onSocialOpen?.();for(const button of tabs){const active=button===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;}}
-  for(const [i,tab] of tabs.entries()){tab.onclick=()=>selectTab(tab);tab.onkeydown=e=>{let index;if(e.key==='ArrowRight')index=(i+1)%tabs.length;else if(e.key==='ArrowLeft')index=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=tabs.length-1;else return;e.preventDefault();selectTab(tabs[index]);tabs[index].focus();};}
+  for(const tab of tabs){tab.onclick=()=>{if(!tab.hidden)selectTab(tab);};tab.onkeydown=e=>{const visible=tabs.filter(t=>!t.hidden),i=visible.indexOf(tab);let index;if(e.key==='ArrowRight')index=(i+1)%visible.length;else if(e.key==='ArrowLeft')index=(i+visible.length-1)%visible.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=visible.length-1;else return;e.preventDefault();selectTab(visible[index]);visible[index].focus();};}
   $('reset-turn-tools').onchange=e=>{prefs.resetTurnTools=e.target.checked;save();};
   for(const [id,name] of [['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']])$(id+'-volume').oninput=e=>{prefs[name]=Number(e.target.value);save();};
   for(const [id,name] of [['sound','volume'],['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']]){

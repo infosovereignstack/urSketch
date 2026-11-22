@@ -24,12 +24,12 @@
     ==
 ?>  ?=(~ (mole |.((hint:ursketch-game three now))))
 =/  awarded=room  (award:ursketch-game one ~nec)
-?>  =(5 score:(head players.awarded))
+?>  =(8 score:(head players.awarded))
 ?>  ?=(~ (mole |.((hint:ursketch-game awarded now))))
 =/  further=room  (award:ursketch-game awarded ~bud)
-?>  =((turn players.further |=(p=player score.p)) ~[6 10 9])
-?>  =(4 score:(head players:(award:ursketch-game two ~nec)))
-?>  =(3 score:(head players:(award:ursketch-game three ~nec)))
+?>  =((turn players.further |=(p=player score.p)) ~[9 10 9])
+?>  =(6 score:(head players:(award:ursketch-game two ~nec)))
+?>  =(4 score:(head players:(award:ursketch-game three ~nec)))
 ?>  =(10 score:(head players:(award:ursketch-game r ~nec)))
 ?>  =(0 score:(head players.three))
 =/  next=room  (choose:ursketch-game three now)
@@ -45,4 +45,4 @@
         =(0 hints.restored)
         =('' (hint-mask:ursketch-game restored))
     ==
-[%noun 'PASS: hint masks, distinct persistent positions, three-use limit, 10/5/4/3 artist rewards, additional solves, lockout, reset, and state-3 migration']
+[%noun 'PASS: hint masks, distinct persistent positions, three-use limit, 10/8/6/4 artist rewards, additional solves, lockout, reset, and state-3 migration']
