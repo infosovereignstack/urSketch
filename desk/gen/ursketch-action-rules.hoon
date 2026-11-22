@@ -52,6 +52,13 @@
 ::  Ordinary guesses must still work on a game-admin's host ship.
 =.  r  (new-game:ursketch-game r ~2026.11.19)
 =.  r  r(answer 'wire')
+::  Free-draw saving is a member action, not a game mutation.
+=/  free-save=json  (obj ~[['host' s+'~sarhut'] ['room' s+'room-test'] ['action' s+'save-free-draw'] ['nonce' s+'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa']])
+=/  free-saved  (on-poke:active %json !>(free-save))
+?>  (lien -.free-saved |=(c=card ?=(%pass -.c)))
+=/  free-agent=agent:gall  +.free-saved
+=/  free-state=state-19  !<(state-19 on-save:free-agent)
+?>  =(lines:(~(got by rooms.free-state) 'room-test') lines.r)
 =/  playing=state-16  [%16 (~(put by rooms) 'room-test' r) ~ ~ ~ ~ ~ ~ ~ ~]
 =/  entered  (on-load:initial !>(playing))
 =/  game=agent:gall  ~(. +.entered bowl(src ~macrep-racdec))

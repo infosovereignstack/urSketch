@@ -149,6 +149,7 @@
     %-  obj
     :~  ['id' s+(cat 3 rid (cat 3 '-' (scot %ud token.old)))]
         ['host' s+(scot %p our.bowl)]
+        ['captureVersion' (numb 2)]
         ['room' s+rid]
         ['title' s+title.old]
         ['token' (numb token.old)]
@@ -352,6 +353,30 @@
       =^  presence  state
         ?:  =(act 'leave')  [~ state]
         (touch rid src.bowl)
+      ?:  =(act 'save-free-draw')
+        ?>  ?&(?=(%waiting phase.r) !started.r)
+        =/  nonce=@t  (text j 'nonce')
+        ?>  ?&((gte (met 3 nonce) 20) (lte (met 3 nonce) 50) (valid-part nonce))
+        =/  entry=json
+          %-  obj
+          :~  ['id' s+(cat 3 rid (cat 3 '-free-' nonce))]
+              ['host' s+(scot %p our.bowl)]
+              ['captureVersion' (numb 2)]
+              ['room' s+rid]
+              ['title' s+title.r]
+              ['token' (numb token.r)]
+              ['round' (numb 0)]
+              ['rounds' (numb rounds.r)]
+              ['at' (numb (milliseconds:rl now.bowl))]
+              ['artist' s+(scot %p src.bowl)]
+              ['name' s+(player-name src.bowl)]
+              ['answer' s+'Free draw']
+              ['kind' s+'free-draw']
+              ['lines' a+(turn (flop lines.r) pack:ursketch-wire)]
+              ['players' a+(turn players.r |=(p=player (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['score' (numb score.p)] ['avatar' (avatar-json who.p)]])))]
+              ['guesses' a+~]
+          ==
+        [(snoc presence [%pass /archive-free/[nonce] %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'capture'] ['entry' entry]]))]) state]
       ?:  ?|(=(act 'heartbeat') =(act 'away'))  [presence state]
       ?:  =(act 'admin-access')
         ?>  (game-admin:ursketch-admins src.bowl)

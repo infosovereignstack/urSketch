@@ -1,23 +1,39 @@
-/* Classic round keepsakes are rebuilt from the host's immutable vector record. */
+/* Preserve the artist's visible game screen before the next room update mutates it.
+ * html-to-image 1.11.13 is bundled locally under its MIT license. */
 const UrSketchArchive=(()=>{
-  const cache=new Map();
-  const escape=v=>UrSketchArt.escape(v);
-  async function embedded(url){if(!cache.has(url))cache.set(url,fetch(url).then(r=>{if(!r.ok)throw Error('Could not load a capture asset');return r.blob();}).then(blob=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob);})).catch(e=>{cache.delete(url);throw e;}));return cache.get(url);}
-  async function avatar(value,x,y,size=50){
-    const svg=createCharacter(value);svg.setAttribute('x',x);svg.setAttribute('y',y);svg.setAttribute('width',String(size));svg.setAttribute('height',String(size));
-    for(const image of svg.querySelectorAll('image'))image.setAttribute('href',await embedded(image.getAttribute('href')));
-    return new XMLSerializer().serializeToString(svg);
+  function freeze(){
+    const width=innerWidth,height=innerHeight,root=document.createElement('div'),scrolls=[];
+    function copy(source){
+      if(source.nodeType===Node.TEXT_NODE)return source.cloneNode();
+      if(source.nodeType!==Node.ELEMENT_NODE)return null;
+      const style=getComputedStyle(source);if(style.display==='none'||source.matches('script,style,dialog,#toast,.toast,[data-no-capture]'))return null;
+      let clone;
+      if(source instanceof HTMLCanvasElement){clone=document.createElement('img');clone.src=source.toDataURL('image/png');}
+      else clone=source.cloneNode(false);
+      if(source.namespaceURI!=='http://www.w3.org/2000/svg')clone.removeAttribute('id');clone.removeAttribute('autofocus');clone.removeAttribute('draggable');
+      for(const property of style)clone.style.setProperty(property,style.getPropertyValue(property),'important');
+      if(source instanceof HTMLCanvasElement){clone.style.setProperty('overflow','visible','important');clone.style.setProperty('object-fit','fill','important');}
+      clone.style.setProperty('animation','none','important');clone.style.setProperty('transition','none','important');clone.style.setProperty('caret-color','transparent','important');
+      if(source instanceof HTMLInputElement)clone.setAttribute('value',source.value);
+      if(source instanceof HTMLTextAreaElement)clone.textContent=source.value;
+      if(!(source instanceof HTMLCanvasElement)&&!(source instanceof HTMLTextAreaElement))for(const child of source.childNodes){const result=copy(child);if(result)clone.append(result);}
+      for(const pseudo of ['::before','::after']){const ps=getComputedStyle(source,pseudo);if(!ps.content||['none','normal'].includes(ps.content))continue;const span=document.createElement('span');for(const property of ps)span.style.setProperty(property,ps.getPropertyValue(property));span.textContent=ps.content.replace(/^['"]|['"]$/g,'');span.style.content='normal';if(pseudo==='::before')clone.prepend(span);else clone.append(span);}
+      if(source.scrollTop||source.scrollLeft)scrolls.push([clone,source.scrollLeft,source.scrollTop]);
+      return clone;
+    }
+    root.className=document.body.className+' ursketch-frozen';Object.assign(root.dataset,document.body.dataset);const pseudoStyle=document.createElement('style');pseudoStyle.textContent='.ursketch-frozen *::before,.ursketch-frozen *::after{content:none!important}';root.append(pseudoStyle);
+    const bodyStyle=getComputedStyle(document.body);for(const property of bodyStyle)root.style.setProperty(property,bodyStyle.getPropertyValue(property));
+    Object.assign(root.style,{position:'relative',width:width+'px',height:height+'px',margin:'0',padding:'0',overflow:'hidden',transform:'translateZ(0)'});
+    for(const source of [document.querySelector('body>header'),document.querySelector('body>main')])if(source){const clone=copy(source);if(clone)root.append(clone);}
+    for(const pseudo of ['::before','::after']){const ps=getComputedStyle(document.body,pseudo);if(!ps.content||['none','normal'].includes(ps.content))continue;const decoration=document.createElement('span');for(const property of ps)decoration.style.setProperty(property,ps.getPropertyValue(property));decoration.textContent=ps.content.replace(/^['"]|['"]$/g,'');decoration.style.content='normal';if(pseudo==='::before')root.prepend(decoration);else root.append(decoration);}
+    const stage=document.createElement('div');stage.dataset.noCapture='true';Object.assign(stage.style,{position:'fixed',left:'-100000px',top:'0',width:width+'px',height:height+'px',pointerEvents:'none'});stage.append(root);document.body.append(stage);
+    // foreignObject does not preserve scroll offsets: translate each scrolled content box.
+    for(const [element,x,y] of scrolls){const inner=document.createElement('div');while(element.firstChild)inner.append(element.firstChild);Object.assign(inner.style,{transform:`translate(${-x}px,${-y}px)`,display:'flow-root'});element.append(inner);element.style.overflow='hidden';}
+    const theme=document.body.dataset.theme||'classic';
+    return{width,height,theme,async render(){try{await Promise.all([...root.querySelectorAll('img')].map(image=>image.decode()));const png=await htmlToImage.toPng(root,{width,height,pixelRatio:1,cacheBust:false,skipFonts:false});if(png.length>5500000)throw Error('This capture is too large to save. Please use a smaller game window.');const image=new Image();image.src=png;await image.decode();const canvas=document.createElement('canvas');canvas.width=Math.min(400,width);canvas.height=Math.round(height*canvas.width/width);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);return{png,thumbnail:canvas.toDataURL('image/png'),width,height,theme};}finally{stage.remove();}},dispose(){stage.remove();}};
   }
-  function wrap(text,max){const rows=[];let line='';for(const word of String(text).split(/\s+/)){if(line.length+word.length+1>max&&line){rows.push(line);line='';}for(let i=0;i<word.length;i+=max){const part=word.slice(i,i+max);if(i){rows.push(line);line=part;}else line+=(line?' ':'')+part;}}if(line)rows.push(line);return rows;}
-  async function snapshot(entry){
-    const logo=document.querySelector('#browser-logo')?.src||document.querySelector('.game-logo')?.src;let art=UrSketchArt.svg(entry.lines);art=art.replace('<svg ', '<svg x="590" y="100" ');
-    const players=[...(entry.players||[])].sort((a,b)=>b.score-a.score);let roster='';
-    const rowHeight=Math.min(52,680/Math.max(1,players.length));for(const [i,p] of players.entries()){const y=110+i*rowHeight;roster+=await avatar(p.avatar,12,y,Math.min(50,rowHeight-2));roster+=`<text x="68" y="${y+rowHeight/2+4}" font-size="12" clip-path="url(#roster-names)">${escape(p.name)}</text><text x="205" y="${y+rowHeight/2+4}" text-anchor="end" font-size="12">${p.score}</text>`;}
-    let row=0,guesses='';for(const g of (entry.guesses||[]).slice(-28)){for(const line of wrap(`${g.name}: ${g.text}`,42)){if(row>=40)break;guesses+=`<text x="238" y="${122+row++*16}" font-size="13">${escape(line)}</text>`;}}
-    const image=logo?`<image href="${await embedded(logo)}" x="12" y="10" width="175" height="70" preserveAspectRatio="xMidYMid meet"/>`:'';
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="850" viewBox="0 0 1600 850"><defs><clipPath id="roster-names"><rect x="68" y="105" width="125" height="695"/></clipPath><linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#f5f5f5"/><stop offset="1" stop-color="#aaa"/></linearGradient></defs><metadata>${escape(JSON.stringify(entry))}</metadata><rect width="1600" height="850" fill="url(#chrome)"/><g font-family="Verdana,Arial,sans-serif" fill="#000">${image}<text x="238" y="28" font-size="16">Round ${entry.round} of ${entry.rounds} in ${escape(entry.title)} by ${escape(entry.name)}</text><text x="238" y="55" font-size="18">Word: <tspan fill="red" font-weight="bold">${escape(entry.answer)}</tspan></text><text x="12" y="96" font-size="14">Users (${players.length})</text><text x="236" y="96" font-size="14">Game · public guesses</text><rect x="8" y="102" width="212" height="700" fill="#fff" stroke="#888" stroke-width="3"/><rect x="230" y="102" width="350" height="700" fill="#ffffdf" stroke="#888" stroke-width="3"/><rect x="588" y="98" width="1004" height="704" fill="#fff" stroke="#888" stroke-width="3"/>${roster}${guesses}${art}<text x="14" y="831" font-size="12">${escape(entry.answer)} — ${escape(entry.name)} (${escape(entry.artist)}) · ${escape(entry.host)} · ${escape(new Date(entry.at).toLocaleString())}</text></g></svg>`;
-  }
-  async function raster(svg){const blob=new Blob([svg],{type:'image/svg+xml'}),url=URL.createObjectURL(blob);try{const image=new Image();image.src=url;await image.decode();const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=850;canvas.getContext('2d').drawImage(image,0,0);return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Could not export PNG')),'image/png'));}finally{URL.revokeObjectURL(url);}}
+  async function snapshot(entry){return UrSketchArt.svg(entry.lines||[]);}
+  async function raster(source){if(source.startsWith('data:image/png;'))return(await fetch(source)).blob();const url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}));try{const image=new Image();image.src=url;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth||1000;canvas.height=image.naturalHeight||700;canvas.getContext('2d').drawImage(image,0,0);return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Could not export PNG')),'image/png'));}finally{URL.revokeObjectURL(url);}}
   function download(blob,name){const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  return{snapshot,raster,download};
+  return{freeze,snapshot,raster,download};
 })();

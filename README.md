@@ -828,3 +828,37 @@ The archive agent migrates v0 to v1 without dropping archives, indexes, images,
 or artist receipt retries. Pending relay requests survive reload; acknowledgement,
 rejection, and a three-minute timeout finish their HTTP requests. The original
 `/upload` route and old PNG URLs remain available for existing clients.
+
+### 0.41.0 — artist-perspective captures and central storage
+
+New round captures freeze the artist's visible game interface before the room
+advances: current theme, viewport proportions, player list, guesses, palette
+positions, and the rendered canvas. The PNG is the screen keepsake; canonical
+strokes remain available separately through **Save drawing SVG**. The locally
+bundled `html-to-image` renderer is pinned to 1.11.13 (MIT; license in
+`web/vendor`). Rendering happens offscreen after a synchronous DOM/canvas freeze.
+Older records contain vectors, not the original screen: their viewer explicitly
+identifies that limitation instead of inventing an artist's perspective.
+
+`~sarhut` is now the canonical archive and PNG host. Host ships queue signed
+archive transfers; artists queue their screen PNG and small preview. Both queues
+survive agent reloads and retry rejected transfers. Temporary migration copies
+are removed only after the central acknowledgement. Archive IDs include the
+originating host, and read subscriptions verify the authenticated artist,
+original host or recorded participant. Unpublished screen captures are private;
+Gallery publication remains an explicit action attributed to the publishing
+player. Thumbnail subscriptions return small previews instead of the full PNG.
+
+**Save free draw** saves the current shared canvas and the saving player's screen
+without clearing or modifying the room. Free drawings appear in that player's
+Social drawing library and can be downloaded or published through the same flow.
+The browser Gallery has six uncropped thumbnails per page, expandable comments,
+and truncated captions. Its Lounge/Gallery buttons have explanatory tips and
+always return to Lounge when leaving or reopening the browser.
+
+Checks include `tests/screen-capture.cjs` (frozen theme/canvas pixel checks),
+`tests/instant-undo.cjs` (dense palette bounds in both orientations),
+`tests/sketchbook.cjs` (pagination, comments, publishing, capture deduplication,
+free saves, central paths and feed reset), and the native
+`+ursketch-check!ursketch-gallery-rules %ursketch-check` and
+`+ursketch-check!ursketch-action-rules %ursketch-check` generators.

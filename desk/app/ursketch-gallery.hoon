@@ -3,8 +3,9 @@
 +$  card  card:agent:gall
 +$  state-0  [%0 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json)]
 +$  state-1  [%1 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json) shares=(map @t [request=@ta at=@da])]
++$  state-2  [%2 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json) transfers=(map @t json) snapshots=(map @t json) shares=(map @t [request=@ta at=@da])]
 --
-=|  state-1
+=|  state-2
 =*  state  -
 ^-  agent:gall
 =<
@@ -12,17 +13,26 @@
   +*  this  .
       cor  ~(. +> bowl)
   ++  on-init
+    =.  archives  ?:(=(our.bowl host:gh) (migrate:cor archives) archives)
     =/  cards=(list card)
       (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch-gallery] %ursketch-gallery]] (turn ~(tap by pending) |=([id=@t entry=json] (receipt-card:cor id entry))))
+    =/  moved=(map @t json)  ?:(=(our.bowl host:gh) transfers (~(uni by transfers) archives))
+    =.  transfers  moved
+    =.  cards  (welp cards (turn ~(tap by transfers) |=([id=@t entry=json] (transfer-card:cor id entry))))
+    =.  cards  (welp cards (turn ~(tap by snapshots) |=([id=@t j=json] (snapshot-card:cor id j))))
     [(welp cards (turn ~(tap by shares) |=([id=@t job=[request=@ta at=@da]] (share-timer:cor id at.job)))) this]
   ++  on-save  !>(state)
   ++  on-load
     |=  old=vase
-    =/  current=(unit state-1)  (mole |.(!<(state-1 old)))
+    =/  newest=(unit state-2)  (mole |.(!<(state-2 old)))
     =.  state
-      ?^  current  u.current
+      ?^  newest  u.newest
+      =/  current=(unit state-1)  (mole |.(!<(state-1 old)))
+      ?^  current
+        =/  v=state-1  u.current
+        [%2 archives.v mine.v images.v proxies.v pending.v ~ ~ shares.v]
       =/  previous=state-0  !<(state-0 old)
-      [%1 archives.previous mine.previous images.previous proxies.previous pending.previous ~]
+      [%2 archives.previous mine.previous images.previous proxies.previous pending.previous ~ ~ ~]
     on-init
   ++  on-poke
     |=  [=mark =vase]
@@ -36,11 +46,14 @@
       =/  target=@p  (slav %p i.t.path)
       ?>  !=(target our.bowl)
       [~[[%pass path %agent [target %ursketch-gallery] %watch t.t.path]] this]
+    ?:  ?=([%mine @ ~] path)
+      ?>  =(src.bowl (slav %p i.t.path))
+      [~[(fact:cor path)] this]
     ?:  =(path /mine)
       ?>  =(src.bowl our.bowl)
       [~[(fact:cor path)] this]
     ?>  ?=([@ @ @ ~] path)
-    ?>  ?|(=(i.path %room) =(i.path %entry))
+    ?>  ?|(=(i.path %room) =(i.path %entry) =(i.path %thumbnail))
     ?>  =(src.bowl (slav %p i.t.t.path))
     [~[(fact:cor path)] this]
   ++  on-leave
@@ -61,6 +74,19 @@
           (respond-json:cor request.u.job 200 (obj:cor ~[['url' s+(shared-url:cor our.bowl i.t.wire)]]))
         (respond-json:cor request.u.job 502 (obj:cor ~[['error' s+'The Lounge image host rejected the upload. Make sure your ship has joined the Lounge, then retry.']]))
       [cards this]
+    ?:  ?=([%snapshot @ ~] wire)
+      ?.  ?=(%poke-ack -.sign)  [~ this]
+      ?~  p.sign
+        =.  snapshots  (~(del by snapshots) i.t.wire)
+        [~ this]
+      [~[[%pass /snapshot-retry/[i.t.wire] %arvo %b %wait (add now.bowl ~m1)]] this]
+    ?:  ?=([%transfer @ ~] wire)
+      ?.  ?=(%poke-ack -.sign)  [~ this]
+      ?~  p.sign
+        =.  transfers  (~(del by transfers) i.t.wire)
+        =.  archives  (~(del by archives) i.t.wire)
+        [~ this]
+      [~[[%pass /transfer-retry/[i.t.wire] %arvo %b %wait (add now.bowl ~m1)]] this]
     ?:  ?=([%receipt @ ~] wire)
       ?.  ?=(%poke-ack -.sign)  [~ this]
       ?~  p.sign
@@ -83,6 +109,14 @@
       =.  shares  (~(del by shares) i.t.wire)
       =^  cards  state  (respond-json:cor request.u.job 504 (obj:cor ~[['error' s+'The Lounge image host has not confirmed this upload yet. Please retry.']]))
       [cards this]
+    ?:  ?&(?=([%snapshot-retry @ ~] wire) ?=([%behn %wake *] sign-arvo))
+      =/  j=(unit json)  (~(get by snapshots) i.t.wire)
+      ?~  j  [~ this]
+      [~[(snapshot-card:cor i.t.wire u.j)] this]
+    ?:  ?&(?=([%transfer-retry @ ~] wire) ?=([%behn %wake *] sign-arvo))
+      =/  entry=(unit json)  (~(get by transfers) i.t.wire)
+      ?~  entry  [~ this]
+      [~[(transfer-card:cor i.t.wire u.entry)] this]
     ?.  ?&(?=([%receipt-retry @ ~] wire) ?=([%behn %wake *] sign-arvo))  [~ this]
     =/  entry=(unit json)  (~(get by pending) i.t.wire)
     ?~  entry  [~ this]
@@ -90,6 +124,17 @@
   ++  on-fail  |=([term tang] [~ this])
 --
 |_  =bowl:gall
+++  migrate
+  |=  values=(map @t json)
+  ^-  (map @t json)
+  %-  ~(gas by *(map @t json))
+  %+  turn  ~(tap by values)
+  |=  [id=@t entry=json]
+  ?>  ?=(%o -.entry)
+  ?:  (~(has by p.entry) 'roomHost')  [id entry]
+  =/  origin=@t  (text entry 'host')
+  =/  nid=@t  (cat 3 origin (cat 3 '-' id))
+  [nid [%o (~(gas by p.entry) ~[['id' s+nid] ['roomHost' s+origin] ['room' s+(cat 3 origin (cat 3 '-' (text entry 'room')))]])]]
 ++  obj
   |=  pairs=(list [@t json])
   ^-  json
@@ -113,7 +158,7 @@
   |=  entry=json
   ^-  json
   ?>  ?=(%o -.entry)
-  [%o (~(del by (~(del by (~(del by p.entry) 'lines')) 'guesses')) 'players')]
+  [%o (~(del by (~(del by (~(del by (~(del by (~(del by p.entry) 'lines')) 'guesses')) 'players')) 'snapshot')) 'thumbnail')]
 ++  sorted
   |=  entries=(map @t json)
   ^-  (list json)
@@ -125,20 +170,32 @@
 ++  allowed
   |=  [entry=json who=@p]
   ^-  ?
-  ?:  ?|(=(who our.bowl) =(who (slav %p (text entry 'artist'))))  %.y
+  ?:  ?|(=(who our.bowl) =(who (slav %p (text entry 'artist'))) =(who (slav %p (text entry 'roomHost'))))  %.y
   =/  players=json  (field entry 'players')
   ?>  ?=(%a -.players)
   (lien p.players |=(p=json =((text p 'ship') (scot %p who))))
 ++  read
   |=  p=path
   ^-  json
+  ?:  ?=([%mine @ ~] p)
+    (obj ~[['kind' s+'archive-list'] ['entries' a+(turn (skim (sorted archives) |=(j=json =((text j 'artist') i.t.p))) summary)]])
   ?:  =(p /mine)
     (obj ~[['kind' s+'archive-list'] ['entries' a+(sorted mine)]])
   ?:  ?=([%room @ @ ~] p)
     (obj ~[['kind' s+'archive-list'] ['entries' a+(turn (scag 100 (skim (room-entries i.t.p) |=(entry=json (allowed entry (slav %p i.t.t.p))))) summary)]])
-  ?>  ?=([%entry @ @ ~] p)
-  =/  entry=json  (need (~(get by archives) i.t.p))
+  ?>  ?=([@ @ @ ~] p)
+  ?>  ?|(=(i.p %entry) =(i.p %thumbnail))
+  =/  found=(unit json)  (~(get by archives) i.t.p)
+  ?~  found  (obj ~[['kind' s+'archive'] ['entry' ~]])
+  =/  entry=json  u.found
   ?>  (allowed entry (slav %p i.t.t.p))
+  ?:  =(i.p %thumbnail)
+    ?>  ?=(%o -.entry)
+    =/  preview=json
+      ?:  (~(has by p.entry) 'snapshot')  (obj ~[['thumbnail' (field entry 'thumbnail')]])
+      ?:  (~(has by p.entry) 'captureVersion')  ~
+      (obj ~[['lines' (field entry 'lines')]])
+    (obj ~[['kind' s+'thumbnail'] ['entry' preview]])
   (obj ~[['kind' s+'archive'] ['entry' entry]])
 ++  fact
   |=  p=path
@@ -147,7 +204,15 @@
 ++  publish
   ^-  (list card)
   =/  paths=(set path)  (silt (turn ~(tap by sup.bowl) |=([d=duct who=ship p=path] p)))
-  (turn (skim ~(tap in paths) |=(p=path ?|(?=([%room @ @ ~] p) =(p /mine)))) fact)
+  (turn (skim ~(tap in paths) |=(p=path ?|(?=([%room @ @ ~] p) ?=([%mine @ ~] p) ?=([%entry @ @ ~] p) ?=([%thumbnail @ @ ~] p) =(p /mine)))) fact)
+++  snapshot-card
+  |=  [id=@t j=json]
+  ^-  card
+  [%pass /snapshot/[id] %agent [host:gh %ursketch-gallery] %poke %json !>(j)]
+++  transfer-card
+  |=  [id=@t entry=json]
+  ^-  card
+  [%pass /transfer/[id] %agent [host:gh %ursketch-gallery] %poke %json !>((obj ~[['action' s+'central-capture'] ['entry' entry]]))]
 ++  receipt-card
   |=  [id=@t entry=json]
   ^-  card
@@ -185,7 +250,7 @@
   ?=(^ rights)
 ++  accept-image
   |=  [id=@t data=octs]
-  ^-  state-1
+  ^-  state-2
   ?>  ?&((valid-image id data) =(our.bowl host:gh) (may-share src.bowl))
   =/  key=@t  (shared-key src.bowl id)
   =/  previous=(unit octs)  (~(get by images) key)
@@ -195,12 +260,12 @@
   state(images (~(put by images) key data))
 ++  respond-json
   |=  [id=@ta code=@ud value=json]
-  ^-  (quip card state-1)
+  ^-  (quip card state-2)
   =/  body=@t  (en:json:html value)
   (respond id code 'application/json; charset=utf-8' [(met 3 body) body] %.n)
 ++  poke
   |=  [=mark =vase]
-  ^-  (quip card state-1)
+  ^-  (quip card state-2)
   ?:  =(mark %noun)
     ?>  ?=([%share id=@t data=octs] +.vase)
     =/  incoming=[%share id=@t data=octs]  +.vase
@@ -209,7 +274,7 @@
     =/  req  !<([id=@ta req=inbound-request:eyre] vase)
     =/  url=@t  url.request.req.req
     ?:  =(url '/apps/ursketch-gallery/hosting')
-      (respond-json id.req 200 (obj ~[['host' s+(scot %p host:gh)] ['origin' s+origin:gh] ['acceptsImages' b+=(our.bowl host:gh)] ['imageProtocol' n+'1']]))
+      (respond-json id.req 200 (obj ~[['host' s+(scot %p host:gh)] ['origin' s+origin:gh] ['acceptsImages' b+=(our.bowl host:gh)] ['imageProtocol' n+'1'] ['archiveProtocol' n+'2']]))
     ?:  =((cut 3 [0 27] url) '/apps/ursketch-gallery/png/')
       =/  image=(unit octs)  (~(get by images) (cut 3 [27 (met 3 url)] url))
       ?~  image  (respond id.req 404 'text/plain' [(met 3 'Image not found.') 'Image not found.'] %.n)
@@ -226,7 +291,7 @@
     ?>  ?&((gte (met 3 image-id) 20) (lte (met 3 image-id) 100) (levy (trip image-id) |=(c=@tD ?|(?&((gte c 'a') (lte c 'z')) ?&((gte c '0') (lte c '9')) =(c '-')))))
     =/  data=octs  (need body.request.req.req)
     ?>  ?&((lte p.data 4.194.304) (gte p.data 8) =((cut 3 [0 8] q.data) 0xa1a.0a0d.474e.5089))
-    ?:  =(url '/apps/ursketch-gallery/share')
+    ?:  ?|(=(url '/apps/ursketch-gallery/share') !=(our.bowl host:gh))
       ?:  =(our.bowl host:gh)
         =.  state  (accept-image image-id data)
         (respond-json id.req 200 (obj ~[['url' s+(shared-url our.bowl image-id)]]))
@@ -243,6 +308,25 @@
   ?>  =(mark %json)
   =/  j=json  !<(json vase)
   =/  act=@t  (text j 'action')
+  ?:  =(act 'snapshot')
+    ?:  !=(our.bowl host:gh)
+      ?>  =(src.bowl our.bowl)
+      =/  id=@t  (text j 'id')
+      ?>  ?&((lte (met 3 (text j 'png')) 5.500.000) (lte (met 3 (text j 'thumbnail')) 500.000))
+      =.  snapshots  (~(put by snapshots) id j)
+      [~[(snapshot-card id j)] state]
+    =/  id=@t  (text j 'id')
+    =/  entry=json  (~(got by archives) id)
+    ?>  =((text entry 'artist') (scot %p src.bowl))
+    ?>  ?=(%o -.entry)
+    ?:  (~(has by p.entry) 'snapshot')  [~ state]
+    =/  png=@t  (text j 'png')
+    =/  thumb=@t  (text j 'thumbnail')
+    ?>  ?&((lte (met 3 png) 5.500.000) (lte (met 3 thumb) 500.000) =((cut 3 [0 22] png) 'data:image/png;base64,') =((cut 3 [0 22] thumb) 'data:image/png;base64,'))
+    ?>  ?=(%o -.entry)
+    =.  entry  [%o (~(gas by p.entry) ~[['snapshot' s+png] ['thumbnail' s+thumb] ['theme' s+(text j 'theme')] ['width' (field j 'width')] ['height' (field j 'height')]])]
+    =.  archives  (~(put by archives) id entry)
+    [publish state]
   =/  entry=json  (field j 'entry')
   =/  id=@t  (text entry 'id')
   =/  artist=@p  (slav %p (text entry 'artist'))
@@ -250,7 +334,16 @@
     ?>  ?&(!=(src.bowl our.bowl) =(src.bowl (slav %p (text entry 'host'))) =(artist our.bowl))
     =.  mine  (~(put by mine) (cat 3 (text entry 'host') (cat 3 '/' id)) (summary entry))
     [publish state]
-  ?>  ?&(=(act 'capture') =(src.bowl our.bowl) =((text entry 'host') (scot %p our.bowl)))
+  ?>  ?|(=(act 'capture') =(act 'central-capture'))
+  ?>  =((text entry 'host') (scot %p src.bowl))
+  ?:  !=(our.bowl host:gh)
+    ?>  ?&(=(act 'capture') =(src.bowl our.bowl))
+    =.  transfers  (~(put by transfers) id entry)
+    [~[(transfer-card id entry)] state]
+  =/  original=@t  (text entry 'host')
+  ?>  ?=(%o -.entry)
+  =.  id  (cat 3 original (cat 3 '-' id))
+  =.  entry  [%o (~(gas by p.entry) ~[['roomHost' s+original] ['id' s+id] ['host' s+(scot %p our.bowl)] ['room' s+(cat 3 original (cat 3 '-' (text entry 'room')))]])]
   ?:  (~(has by archives) id)  [~ state]
   =/  prior=(list json)  (room-entries (text entry 'room'))
   =/  game=@t
@@ -268,7 +361,7 @@
   [(snoc publish (receipt-card id meta)) state]
 ++  respond
   |=  [id=@ta code=@ud mime=@t body=octs public=?]
-  ^-  (quip card state-1)
+  ^-  (quip card state-2)
   =/  headers=(list [@t @t])
     ~[['Content-Type' mime] ['Cache-Control' ?:(public 'public, max-age=31536000, immutable' 'no-store')] ['X-Content-Type-Options' 'nosniff'] ['Access-Control-Allow-Origin' '*']]
   :_  state
