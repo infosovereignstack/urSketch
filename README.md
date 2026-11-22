@@ -1064,7 +1064,7 @@ cannot prematurely reveal or end the restarted timer. Ordinary urSketch
 round-length settings retain their existing behavior.
 
 
-### Unreleased — artist-local compact drawing archives
+### 0.44.0 — artist-local compact drawing archives
 
 Completed round drawings are delivered from the room host directly to the
 artist's own `%ursketch-gallery` agent. Shared warmup drawings go to every
@@ -1089,4 +1089,4 @@ compact format. Previously centralized drawings remain intact and can be copied
 to the artist's ship with **Import older drawings**; opening Social does not
 contact that former archive automatically. Existing shared data is not deleted.
 
-This batch is backed up separately from publication.
+Published from `~dister-dozzod-sarhut`; subscriber ships receive the update through normal desk distribution.

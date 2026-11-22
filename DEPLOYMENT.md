@@ -4,7 +4,7 @@
 - Public game server: `~habryl-ragdus-dozzod-sarhut` — English US 1
 - Shared Global Chat: existing comet
 - Desk and Gall agent: `%ursketch`
-- Version: 0.35.1
+- Version: 0.44.0
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
@@ -392,3 +392,22 @@ installed interface matches the CSS source. Geometry checks at widths from
 681 to 1920 pixels confirm equal gaps and one-row alignment; the phone page
 still fits without scrolling. Treaty advertises 0.27.2. Native game and social
 logic are unchanged.
+
+
+## 0.44.0 — artist-local compact drawing archives
+
+Publishes the tested compact-noun archive implementation on
+`~dister-dozzod-sarhut`. Drawing records are delivered directly to artist ships;
+Social renders vectors lazily. Automatic central archive/screenshot uploads
+are retired. Gallery PNG uploads remain explicit. Prior public image URLs and
+legacy archives are preserved, with an explicit import option for older artwork.
+
+Native isolated tests cover exact replay, storage reduction, reload/migration,
+trusted-host delivery, retry/acknowledgement, contributor-only Free Draw copies,
+game grouping, room flow, and explicit image-relay success/failure/timeout.
+Browser tests cover local vector saves, cached previews, canvas proportions,
+SVG/PNG exports, explicit Gallery posts/comments and finale review.
+
+Live verification passed: exact built-client equality, local archive subscription,
+and Treaty title, route and version 0.44.0. No test uploads or group posts were
+created. Only the distribution ship was updated; subscribers pull the release.
