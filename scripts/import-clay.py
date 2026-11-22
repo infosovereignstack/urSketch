@@ -28,7 +28,9 @@ def change(name):
     if remove:
         return f'(fray:space:userlib {destination})'
     if mark == 'hoon':
-        value = cord(path.read_text())
+        source = path.read_text()
+        # Bound literal length: ream's long-cord parsing can monopolize Vere.
+        value = cord(source) if len(source) <= 16384 else '(rap 3 ~[' + ' '.join(cord(source[i:i+8192]) for i in range(0,len(source),8192)) + '])'
     elif mark == 'docket-0':
         # Native noun for the clauses in desk/desk.docket-0.
         version_noun = ' '.join(map(str, VERSION_PARTS))
