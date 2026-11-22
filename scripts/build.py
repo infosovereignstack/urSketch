@@ -59,7 +59,8 @@ for name in ('skip', 'done'):
     uri = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / f'web/hint-{name}.svg').read_bytes()).decode()
     html = html.replace(f'DEFAULT_HINT_{name.upper()}_IMAGE', uri)
 html = html.replace('/* URSKETCH_DRAWING */', 'window.URSKETCH_SHIP=URSKETCH_SHIP_VALUE;/* URSKETCH_DRAWING */', 1)
-html=html.replace('/* URSKETCH_SCREENSHOT */', (ROOT/'web/vendor/html-to-image.js').read_text())
+capture_license='/*! html-to-image 1.11.13 — MIT\n'+(ROOT/'web/vendor/html-to-image.LICENSE').read_text()+'*/\n'
+html=html.replace('/* URSKETCH_SCREENSHOT */', capture_license+(ROOT/'web/vendor/html-to-image.js').read_text())
 characters=json.loads((ROOT/'web/characters.json').read_text())
 for entries in characters['parts'].values():
     for entry in entries:
