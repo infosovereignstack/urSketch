@@ -87,6 +87,14 @@
     =.  fields  (~(put by fields) 'count' (numb finish))
     =.  fields  (~(put by fields) 'seconds' (numb (number update 'seconds')))
     =.  fields  (~(put by fields) 'remainingMs' (numb (optional-number update 'remainingMs' (mul 1.000 (number update 'seconds')))))
+    =.  fields
+      %-  ~(gas by fields)
+      %+  murn  `(list @t)`~['mosaic' 'hostNow']
+      |=  key=@t
+      ?>  ?=(%o -.update)
+      =/  value=(unit json)  (~(get by p.update) key)
+      ?~  value  ~
+      `[key u.value]
     `[%o fields]
   ?.  =(kind 'state')  ~
   =/  count=@ud  (number update 'count')

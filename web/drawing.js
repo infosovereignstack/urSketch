@@ -56,7 +56,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   const ctx=canvas.getContext('2d'), board=document.createElement('canvas');
   board.width=1000;board.height=700;
   const base=board.getContext('2d',{willReadFrequently:true});
-  let displayBoard=board,displayBase=base;
+  let displayBoard=board,displayBase=base,obscuredColors=null;
   let restoring=true,toolPrefs=getPrefs(),arrangement=null;
   function rememberTools(){if(restoring)return;try{if(toolPrefs.rememberTools)UrSketchStore.setItem(storageKey+'.tools',JSON.stringify({revision:toolPrefs.toolsRevision||0,selected,color,shadeOrigin,shadeStep,width:Number($('width').value),filled}));else UrSketchStore.removeItem(storageKey+'.tools');}catch{}}
   let shadeOrigin='#000000',shadeStep=0;
@@ -118,10 +118,11 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     if(canvas.width===w&&canvas.height===h)return;
     canvas.width=w;canvas.height=h;
     if(w===1000&&h===700){displayBoard=board;displayBase=base;}else{displayBoard=document.createElement('canvas');displayBoard.width=w;displayBoard.height=h;displayBase=displayBoard.getContext('2d');displayBase.setTransform(w/1000,0,0,h/700,0,0);}
-    resetBase();render(canonical,serverToken,ownActions?[...ownActions]:undefined);
+    resetBase();render(canonical,serverToken,ownActions?[...ownActions]:undefined,obscuredColors);
   }
   const actionKey=l=>String(l.id||'').split(':')[0];
   function repaint(){
+    if(obscuredColors){paintObscured();surfaceDirty=false;return;}
     ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(displayBoard,0,0);
     ctx.save();ctx.setTransform(canvas.width/1000,0,0,canvas.height/700,0,0);
     const visible=[...optimistic.values()].filter(l=>!hiddenActions.has(actionKey(l)));
@@ -130,7 +131,8 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     if(gesture?.shape)paint(ctx,gesture.shape);ctx.restore();surfaceDirty=false;
   }
   // Score/chat snapshots share this path; copy the board only when pixels changed.
-  function render(lines,token,authors=undefined){
+  function render(lines,token,authors=undefined,mask=null){
+    const nextMask=Array.isArray(mask)?mask.slice():null;if(JSON.stringify(nextMask)!==JSON.stringify(obscuredColors))surfaceDirty=true;obscuredColors=nextMask;
     if(token!==serverToken){pending=[];optimistic.clear();hiddenActions.clear();sending=null;sendingBatch=[];undoQueue=Promise.resolve();gesture=null;serverToken=token;resetBase();setZoom(1);}
     canonical=lines;ownActions=Array.isArray(authors)?new Set(authors):null;
     for(const l of lines)if(l.id&&optimistic.delete(l.id))surfaceDirty=true;
@@ -271,6 +273,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   try{const saved=toolPrefs.rememberTools&&JSON.parse(UrSketchStore.getItem(storageKey+'.tools')||'null');if(saved&&(saved.revision||0)===(toolPrefs.toolsRevision||0)){filled=saved.filled!==false;if(/^#[0-9a-f]{6}$/i.test(saved.color))setColor(saved.color);if(/^#[0-9a-f]{6}$/i.test(saved.shadeOrigin)&&Number.isSafeInteger(saved.shadeStep)){shadeOrigin=saved.shadeOrigin.toLowerCase();shadeStep=saved.shadeStep;brighten(0);}if(Number.isFinite(saved.width))setWidth(saved.width);if(definitions.some(d=>d[0]===saved.selected&&!['clear','undo','reset-tools'].includes(d[0])))select(saved.selected,{toggle:false});}}catch{}
   restoring=false;configure(toolPrefs);
   function mosaic(){const sample=document.createElement('canvas');sample.width=1000;sample.height=700;const c=sample.getContext('2d',{willReadFrequently:true});c.drawImage(canvas,0,0,1000,700);const pixels=c.getImageData(0,0,1000,700).data,colors=[];for(let gy=0;gy<5;gy++)for(let gx=0;gx<5;gx++){let r=0,g=0,b=0;for(let y=gy*140;y<(gy+1)*140;y++)for(let x=gx*200;x<(gx+1)*200;x++){const i=(y*1000+x)*4;r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2];}colors.push((Math.round(r/28000)<<16)|(Math.round(g/28000)<<8)|Math.round(b/28000));}return colors;}
-  function obscure(colors){ctx.save();ctx.setTransform(canvas.width/5,0,0,canvas.height/5,0,0);ctx.globalAlpha=1;for(let i=0;i<25;i++){ctx.fillStyle='#'+(colors?.[i]??0xffffff).toString(16).padStart(6,'0');ctx.fillRect(i%5,Math.floor(i/5),1,1);}ctx.restore();}
-  return {render,resolution,mosaic,obscure,flushAll,clear,resetView(){setZoom(1);},configure,resetTools,resetPen,beginTurn,fit(){transform();fitClassic();},cancel(){gesture=null;pending=[];optimistic.clear();hiddenActions.clear();resetBase();render(canonical,serverToken,ownActions?[...ownActions]:undefined);setZoom(1);},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
+  function paintObscured(){const colors=obscuredColors;ctx.save();ctx.setTransform(canvas.width/5,0,0,canvas.height/5,0,0);ctx.globalAlpha=1;for(let i=0;i<25;i++){ctx.fillStyle='#'+(colors?.[i]??0xffffff).toString(16).padStart(6,'0');ctx.fillRect(i%5,Math.floor(i/5),1,1);}ctx.restore();}
+  function obscure(colors){obscuredColors=Array.isArray(colors)?colors.slice():null;repaint();}
+  return {render,resolution,mosaic,obscure,flushAll,clear,resetView(){setZoom(1);},configure,resetTools,resetPen,beginTurn,fit(){transform();fitClassic();},cancel(){gesture=null;pending=[];optimistic.clear();hiddenActions.clear();resetBase();render(canonical,serverToken,ownActions?[...ownActions]:undefined,obscuredColors);setZoom(1);},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
 }

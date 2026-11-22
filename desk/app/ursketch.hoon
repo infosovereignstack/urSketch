@@ -99,7 +99,7 @@
     =/  before=(map @t room)  rooms
     =/  before-extras=(map @t extra:ursketch-room-extras)  extras
     =^  cards  state  (poke:cor mark vase)
-    [(welp cards (archive-cards:cor before before-extras)) this]
+    [(welp cards (welp (preload-cards:cor before) (archive-cards:cor before before-extras))) this]
   ++  on-watch
     |=  =path
     =^  cards  state  (watch:cor path)
@@ -121,7 +121,7 @@
     =/  before=(map @t room)  rooms
     =/  before-extras=(map @t extra:ursketch-room-extras)  extras
     =^  cards  state  (arvo:cor wire sign-arvo)
-    [(welp cards (archive-cards:cor before before-extras)) this]
+    [(welp cards (welp (preload-cards:cor before) (archive-cards:cor before before-extras))) this]
   ++  on-fail
     |=  [=term =tang]
     ~&  tang
@@ -247,7 +247,7 @@
     |=  [rid=@t r=room]
     (publish rid)
   :_  state
-  (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns presence)))
+  (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns (welp (preload-cards *(map @t room)) presence))))
 ++  poke
   |=  [=mark =vase]
   ^-  (quip card state-20)
@@ -405,6 +405,10 @@
       =^  presence  state
         ?:  =(act 'leave')  [~ state]
         (touch rid src.bowl)
+      ?:  =(act 'clock')
+        =/  nonce=@t  (text j 'nonce')
+        ?>  (lte (met 3 nonce) 80)
+        [(welp presence (clock-cards rid src.bowl nonce)) state]
       ?:  ?|(=(act 'heartbeat') =(act 'away'))  [presence state]
       ?:  =(act 'admin-access')
         ?>  (game-admin:ursketch-admins src.bowl)
@@ -629,7 +633,7 @@
     ?+  -.sign  [~ state]
       %fact
         =/  payload=json  !<(json q.cage.sign)
-        ?:  =('feedback' (text payload 'kind'))
+        ?:  ?|(=('feedback' (text payload 'kind')) =('clock' (text payload 'kind')))
           [~[[%give %fact ~[wire] %json !>(payload)]] state]
         =/  cached=(unit json)
           ?:  ?=([%proxy @ %stream @ @ ~] wire)
@@ -657,6 +661,13 @@
   ?:  ?=([%presence @ @ ~] wire)
     ?.  ?=([%behn %wake *] sign-arvo)  [~ state]
     (expire i.t.wire (slav %p i.t.t.wire))
+  ?:  ?=([%preload @ @ @ ~] wire)
+    ?.  ?=([%behn %wake *] sign-arvo)  [~ state]
+    =/  found=(unit room)  (~(get by rooms) i.t.wire)
+    ?~  found  [~ state]
+    =/  r=room  u.found
+    ?.  ?&((unveil:ursketch-game r) ?=(%drawing phase.r) =((slav %ud i.t.t.wire) token.r) =((slav %da i.t.t.t.wire) deadline.r) (gte now.bowl (sub deadline.r ~s25)))  [~ state]
+    [(publish-as i.t.wire %.y) state]
   ?.  ?=([%turn @ @ ~] wire)  [~ state]
   ?.  ?=([%behn %wake *] sign-arvo)  [~ state]
   =/  rid=@t  i.t.wire
@@ -768,6 +779,21 @@
   ?~  ps  ~
   ?:  =(who who.i.ps)  `i.ps
   $(ps t.ps)
+++  preload-cards
+  |=  before=(map @t room)
+  ^-  (list card)
+  %+  murn  ~(tap by rooms)
+  |=  [rid=@t r=room]
+  ?.  ?&((unveil:ursketch-game r) ?=(%drawing phase.r) !finish-clock.r (gth deadline.r now.bowl))  ~
+  =/  old=(unit room)  (~(get by before) rid)
+  ?:  ?&(?=(^ old) =(token.u.old token.r) =(deadline.u.old deadline.r))  ~
+  `[%pass /preload/[rid]/[(scot %ud token.r)]/[(scot %da deadline.r)] %arvo %b %wait (max now.bowl (sub deadline.r ~s25))]
+++  milliseconds
+  |=(at=@da (div (mul 1.000 (sub at ~1970.1.1)) ~s1))
+++  preloading
+  |=  r=room
+  ^-  ?
+  ?&((unveil:ursketch-game r) ?=(%drawing phase.r) (gte now.bowl (sub deadline.r ~s25)))
 ++  timer
   |=  [rid=@t r=room]
   ^-  card
@@ -880,6 +906,15 @@
   |=  n=@ud
   ^-  json
   (numb:enjs:format n)
+++  clock-cards
+  |=  [rid=@t who=@p nonce=@t]
+  ^-  (list card)
+  =/  payload=json  (obj ~[['kind' s+'clock'] ['room' s+rid] ['nonce' s+nonce] ['hostNow' (numb (milliseconds now.bowl))]])
+  %+  murn  watched
+  |=  p=path
+  ?.  ?=([@ @ @ ~] p)  ~
+  ?.  ?&(?|(=(%stream i.p) =(%room i.p)) =(rid i.t.p) =((slav %p i.t.t.p) who))  ~
+  `[%give %fact ~[p] %json !>(payload)]
 ++  close-cards
   |=  [rid=@t who=@p token=@ud request=@t text=@t channel=@t]
   ^-  (list card)
@@ -937,6 +972,8 @@
     :~  ['kind' s+'draw']
         ['actor' s+(scot %p src.bowl)]
         ['freeDrawArtists' a+(turn ?:(?&(?=(%waiting phase.r) !started.r) (contributors:fd r (extra-for rid r)) ~) |=(who=@p s+(scot %p who)))]
+        ['mosaic' a+?:((unveil:ursketch-game r) (turn (mosaic rid r) numb) ~)]
+        ['hostNow' (numb (milliseconds now.bowl))]
         ['encoding' (numb 1)]
         ['token' (numb token.r)]
         ['from' (numb start)]
@@ -950,7 +987,7 @@
   |=  p=path
   ?:  ?=([%stream @ @ ~] p)
     ?.  =(rid i.t.p)  ~
-    ?:  ?&((veiled:ursketch-game r now.bowl) !=((slav %p i.t.t.p) who:(head players.r)))
+    ?:  ?&((veiled:ursketch-game r now.bowl) !(preloading r) !=((slav %p i.t.t.p) who:(head players.r)))
       ~[(stream-card rid (slav %p i.t.t.p) %.y)]
     ~[[%give %fact ~[p] %json !>(payload)]]
   ?.  ?=([%room @ @ ~] p)  ~
@@ -978,7 +1015,7 @@
     |=  p=player
     (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['avatar' (avatar-json who.p)] ['score' (numb score.p)] ['team' s+(~(gut by teams.e) who.p '')] ['solved' b+solved.p]])
   =/  ls=(list json)
-    ?:  ?|(?=(%state mode) obscured)  ~
+    ?:  ?|(?=(%state mode) ?&(obscured !(preloading r)))  ~
     %+  turn  (flop lines.r)
     |=  l=line
     ?.  ?=(%legacy mode)  (pack:ursketch-wire l)
@@ -997,8 +1034,11 @@
   %-  obj
   :~  ['kind' s+?:(?=(%state mode) 'state' 'room')]
       ['encoding' (numb ?:(?=(%legacy mode) 0 1))]
-      ['count' (numb ?:(obscured 0 (lent lines.r)))]
+      ['count' (numb ?:(?&(obscured !(preloading r)) 0 (lent lines.r)))]
       ['mode' s+?:((unveil:ursketch-game r) 'unveil' 'ursketch')]
+      ['hostNow' (numb (milliseconds now.bowl))]
+      ['unveilAt' (numb ?:(?&((unveil:ursketch-game r) drawing) (milliseconds (sub deadline.r ~s20)) 0))]
+      ['preloaded' b+(preloading r)]
       ['unveiled' b+!(veiled:ursketch-game r now.bowl)]
       ['unveilSeconds' (numb seconds.settings.r)]
       ['mosaic' a+(turn ?:(obscured (mosaic rid r) ~) numb)]

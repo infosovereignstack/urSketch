@@ -691,3 +691,13 @@ to the final ten seconds before reveal. `ursketch-unveil-rules` simulates the
 real host through v19 migration, early guesses, authenticated drawing, filtered
 guest snapshots, timed reveal, correct guesses, fixed 20-second expiry and the
 three-second artwork hold. Hint regressions verify 10/8/6/4 artist rewards.
+
+
+Scheduled Unveil regressions cover blur/resize preservation, a preloaded board
+staying masked, local reveal with no server update, a client clock two minutes
+fast, a twenty-second dial after local reveal, and no re-hiding after a late
+clock correction. Native tests inspect the preload timer and its delivered
+snapshot, confirm early guesses still earn no points, and verify clock replies
+reach only the requesting player's subscription. Proxy-cache checks preserve
+both vector commands and the mosaic/time metadata. All native cards remain
+unexecuted on `%ursketch-check`.

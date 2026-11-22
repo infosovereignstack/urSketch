@@ -1030,3 +1030,26 @@ State v20 preserves all v19 rooms, settings, profiles, artwork, scores, logs,
 admin grants and feedback queues, and adds a bounded per-room mosaic cache.
 Room mode uses the previously retired internal difficulty marker; word-list
 selection remains independent and does not change a room's mode.
+
+
+### Unreleased — scheduled Unveil reveal and persistent mosaic
+
+The mosaic is renderer state, so switching tabs, losing focus, resizing or
+resetting zoom no longer clears it. The full command stream can be replayed
+offscreen while the averaged colors remain visible.
+
+The host schedules a snapshot five seconds before unveil and streams the
+remaining strokes behind the mosaic. Clients use the absolute host deadline
+and round-trip clock estimates to display the cached drawing locally, without
+waiting for a reveal packet. The timer switches to its twenty-second window
+at the same deadline. Early guesses still never score, including during preload.
+Private clock replies bypass vector caching; metadata updates preserve the
+proxy's existing drawing commands. Resetting the timer invalidates old preload
+alarms. Older hosts without deadline metadata retain the server-driven reveal.
+
+This intentionally allows technically knowledgeable players to inspect the
+preloaded commands early, as selected by the user. It does not guarantee that
+late strokes, delayed packets, background browser timers, or asymmetric network
+paths reveal at precisely the same physical instant on every device. Strokes
+still in transit catch up after the cached drawing appears. No drawing freeze
+is introduced during the final five seconds.

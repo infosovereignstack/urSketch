@@ -28,6 +28,12 @@
 =/  cached=json  (need (merge:ursketch-wire `initial patch))
 ?>  =(1 (lent (array:ursketch-wire cached 'lines')))
 ?>  =(`cached (merge:ursketch-wire `cached patch))
+=/  colored=json  patch
+?>  ?=(%o -.colored)
+=.  colored  [%o (~(gas by p.colored) ~[['mosaic' a+~[n+'1122867']] ['hostNow' n+'1795000000000']])]
+=/  with-color=json  (need (merge:ursketch-wire `initial colored))
+?>  ?=(%o -.with-color)
+?>  ?&(=(1 (lent (array:ursketch-wire with-color 'lines'))) =([%a ~[n+'1122867']] (~(got by p.with-color) 'mosaic')) =([%n '1795000000000'] (~(got by p.with-color) 'hostNow')))
 =/  metadata=json
   %-  obj:ursketch-wire
   :~  ['kind' s+'state']
