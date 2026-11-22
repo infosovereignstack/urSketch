@@ -862,3 +862,14 @@ Checks include `tests/screen-capture.cjs` (frozen theme/canvas pixel checks),
 free saves, central paths and feed reset), and the native
 `+ursketch-check!ursketch-gallery-rules %ursketch-check` and
 `+ursketch-check!ursketch-action-rules %ursketch-check` generators.
+
+### 0.41.1 — quieter Gallery and complete cards
+
+The Lounge/Gallery control is now a sliding segmented pill with the existing
+info tips and channel links. Gallery polling no longer announces routine loading
+or replaces unchanged cards, and its manual Refresh button is removed. Empty and
+error states remain visible when relevant. Six rounded thumbnail cards per page
+use a separate footer for an ellipsized caption and a matching-size comment
+count. Intrinsic row heights and contained image frames prevent the image or
+footer being clipped. Browser checks cover laptop and mobile card bounds, long
+comet names, quiet polling, selection and existing comments/sharing flows.
