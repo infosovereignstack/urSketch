@@ -158,7 +158,7 @@
     %-  obj
     :~  ['id' s+(cat 3 rid (cat 3 '-' (scot %ud token.old)))]
         ['host' s+(scot %p our.bowl)]
-        ['captureVersion' (numb 2)]
+        ['captureVersion' (numb 3)]
         ['room' s+rid]
         ['title' s+title.old]
         ['token' (numb token.old)]
@@ -246,8 +246,13 @@
     %+  turn  ~(tap by rooms)
     |=  [rid=@t r=room]
     (publish rid)
+  =/  authorizations=(list card)
+    %+  murn  ~(tap by proxies)
+    |=  [p=path cached=json]
+    ?.  ?=([%proxy @ %stream @ @ ~] p)  ~
+    `[%pass /archive-authorize %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'authorize'] ['host' s+i.t.p] ['room' s+i.t.t.t.p]]))]
   :_  state
-  (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns (welp (preload-cards *(map @t room)) presence))))
+  (welp authorizations (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns (welp (preload-cards *(map @t room)) presence)))))
 ++  poke
   |=  [=mark =vase]
   ^-  (quip card state-20)
@@ -585,6 +590,9 @@
     =/  cards=(list card)
       ?~  cached  ~
       ~[[%give %fact ~[path] %json !>(u.cached)]]
+    =.  cards
+      ?.  ?=([%proxy @ %stream @ @ ~] path)  cards
+      (snoc cards [%pass /archive-authorize %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'authorize'] ['host' s+(scot %p target)] ['room' s+i.t.t.t.path]]))])
     ?:  (~(has by wex.bowl) [path target %ursketch])  [cards state]
     [(snoc cards [%pass path %agent [target %ursketch] %watch t.t.path]) state]
   ?:  ?=([%word-feedback @ @ ~] path)

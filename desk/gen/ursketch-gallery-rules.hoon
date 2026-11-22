@@ -1,6 +1,6 @@
 /+  *ursketch-types
 |%
-+$  archive-state  [%3 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json) transfers=(map @t json) snapshots=(map @t json) shares=(map @t [request=@ta at=@da])]
++$  archive-state  [%4 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json) transfers=(map @t json) snapshots=(map @t json) packed=(map @t @) trusted=(set [@p @t]) views=(map @t json) games=(map @t [round=@ud game=@t last=@t]) shares=(map @t [request=@ta at=@da])]
 +$  v1-state  [%1 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json) shares=(map @t [request=@ta at=@da])]
 +$  legacy-state  [%0 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json)]
 --
@@ -10,69 +10,7 @@
 =/  bowl=bowl:gall  *bowl:gall
 =.  bowl  bowl(our ~sarhut, src ~sarhut, now now)
 =/  active=agent:gall  ~(. app bowl)
-=/  capture=json  (need (de:json:html '{"action":"capture","entry":{"id":"room-1","host":"~sarhut","artist":"~sarhut","room":"room","round":1,"at":1000,"answer":"wire","name":"Artist","lines":[[0,0,5,1,2,3,4,100,false,0,"a:1"]],"guesses":[{"name":"Guesser","text":"spaghetti"}]}}'))
-=/  captured  (on-poke:active %json !>(capture))
-=/  saved=agent:gall  +.captured
-=/  data=archive-state  !<(archive-state on-save:saved)
-?>  ?&((~(has by archives.data) '~sarhut-room-1') (~(has by mine.data) '~sarhut/~sarhut-room-1'))
-=/  duplicated  (on-poke:saved %json !>(capture))
-?>  ?&(?=(~ -.duplicated) =(on-save:saved on-save:+.duplicated))
-=/  restored  (on-load:saved on-save:saved)
-?>  =(on-save:saved on-save:+.restored)
-=/  foreign=agent:gall  ~(. saved bowl(src ~zod))
-?>  ?=(~ (mole |.((on-poke:foreign %json !>(capture)))))
-?>  ?=(~ (mole |.((on-watch:foreign /mine))))
-=/  receipt=json  (need (de:json:html '{"action":"receipt","entry":{"id":"remote-1","host":"~zod","artist":"~sarhut","room":"remote","round":1,"at":2000,"game":"remote-1","answer":"cat","name":"Artist"}}'))
-=/  received  (on-poke:foreign %json !>(receipt))
-=/  receiver=agent:gall  +.received
-=/  received-state=archive-state  !<(archive-state on-save:receiver)
-?>  (~(has by mine.received-state) '~zod/remote-1')
-=/  forged=agent:gall  ~(. active bowl(src ~nec))
-?>  ?=(~ (mole |.((on-poke:forged %json !>(receipt)))))
-::  Receipts for another artist survive reload and retry agent rejection.
-=/  remote-capture=json  (need (de:json:html '{"action":"capture","entry":{"id":"remote-2","host":"~sarhut","artist":"~zod","room":"room","round":2,"at":3000,"answer":"cat","name":"Other","players":[],"lines":[],"guesses":[]}}'))
-=/  waiting  (on-poke:active %json !>(remote-capture))
-=/  sender=agent:gall  +.waiting
-=/  pending-state=archive-state  !<(archive-state on-save:sender)
-?>  (~(has by pending.pending-state) '~sarhut-remote-2')
-=/  resumed  (on-load:sender on-save:sender)
-?>  ?=(^ -.resumed)
-=/  failed  (on-agent:sender /receipt/['~sarhut-remote-2'] [%poke-ack `~])
-?>  ?=(^ -.failed)
-=/  retried  (on-arvo:sender /receipt-retry/['~sarhut-remote-2'] [%behn %wake ~])
-?>  ?=(^ -.retried)
-=/  acknowledged  (on-agent:sender /receipt/['~sarhut-remote-2'] [%poke-ack ~])
-=/  confirmed=agent:gall  +.acknowledged
-=/  confirmed-state=archive-state  !<(archive-state on-save:confirmed)
-?>  !(~(has by pending.confirmed-state) '~sarhut-remote-2')
-::  Unpublished records require a participant's authenticated watch path.
-?>  ?=(~ (mole |.((on-watch:foreign /entry/['~sarhut-room-1']/~nec))))
-?>  ?=(~ (mole |.((on-watch:foreign /entry/['~sarhut-room-1']/~zod))))
-=/  own-watch=agent:gall  ~(. saved bowl(src ~sarhut))
-=/  viewed  (on-watch:own-watch /entry/['~sarhut-room-1']/~sarhut)
-?>  ?=(^ -.viewed)
-::  Only the authenticated artist may attach the frozen screen; its first
-::  frame is immutable and is not part of publicly distributed PNG storage.
-=/  screen=json  (need (de:json:html '{"action":"snapshot","id":"~sarhut-room-1","png":"data:image/png;base64,iVBORw0KGgo=","thumbnail":"data:image/png;base64,iVBORw0KGgo=","theme":"terminal","width":1280,"height":720}'))
-=/  attached  (on-poke:saved %json !>(screen))
-=/  framed=agent:gall  +.attached
-=/  frame-state=archive-state  !<(archive-state on-save:framed)
-?>  ?=(~ images.frame-state)
-?>  ?=(~ (mole |.((on-poke:foreign %json !>(screen)))))
-=/  screen-again  (on-poke:framed %json !>(screen))
-?>  =(on-save:framed on-save:+.screen-again)
-::  An ordinary host only queues a durable transfer. It holds no canonical
-::  archive; a successful central acknowledgement deletes migration copies.
-=/  host-agent=agent:gall  ~(. app bowl(our ~zod, src ~zod))
-=/  local-record=json  (need (de:json:html '{"action":"capture","entry":{"id":"local-1","host":"~zod","artist":"~nec","room":"local","round":1,"at":4000,"answer":"cat","name":"Friend","players":[],"lines":[],"guesses":[]}}'))
-=/  transfer  (on-poke:host-agent %json !>(local-record))
-=/  transferring=agent:gall  +.transfer
-=/  transfer-state=archive-state  !<(archive-state on-save:transferring)
-?>  ?&(?=(~ archives.transfer-state) (~(has by transfers.transfer-state) 'local-1') ?=(^ -.transfer))
-=/  acknowledged-transfer  (on-agent:transferring /transfer/local-1 [%poke-ack ~])
-=/  transferred=agent:gall  +.acknowledged-transfer
-=/  transferred-state=archive-state  !<(archive-state on-save:transferred)
-?>  ?=(~ transfers.transferred-state)
+=/  saved=agent:gall  active
 ::  Explicit sharing stores immutable PNG bytes separately from vector records.
 =/  inbound=inbound-request:eyre  *inbound-request:eyre
 =.  inbound  inbound(authenticated %.y, request request.inbound(method %'POST', url '/apps/ursketch-gallery/upload', header-list ~[['X-UrSketch-Gallery' '1'] ['X-UrSketch-Image' 'aaaaaaaaaaaaaaaaaaaa']], body `[8 0xa1a.0a0d.474e.5089]))
@@ -98,21 +36,7 @@
 =/  v1-agent=agent:gall  +.v1-loaded
 =/  v1-result=archive-state  !<(archive-state on-save:v1-agent)
 ?>  ?&(=(archives.image-state archives.v1-result) =(images.image-state images.v1-result))
-::  Screens wait durably on the artist's ship until the archive host accepts.
-=/  queued-screen  (on-poke:host-agent %json !>(screen))
-=/  screen-client=agent:gall  +.queued-screen
-=/  screen-state=archive-state  !<(archive-state on-save:screen-client)
-?>  (~(has by snapshots.screen-state) '~sarhut-room-1')
-=/  screen-retry  (on-agent:screen-client /snapshot/['~sarhut-room-1'] [%poke-ack `~])
-?>  ?=(^ -.screen-retry)
-=/  screen-wake  (on-arvo:screen-client /snapshot-retry/['~sarhut-room-1'] [%behn %wake ~])
-?>  ?=(^ -.screen-wake)
-=/  screen-delivered  (on-agent:screen-client /snapshot/['~sarhut-room-1'] [%poke-ack ~])
-=/  screen-cleared=agent:gall  +.screen-delivered
-=/  screen-clear-state=archive-state  !<(archive-state on-save:screen-cleared)
-?>  ?=(~ snapshots.screen-clear-state)
 ::  The shared host namespaces immutable images by authenticated sender.
-=/  sharing=json  capture
 =/  image=[%share id=@t data=octs]  [%share 'bbbbbbbbbbbbbbbbbbbb' [8 0xa1a.0a0d.474e.5089]]
 =/  raw=*  image
 =/  accepted  (on-poke:saved %noun !>(raw))
@@ -142,4 +66,4 @@
 ?>  ?=(^ -.rejected)
 =/  expired  (on-arvo:relay-client /share-timeout/cccccccccccccccccccc/[(scot %da (add now ~m3))] [%behn %wake ~])
 ?>  ?=(^ -.expired)
-[%noun 'PASS: durable vector/guess archives, duplicate capture idempotency, state reload, artist receipts, forged-host rejection private library/records, immutable PNG storage, v0/v1 migration, central archive transfers, immutable private artist screens, thumbnail permissions, durable screenshot retries and localhost relay completion/failure/timeout; no cards executed']
+[%noun 'PASS: explicit PNG sharing, immutable public images, legacy image migration, localhost relay acknowledgement/failure/timeout; no network cards executed']

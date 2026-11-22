@@ -1062,3 +1062,31 @@ canvas, turn and scores are retained. Older clients using Save room settings
 also reset an active Unveil timer when its duration changes. Old timer alarms
 cannot prematurely reveal or end the restarted timer. Ordinary urSketch
 round-length settings retain their existing behavior.
+
+
+### Unreleased — artist-local compact drawing archives
+
+Completed round drawings are delivered from the room host directly to the
+artist's own `%ursketch-gallery` agent. Shared warmup drawings go to every
+contributor, with no copies delivered to spectators. The host keeps a durable
+temporary delivery queue until acknowledgement; rejected deliveries retry.
+Recipients accept archive delivery only from room hosts their own app has
+previously authorized. No automatic archive or screen-image upload goes to
+`~sarhut`.
+
+Persistent artwork is a jammed native noun containing metadata and jammed,
+typed vector commands. It contains no PNG screenshot, thumbnail bitmap, or SVG
+markup. Social reads the local metadata index, fetches visible drawings lazily,
+and constructs SVG previews on demand. Loaded records/previews are reused when
+reopening the library. Canvas dimensions preserve the artist's drawing aspect
+ratio; guesses remain separate text. Solo Free Draw saves use the same local
+format. End-of-game review reads drawings from artists' ships when shown.
+
+**Post to Sketch Gallury** remains explicit: only then is the SVG converted to a
+PNG, uploaded to `~sarhut`, and posted under the artist's Groups identity. Old
+public PNG URLs continue working. Existing local legacy records migrate to the
+compact format. Previously centralized drawings remain intact and can be copied
+to the artist's ship with **Import older drawings**; opening Social does not
+contact that former archive automatically. Existing shared data is not deleted.
+
+This batch is backed up separately from publication.

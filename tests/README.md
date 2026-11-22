@@ -707,3 +707,18 @@ all four options, with no Save button interaction. Native tests assert each
 new deadline, unchanged artwork/word/scores, the thirty-second reveal point,
 compatibility with the existing admin-save action, rejection of non-admins,
 and an old timer alarm being ignored after resetting an already revealed turn.
+
+
+Artist-local archive checks:
+
+- `ursketch-local-gallery-rules`: exact 500-command jam/cue replay, size reduction,
+  local persistence and reload, v3 PNG-to-vector migration, direct artist delivery,
+  host authorization, acknowledgement cleanup, and no automatic central uploads.
+- `ursketch-free-gallery-rules`: all contributors receive their own archive copy;
+  spectators receive none and cannot accept a forged contributor archive.
+- `ursketch-gallery-rules`: explicit PNG uploads, immutable public image URLs,
+  legacy image migration, relay acknowledgement, rejection and timeout.
+- `sketchbook.cjs`: local-only library reads, cached previews, no automatic PNGs,
+  explicit Gallery posts/comments and finale review. All network effects mocked.
+- `screen-capture.cjs`: now tests vector-only projection and original canvas
+  proportions; automatic DOM screenshots have been removed.
