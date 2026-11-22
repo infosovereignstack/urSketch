@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.42.0 is published from `~dister-dozzod-sarhut`.
+urSketch 0.42.1 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -964,3 +964,11 @@ was deduplicated with a backup; its 1,714 unique entries match the shipped bank.
 
 Storage remains on ~sarhut for shared captures. This release does not move
 existing archives or image URLs to a different ship.
+
+
+### 0.42.1 — solo-to-room transition
+
+Leaving Solo clears its temporary roster and logs before the multiplayer keyed
+renderer runs. Log signatures reset at the lobby boundary. The full built-client
+regression now leaves solo, reopens it, then joins a simulated multiplayer room
+and verifies both complete score rows and clean logs.
