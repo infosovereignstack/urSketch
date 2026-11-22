@@ -16,6 +16,9 @@ DESK = os.environ.get('URSKETCH_DESK','ursketch')
 if not re.fullmatch(r'[a-z][a-z0-9-]*',DESK):raise ValueError('Invalid destination desk')
 
 def cord(text):
+    # Bound all literals, including large Landscape tile data URLs.
+    if len(text)>8192:
+        return '(rap 3 ~['+' '.join(cord(text[i:i+8192]) for i in range(0,len(text),8192))+'])'
     return "'" + ''.join('\\%02x' % b if b in (10, 13, 39, 92) or b < 32 or b > 126 else chr(b) for b in text.encode()) + "'"
 
 def change(name):
@@ -28,9 +31,7 @@ def change(name):
     if remove:
         return f'(fray:space:userlib {destination})'
     if mark == 'hoon':
-        source = path.read_text()
-        # Bound literal length: ream's long-cord parsing can monopolize Vere.
-        value = cord(source) if len(source) <= 16384 else '(rap 3 ~[' + ' '.join(cord(source[i:i+8192]) for i in range(0,len(source),8192)) + '])'
+        value = cord(path.read_text())
     elif mark == 'docket-0':
         # Native noun for the clauses in desk/desk.docket-0.
         version_noun = ' '.join(map(str, VERSION_PARTS))
