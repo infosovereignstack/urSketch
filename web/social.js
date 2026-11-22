@@ -74,7 +74,7 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
       if(!list.children.length)list.append(node('p','friends-empty',friendsFilter==='ursketch'?'No urSketch friends yet. Select All Friends to see your other pals.':'Your friends will appear here.'));
       const outgoing=data.peers.filter(p=>p.outgoing&&p.stage!=='friend'&&!p.incoming&&p.stage!=='denied');$('outgoing-section').hidden=!outgoing.length;$('friend-outgoing').replaceChildren(...outgoing.map(p=>{const row=node('div','friend-request');row.append(profileButton(p),node('span',busy(p)?'friend-pulse':'',p.stage==='pending'?'Friendship requested. Pending their approval':busy(p)?'Requesting friendship…':p.error||'Request not completed.'));if(p.stage==='error')row.append(actionButton('Retry','request',p));return row;}));
     }
-    for(const e of $('friend-list').querySelectorAll('[data-peer]')){const present=peer(e.dataset.peer)?.presence;e.textContent=livePresence(present)?present.title:'';e.title=e.textContent;}
+    for(const e of $('friend-list').querySelectorAll('[data-peer]')){const present=peer(e.dataset.peer)?.presence;e.textContent=present?.expires>Date.now()?livePresence(present)?present.title:'Playing urSketch, not in a room.':'';e.title=e.textContent;}
     for(const e of $('friend-list').querySelectorAll('[data-join-peer]')){const ship=e.dataset.joinPeer,present=peer(ship)?.presence,same=sameRoom(ship,present);e.hidden=!same&&!livePresence(present);e.disabled=same||joiningFriends.has(ship);e.textContent=joiningFriends.has(ship)?'Joining…':same?'In your room':'Join game';}
   }
   function sameRoom(ship,present){const current=currentRoom();return !!current&&(current.players?.includes(ship)||livePresence(present)&&current.host===present.host&&current.room===present.room);}
@@ -101,5 +101,5 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
   $('friends-close').onclick=()=>$('friends-dialog').close();
 
   setInterval(()=>{if($('friends-dialog').open)render();},10000);
-  return{start:()=>start().catch(()=>{}),reconnect,inspect:p=>{inspected=p;renderProfile();},presence:async room=>{render();const key=JSON.stringify([room,profile()]);if(key===presenceKey&&Date.now()-presenceAt<30000)return;presenceKey=key;presenceAt=Date.now();try{await perform('presence',{...profile(),...(room||{title:'',room:'',host:self})});}catch{presenceAt=0;}},get state(){return data;}};
+  return{start:()=>start().catch(()=>{}),reconnect,inspect:p=>{inspected=p;renderProfile();},presence:async room=>{render();const key=JSON.stringify([room,profile()]);if(key===presenceKey&&Date.now()-presenceAt<30000)return;presenceKey=key;presenceAt=Date.now();try{await perform('presence',{...profile(),...(room||{title:'Playing urSketch, not in a room.',room:'',host:self})});}catch{presenceAt=0;}},get state(){return data;}};
 }

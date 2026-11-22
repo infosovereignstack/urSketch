@@ -24,5 +24,17 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
  await page.locator('#reset-tools').click();assert.equal(await page.evaluate(()=>drawing.selected),'pen');assert.equal(await page.evaluate(()=>drawing.color),'#000000');assert.equal(await page.locator('#width').inputValue(),'13');assert.equal(await page.locator('#reset-tools').innerText(),'RESET TOOLS');assert.equal(await page.locator('.drawing-panel').evaluate(e=>e.style.getPropertyValue('--classic-x')),'123px');
  const bounds=await page.locator('.drawing-panel').boundingBox(),reset=await page.locator('#reset-tools').boundingBox(),undo=await page.locator('#undo').boundingBox();assert(reset.x>=bounds.x&&reset.x+reset.width<=bounds.x+bounds.width+1);assert(Math.abs(reset.y-undo.y)<=1,'RESET TOOLS sits beside Undo');
  for(const rotated of [false,true]){await page.locator('.drawing-panel').evaluate((e,v)=>e.classList.toggle('classic-rotated',v),rotated);const tools=await page.locator('.tool-grid .tool').evaluateAll(items=>items.map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};}));assert.equal(tools.length,12);assert(tools.every(t=>t.w===21&&t.h===22));assert.equal(new Set(tools.map(t=>t.x)).size,rotated?6:2);assert.equal(new Set(tools.map(t=>t.y)).size,rotated?2:6);const panel=await page.locator('.drawing-panel').boundingBox();assert(tools.every(t=>t.x>=panel.x&&t.x+t.w<=panel.x+panel.width+1&&t.y+t.h<=panel.y+panel.height+1),'All tools remain inside the outline in both orientations');}
+ // Shade adjustments are invertible even when display RGB channels clip.
+ for(const original of ['#ff0000','#02f102','#ffffff','#000000','#e0ba96']){
+  await page.evaluate(color=>drawing.setColor(color),original);
+  for(let i=0;i<5;i++)await page.locator('#darker').click();
+  for(let i=0;i<5;i++)await page.locator('#lighter').click();
+  assert.equal(await page.evaluate(()=>drawing.color),original);
+  for(let i=0;i<5;i++)await page.locator('#lighter').click();
+  for(let i=0;i<5;i++)await page.locator('#darker').click();
+  assert.equal(await page.evaluate(()=>drawing.color),original);
+ }
+ assert.equal(await page.locator('#darker').innerText(),'▴');assert.equal(await page.locator('#darker').getAttribute('title'),'Darker (↑)');assert.equal(await page.locator('#lighter').getAttribute('title'),'Lighter (↓)');
+ await page.evaluate(()=>drawing.setColor('#808080'));await page.locator('#canvas').focus();await page.keyboard.press('ArrowUp');assert.equal(await page.evaluate(()=>drawing.color),'#707070');await page.keyboard.press('ArrowDown');assert.equal(await page.evaluate(()=>drawing.color),'#808080');
  assert.deepEqual(errors,[]);await browser.close();console.log('PASS: instant author-only undo, rapid queued undos, stale-snapshot masking, rejection rollback, unsent local undo and RESET TOOLS preserving custom width/placement');
 })().catch(e=>{console.error(e);process.exit(1);});

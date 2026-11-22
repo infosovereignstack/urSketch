@@ -234,7 +234,7 @@
   |=  text=@t
   ^-  @t
   (crip (skip (cuss (trip text)) |=(c=@tD =(c ' '))))
-::  Conservative noun inflection; whole answers still match, never substrings.
+::  Conservative noun inflection; alternate phrases are explicit, never substrings.
 ++  ends
   |=  [word=@t ending=@t]
   ^-  ?
@@ -264,7 +264,7 @@
     ?:  (~(has in (silt ~['bus' 'gas' 'lens' 'atlas' 'canvas' 'alias' 'virus' 'walrus' 'cactus' 'octopus' 'status'])) word)  (cat 3 word 'es')
     ''
   (cat 3 word 's')
-++  correct-guess
+++  same-answer
   |=  [guess=@t answer=@t]
   ^-  ?
   =/  a=@t  (normalize guess)
@@ -279,6 +279,14 @@
   ?:  ?&((ends a 'IE') (ends b 'IES'))  %.n
   ?:  ?&((ends a 'E') ?|((ends b 'SES') (ends b 'XES') (ends b 'ZES') (ends b 'CHES') (ends b 'SHES')))  %.n
   %.y
+::  Accept the complete answer anywhere in the normalized guess, including
+::  compounds and inflections. The host remains authoritative for scoring.
+++  correct-guess
+  |=  [guess=@t answer=@t]
+  ^-  ?
+  ?:  (same-answer guess answer)  %.y
+  =/  full=@t  (normalize answer)
+  ?&(!=('' full) ?=(^ (find (trip full) (trip (normalize guess)))))
 ++  edit-distance
   |=  [left=tape right=tape]
   ^-  @ud

@@ -52,12 +52,13 @@ const UrSketchArt=(()=>{
   return{paint,svg,escape};
 })();
 /* Replayable drawing tools. The host stores commands; every viewer renders them. */
-function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,isShared=()=>false,canTargetUndo=()=>true,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:5,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
+function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,isShared=()=>false,canTargetUndo=()=>true,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:3,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
   const ctx=canvas.getContext('2d'), board=document.createElement('canvas');
   board.width=1000;board.height=700;
   const base=board.getContext('2d',{willReadFrequently:true});
   let restoring=true,toolPrefs=getPrefs(),arrangement=null;
-  function rememberTools(){if(restoring)return;try{if(toolPrefs.rememberTools)UrSketchStore.setItem(storageKey+'.tools',JSON.stringify({revision:toolPrefs.toolsRevision||0,selected,color,width:Number($('width').value),filled}));else UrSketchStore.removeItem(storageKey+'.tools');}catch{}}
+  function rememberTools(){if(restoring)return;try{if(toolPrefs.rememberTools)UrSketchStore.setItem(storageKey+'.tools',JSON.stringify({revision:toolPrefs.toolsRevision||0,selected,color,shadeOrigin,shadeStep,width:Number($('width').value),filled}));else UrSketchStore.removeItem(storageKey+'.tools');}catch{}}
+  let shadeOrigin='#000000',shadeStep=0;
   let selected='pen', color='#000000', filled=true, gesture=null, space=false;
   let pending=[],optimistic=new Map(),sending=null,sendingBatch=[],canonical=[],ownActions=null,hiddenActions=new Set(),undoQueue=Promise.resolve(),sequence=0,action=0,serverCount=0,serverLast='',serverToken=null;
   let zoom=1,panX=0,panY=0,surfaceDirty=true;
@@ -98,8 +99,9 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     $('tool-grid').append(b);
   }
   for(const [value,name] of colors){const b=document.createElement('button');b.type='button';b.className='swatch';b.style.background=value;b.title=name;b.dataset.color=value;b.setAttribute('aria-label',name);b.onclick=()=>setColor(value);$('palette').append(b);}
-  function setColor(next){color=next.toLowerCase();for(const b of $('palette').children){const active=b.dataset.color===color;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));}$('custom-color').value=color;$('color-preview').firstElementChild.style.background=color;preview();rememberTools();}
-  function brighten(step){const rgb=color.slice(1).match(/../g).map(v=>Math.max(0,Math.min(255,parseInt(v,16)+step)));setColor('#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join(''));}
+  function setColor(next,resetShade=true){color=next.toLowerCase();if(resetShade){shadeOrigin=color;shadeStep=0;}for(const b of $('palette').children){const active=b.dataset.color===color;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));}$('custom-color').value=color;$('color-preview').firstElementChild.style.background=color;preview();rememberTools();}
+  // Keep the unclipped shade offset, so inverse clicks recover the exact colour.
+  function brighten(step){shadeStep+=step;const rgb=shadeOrigin.slice(1).match(/../g).map(v=>Math.max(0,Math.min(255,parseInt(v,16)+shadeStep)));setColor('#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join(''),false);}
   function setWidth(value){$('width').value=Math.max(1,Math.min(40,value));preview();rememberTools();}
   function preview(){const size=Number($('width').value);$('width-value').value=String(size);const dot=$('brush-preview').firstElementChild;dot.style.width=`${Math.min(26,size)}px`;dot.style.height=`${Math.min(26,size)}px`;dot.style.borderRadius=selected==='eraser'?'0':'50%';dot.style.background=color;dot.style.opacity=selected==='brush'?'.35':'1';}
   $('width').oninput=()=>{preview();rememberTools();};$('lighter').onclick=()=>brighten(16);$('darker').onclick=()=>brighten(-16);
@@ -167,7 +169,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
       try{if(!canDraw())throw new Error('Drawing connection changed. Undo was not sent.');await send('undo',{undoAction:key});}catch(e){if(serverToken===token){hiddenActions.delete(key);resetBase();render(canonical,token,ownActions?[...ownActions]:undefined);}throw e;}
     });undoQueue=work;return work;
   }
-  function resetPen(){gesture=null;space=false;restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||5);restoring=false;rememberTools();}
+  function resetPen(){gesture=null;space=false;restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||3);restoring=false;rememberTools();}
   setInterval(()=>{void flush();},100);
   function keydown(event){
     if(event.key==='Tab'&&!event.ctrlKey&&!event.metaKey&&document.body.classList.contains('playing')&&document.activeElement?.id==='guess'){event.preventDefault();if(document.body.dataset.mobile!=='true')onSwitchChat();return;}
@@ -180,7 +182,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     if(key==='+'||key==='='){event.preventDefault();setZoom(zoom*2);}
     else if(key==='-'){event.preventDefault();setZoom(zoom/2);}
     else if(key==='d'){event.preventDefault();setColor(color==='#000000'?'#ffffff':'#000000');}
-    else if(key==='arrowup'||key==='arrowdown'){event.preventDefault();brighten(key==='arrowup'?16:-16);}
+    else if(key==='arrowup'||key==='arrowdown'){event.preventDefault();brighten(key==='arrowup'?-16:16);}
     else if(key==='arrowleft'||key==='arrowright'){event.preventDefault();setWidth(Number($('width').value)+(key==='arrowright'?1:-1));}
     else if(/^[0-9]$/.test(key)){event.preventDefault();setWidth(key==='0'?32:key==='9'?16:Number(key));}
     else if(key==='alt')event.preventDefault();
@@ -234,10 +236,10 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     if(arrangement!==prefs.toolArrangement){arrangement=prefs.toolArrangement;document.body.dataset.toolArrangement=arrangement;if(arrangement!=='custom'){resetPositions();classicLayout={};saveClassic();}requestAnimationFrame(fitClassic);}
   }
   function resetTools(){
-    restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||5);setZoom(1);restoring=false;
+    restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||3);setZoom(1);restoring=false;
     classicLayout={};resetPositions();arrangement='default';document.body.dataset.toolArrangement='default';saveClassic();rememberTools();onArrangementChange('default');
   }
-  function beginTurn(){setZoom(1);if(toolPrefs.resetTurnTools!==false||!toolPrefs.rememberTools){restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});if(!toolPrefs.rememberTools)setWidth(toolPrefs.defaultWidth||5);restoring=false;rememberTools();}}
+  function beginTurn(){setZoom(1);if(toolPrefs.resetTurnTools!==false||!toolPrefs.rememberTools){restoring=true;filled=true;setColor('#000000');select('pen',{toggle:false});if(!toolPrefs.rememberTools)setWidth(toolPrefs.defaultWidth||3);restoring=false;rememberTools();}}
   for(const panel of palettes.children){
     const grip=panel.querySelector('.palette-grip');grip.draggable=false;
     grip.ondblclick=()=>{const box=panel.getBoundingClientRect();panel.classList.toggle('classic-rotated');custom(panel,box.x,box.y);};
@@ -247,8 +249,8 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
     const finish=e=>{if(moving?.panel===panel){moving=null;if(grip.hasPointerCapture(e.pointerId))grip.releasePointerCapture(e.pointerId);}};
     grip.onpointerup=finish;grip.onpointercancel=finish;
   }
-  canvas.tabIndex=0;resetBase();repaint();setColor(color);select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||5);
-  try{const saved=toolPrefs.rememberTools&&JSON.parse(UrSketchStore.getItem(storageKey+'.tools')||'null');if(saved&&(saved.revision||0)===(toolPrefs.toolsRevision||0)){filled=saved.filled!==false;if(/^#[0-9a-f]{6}$/i.test(saved.color))setColor(saved.color);if(Number.isFinite(saved.width))setWidth(saved.width);if(definitions.some(d=>d[0]===saved.selected&&!['clear','undo','reset-tools'].includes(d[0])))select(saved.selected,{toggle:false});}}catch{}
+  canvas.tabIndex=0;resetBase();repaint();setColor(color);select('pen',{toggle:false});setWidth(toolPrefs.defaultWidth||3);
+  try{const saved=toolPrefs.rememberTools&&JSON.parse(UrSketchStore.getItem(storageKey+'.tools')||'null');if(saved&&(saved.revision||0)===(toolPrefs.toolsRevision||0)){filled=saved.filled!==false;if(/^#[0-9a-f]{6}$/i.test(saved.color))setColor(saved.color);if(/^#[0-9a-f]{6}$/i.test(saved.shadeOrigin)&&Number.isSafeInteger(saved.shadeStep)){shadeOrigin=saved.shadeOrigin.toLowerCase();shadeStep=saved.shadeStep;brighten(0);}if(Number.isFinite(saved.width))setWidth(saved.width);if(definitions.some(d=>d[0]===saved.selected&&!['clear','undo','reset-tools'].includes(d[0])))select(saved.selected,{toggle:false});}}catch{}
   restoring=false;configure(toolPrefs);
   return {render,flushAll,clear,resetView(){setZoom(1);},configure,resetTools,resetPen,beginTurn,fit(){transform();fitClassic();},cancel(){gesture=null;pending=[];optimistic.clear();hiddenActions.clear();resetBase();render(canonical,serverToken,ownActions?[...ownActions]:undefined);setZoom(1);},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
 }

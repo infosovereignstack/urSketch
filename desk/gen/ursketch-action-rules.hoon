@@ -52,13 +52,25 @@
 ::  Ordinary guesses must still work on a game-admin's host ship.
 =.  r  (new-game:ursketch-game r ~2026.11.19)
 =.  r  r(answer 'wire')
-::  Free-draw saving is a member action, not a game mutation.
-=/  free-save=json  (obj ~[['host' s+'~sarhut'] ['room' s+'room-test'] ['action' s+'save-free-draw'] ['nonce' s+'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa']])
-=/  free-saved  (on-poke:active %json !>(free-save))
-?>  (lien -.free-saved |=(c=card ?=(%pass -.c)))
-=/  free-agent=agent:gall  +.free-saved
-=/  free-state=state-19  !<(state-19 on-save:free-agent)
-?>  =(lines:(~(got by rooms.free-state) 'room-test') lines.r)
+::  A shared free draw is archived automatically when the first game starts.
+::  Only authenticated owners of surviving strokes are credited, not spectators.
+=/  red=json  (need (de:json:html '{"host":"~sarhut","room":"room-test","action":"draw","token":0,"lines":[[0,16711680,5,10,10,100,100,100,false,0,"first:1"]]}'))
+=/  red-result  (on-poke:active %json !>(red))
+=/  blue-artist=agent:gall  ~(. +.red-result bowl(src ~macrep-racdec))
+=/  blue=json  (need (de:json:html '{"host":"~sarhut","room":"room-test","action":"draw","token":0,"lines":[[0,255,5,20,20,120,120,100,false,0,"second:1"]]}'))
+=/  blue-result  (on-poke:blue-artist %json !>(blue))
+=/  starter=agent:gall  ~(. +.blue-result bowl(src ~zod))
+=/  start-msg=json  (obj ~[['host' s+'~sarhut'] ['room' s+'room-test'] ['action' s+'start']])
+=/  begun  (on-poke:starter %json !>(start-msg))
+=/  archives=(list card:agent:gall)  (skim -.begun |=(c=card:agent:gall ?=([%pass [%archive-free *] %agent * %poke %json *] c)))
+?>  =(1 (lent archives))
+=/  started-agent=agent:gall  +.begun
+=/  started-state=state-19  !<(state-19 on-save:started-agent)
+=/  started-room=room  (~(got by rooms.started-state) 'room-test')
+?>  ?=(~ lines.started-room)
+::  An untouched canvas produces no free-draw archive.
+=/  empty-start  (on-poke:active %json !>(start-msg))
+?>  !(lien -.empty-start |=(c=card:agent:gall ?=([%pass [%archive-free *] *] c)))
 =/  playing=state-16  [%16 (~(put by rooms) 'room-test' r) ~ ~ ~ ~ ~ ~ ~ ~]
 =/  entered  (on-load:initial !>(playing))
 =/  game=agent:gall  ~(. +.entered bowl(src ~macrep-racdec))
@@ -73,7 +85,7 @@
 =/  skip-msg=json  (obj ~[['host' s+'~sarhut'] ['room' s+'room-test'] ['action' s+'skip'] ['token' n+(scot %ud token.r)]])
 =/  skipped  (on-poke:artist-agent %json !>(skip-msg))
 ?>  (lien -.skipped |=(c=card:agent:gall ?=([%pass [%archive *] *] c)))
-[%noun 'PASS: actual agent rejects lower-level game-admin kicks and forged revocations, applies authenticated game-admin suspension, grants/revokes room-scoped admin access, rejects disabled word banks, preserves names, scores plural guesses, and queues host archives on round completion']
+[%noun 'PASS: actual agent rejects lower-level game-admin kicks and forged revocations, applies authenticated game-admin suspension, grants/revokes room-scoped admin access, rejects disabled word banks, preserves names, scores plural guesses, automatically archives nonempty shared Free Draw on start while skipping untouched canvases, and queues host archives on round completion']
 ++  obj
   |=  pairs=(list [@t json])
   ^-  json

@@ -1,4 +1,4 @@
-/+  *ursketch-types, ursketch-game, ursketch-assets, ursketch-wire, ursketch-media, ursketch-room-extras, ursketch-servers, ursketch-admins, fb=ursketch-feedback, rl=ursketch-room-log
+/+  *ursketch-types, ursketch-game, ursketch-assets, ursketch-wire, ursketch-media, ursketch-room-extras, ursketch-servers, ursketch-admins, fb=ursketch-feedback, rl=ursketch-room-log, fd=ursketch-free-draw
 |%
 +$  card  card:agent:gall
 +$  state-0  [%0 rooms=(map @t old-room)]
@@ -92,8 +92,9 @@
   ++  on-poke
     |=  [=mark =vase]
     =/  before=(map @t room)  rooms
+    =/  before-extras=(map @t extra:ursketch-room-extras)  extras
     =^  cards  state  (poke:cor mark vase)
-    [(welp cards (archive-cards:cor before)) this]
+    [(welp cards (archive-cards:cor before before-extras)) this]
   ++  on-watch
     |=  =path
     =^  cards  state  (watch:cor path)
@@ -113,8 +114,9 @@
   ++  on-arvo
     |=  [=wire =sign-arvo]
     =/  before=(map @t room)  rooms
+    =/  before-extras=(map @t extra:ursketch-room-extras)  extras
     =^  cards  state  (arvo:cor wire sign-arvo)
-    [(welp cards (archive-cards:cor before)) this]
+    [(welp cards (archive-cards:cor before before-extras)) this]
   ++  on-fail
     |=  [=term =tang]
     ~&  tang
@@ -122,13 +124,15 @@
 --
 |_  =bowl:gall
 ++  archive-cards
-  |=  before=(map @t room)
+  |=  [before=(map @t room) before-extras=(map @t extra:ursketch-room-extras)]
   ^-  (list card)
   %-  zing
   %+  turn  ~(tap by before)
   |=  [rid=@t old=room]
-  ?.  ?&(?=(%drawing phase.old) !=(answer.old ''))  ~
   =/  current=(unit room)  (~(get by rooms) rid)
+  ?:  (ended:fd old current)
+    (free-draw-cards rid old (~(gut by before-extras) rid empty:ursketch-room-extras))
+  ?.  ?&(?=(%drawing phase.old) !=(answer.old ''))  ~
   ?:  ?~(current %.n ?&(?=(%drawing phase.u.current) =(token.old token.u.current)))  ~
   =/  ended=room  ?~(current old u.current)
   =/  guesses=(list message)
@@ -164,6 +168,45 @@
         ['guesses' a+(turn (flop guesses) |=(m=message (obj ~[['name' s+who.m] ['text' s+text.m]])))]
     ==
   ~[[%pass /archive/[rid]/[(scot %ud token.old)] %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'capture'] ['entry' entry]]))]]
+++  free-draw-cards
+  |=  [rid=@t r=room e=extra:ursketch-room-extras]
+  ^-  (list card)
+  =/  artists=(list @p)  (contributors:fd r e)
+  ?~  artists  ~
+  =/  people=(list json)
+    (turn artists |=(who=@p (obj ~[['ship' s+(scot %p who)] ['name' s+(player-name who)]])))
+  =/  participants=(list json)
+    %+  turn  ~(tap in (silt (welp artists (turn players.r |=(p=player who.p)))))
+    |=  who=@p
+    =/  p=player  (~(gut by absent.r) who [who 0 %.n])
+    =.  p  ?~((find-player players.r who) p (need (find-player players.r who)))
+    (obj ~[['ship' s+(scot %p who)] ['name' s+(player-name who)] ['score' (numb score.p)] ['avatar' (avatar-json who)]])
+  =/  label=@t
+    =/  names=(list @p)  artists
+    |-  ^-  @t
+    ?~  names  ''
+    ?~  t.names  (player-name i.names)
+    (cat 3 (player-name i.names) (cat 3 ', ' $(names t.names)))
+  =/  entry=json
+    %-  obj
+    :~  ['id' s+(cat 3 rid (cat 3 '-free-' (scot %ud token.r)))]
+        ['host' s+(scot %p our.bowl)]
+        ['room' s+rid]
+        ['title' s+title.r]
+        ['token' (numb token.r)]
+        ['round' (numb 0)]
+        ['rounds' (numb rounds.r)]
+        ['at' (numb (milliseconds:rl now.bowl))]
+        ['artist' s+(scot %p i.artists)]
+        ['artists' a+people]
+        ['name' s+label]
+        ['answer' s+'Free Draw']
+        ['kind' s+'free-draw']
+        ['lines' a+(turn (flop lines.r) pack:ursketch-wire)]
+        ['players' a+participants]
+        ['guesses' a+~]
+    ==
+  ~[[%pass /archive-free/[rid]/[(scot %ud token.r)] %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'capture'] ['entry' entry]]))]]
 ++  init
   ^-  (quip card state-19)
   =.  rooms  (provision:ursketch-servers rooms our.bowl)
@@ -353,30 +396,6 @@
       =^  presence  state
         ?:  =(act 'leave')  [~ state]
         (touch rid src.bowl)
-      ?:  =(act 'save-free-draw')
-        ?>  ?&(?=(%waiting phase.r) !started.r)
-        =/  nonce=@t  (text j 'nonce')
-        ?>  ?&((gte (met 3 nonce) 20) (lte (met 3 nonce) 50) (valid-part nonce))
-        =/  entry=json
-          %-  obj
-          :~  ['id' s+(cat 3 rid (cat 3 '-free-' nonce))]
-              ['host' s+(scot %p our.bowl)]
-              ['captureVersion' (numb 2)]
-              ['room' s+rid]
-              ['title' s+title.r]
-              ['token' (numb token.r)]
-              ['round' (numb 0)]
-              ['rounds' (numb rounds.r)]
-              ['at' (numb (milliseconds:rl now.bowl))]
-              ['artist' s+(scot %p src.bowl)]
-              ['name' s+(player-name src.bowl)]
-              ['answer' s+'Free draw']
-              ['kind' s+'free-draw']
-              ['lines' a+(turn (flop lines.r) pack:ursketch-wire)]
-              ['players' a+(turn players.r |=(p=player (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['score' (numb score.p)] ['avatar' (avatar-json who.p)]])))]
-              ['guesses' a+~]
-          ==
-        [(snoc presence [%pass /archive-free/[nonce] %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'capture'] ['entry' entry]]))]) state]
       ?:  ?|(=(act 'heartbeat') =(act 'away'))  [presence state]
       ?:  =(act 'admin-access')
         ?>  (game-admin:ursketch-admins src.bowl)
@@ -897,6 +916,7 @@
     %-  obj
     :~  ['kind' s+'draw']
         ['actor' s+(scot %p src.bowl)]
+        ['freeDrawArtists' a+(turn ?:(?&(?=(%waiting phase.r) !started.r) (contributors:fd r (extra-for rid r)) ~) |=(who=@p s+(scot %p who)))]
         ['encoding' (numb 1)]
         ['token' (numb token.r)]
         ['from' (numb start)]
@@ -956,6 +976,7 @@
       ['phase' s+phase.r]
       ['started' b+started.r]
       ['freeDraw' b+?&(?=(%waiting phase.r) !started.r)]
+      ['freeDrawArtists' a+(turn ?:(?&(?=(%waiting phase.r) !started.r) (contributors:fd r e) ~) |=(who=@p s+(scot %p who)))]
       ['profileUpdates' b+%.y]
       ['teamsEnabled' b+%.y]
       ['teams' a+(turn (scores:ursketch-room-extras r e) |=([name=@t score=@ud] (obj ~[['name' s+name] ['score' (numb score)]])))]

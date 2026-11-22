@@ -1,0 +1,36 @@
+{
+  "release": "0.42.0",
+  "date": "2026-11-22",
+  "desktopDefaultList": {
+    "uniqueWords": 1714,
+    "duplicatesRemoved": [
+      "bear",
+      "otter",
+      "notebook",
+      "racket"
+    ],
+    "backupKept": true
+  },
+  "checks": {
+    "browser": [
+      "modes-and-solo.cjs",
+      "social-presence.cjs",
+      "sketchbook.cjs",
+      "guess-draft-and-history.cjs",
+      "instant-undo.cjs",
+      "screen-capture.cjs",
+      "theme-performance.cjs (13 themes)"
+    ],
+    "native": [
+      "ursketch-studio-rules",
+      "ursketch-local-gallery-rules (including Gallery v2 to v3 migration)",
+      "ursketch-guess-rules (all requested substring examples)",
+      "ursketch-free-gallery-rules",
+      "ursketch-action-rules"
+    ]
+  },
+  "publicationTarget": "~dister-dozzod-sarhut",
+  "otherShips": "Receive updates from distributor; no manual per-ship updates",
+  "soloStorage": "Player ship; explicit archive saves only; no remote image transfer until explicit Gallery post",
+  "sharedImageStorage": "~sarhut unchanged"
+}

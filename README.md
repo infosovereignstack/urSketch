@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.40.1 is published from `~dister-dozzod-sarhut`.
+urSketch 0.42.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -899,3 +899,68 @@ The benchmark builds the current mock client by default. For an older baseline,
 set `THEME_BENCH_HTML` and `THEME_BENCH_ASSERT_REUSE=0`; optional
 `THEME_BENCH_SHOTS` / `THEME_BENCH_COMPARE` directories record and compare the
 13 theme screenshots. All requests in this test are mocked.
+
+
+### 0.42.0 — drawing modes and local solo canvases
+
+Gallery cards flow into as many columns and rows as the viewport can fit,
+keeping their approximate thumbnail size, complete captures and caption rows.
+The six-card pager is removed; the most recent 40 Gallery image posts flow in
+one scrollable grid with lazy-loaded images.
+
+Free Draw has no manual save button. The room host automatically archives a
+nonempty shared canvas before the first game starts or when the last player
+leaves. Authenticated ownership of surviving strokes determines the credited
+artists: undo removes attribution for completely removed work, and a Clear
+excludes earlier marks. The single shared **Free Draw** appears in each
+contributor's library on ~sarhut, with the original vectors preserved even if
+no contributor's browser is available to attach a screen capture. A connected
+contributor automatically attaches a frozen screen when receiving the start
+transition (or leaving last). Contributors can view/download/share the same
+archive; spectators cannot attach its screen. Saving does not modify the
+waiting banner or require a separate action.
+
+A correct-guess acknowledgement locks sending, rather than the text field, so
+any newer draft can still be deleted. Up arrow darkens and down arrow lightens,
+including keyboard shortcuts and tooltips. Shade adjustments retain their
+unclipped offset and original colour, so reversing the same number of steps
+recovers the exact starting RGB value. Those values also travel with the
+ship-backed saved tool settings.
+
+Guessing accepts the complete normalized answer anywhere in a guess, including
+compounds: coral reef → reef, peanut butter → butter, smoked meat → smoke, and
+laptop → lap. Existing singular/plural matching is retained. Close guesses
+remain private.
+
+Social settings can hide previous drawings both in Social and during the game
+finale, without deleting captures or disabling automatic archival. This choice
+is saved with the other ship-backed preferences. Hidden libraries do not fetch
+thumbnails or subscribe to the archive feed.
+
+Checks: `tests/guess-draft-and-history.cjs`, the shade/keyboard regressions in
+`tests/instant-undo.cjs`, responsive/automatic-capture tests in
+`tests/sketchbook.cjs`, and native guess, Free Draw, action and Gallery rules.
+The room browser has one row of mode tabs: urSketch, telurphone, Unveil and
+Free Draw. Room rows are filtered by mode (older hosts default to urSketch).
+The two future modes currently have no configured servers. Free Draw opens a
+solo canvas with no remote room, timer or scoring. Users & Chat opens as an
+overlay and starts collapsed; opening it never resizes or clears the canvas.
+Generate a prompt preserves the canvas, plays the artist cue and shows a yellow
+banner that disappears on the next stroke. The save palette saves a frozen PNG
+and vectors in the local `%ursketch-gallery` library only on explicit save.
+The current solo vector canvas is kept privately by `%ursketch-studio` so it can
+be resumed across browsers. No solo data is sent to ~sarhut unless the artist
+uses Post to Gallery. Local-only saves are excluded from central archive
+migration and uploads, including after agent reload. The Gallery state format
+is now v3 with a lossless v2 upgrade, so pre-solo versions cannot load the
+private records and accidentally run their old central-transfer migration.
+
+The default stroke width is 3; saved settings and current tool widths remain
+honored. Friends can see the two-minute, refreshed open-app presence even in
+the server browser; Join game remains limited to an actual room. The Friends
+list has a Status heading. Feed info bubbles use only the custom yellow tooltip.
+Reconnect controls have no added blank row. The desktop Markdown default bank
+was deduplicated with a backup; its 1,714 unique entries match the shipped bank.
+
+Storage remains on ~sarhut for shared captures. This release does not move
+existing archives or image URLs to a different ship.

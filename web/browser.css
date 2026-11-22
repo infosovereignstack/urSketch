@@ -30,3 +30,5 @@ body.hide-lounge-feed #lobby :is(#lounge-feed-heading,#global-messages,#global-c
 body.hide-lounge-feed #lobby .browser-panel-label{visibility:hidden}
 body.hide-lounge-feed .browser-left{grid-template-rows:105px 20px minmax(0,1fr) 0}
 @media(max-width:680px){.lounge-divider{gap:6px;font-size:12px}body.hide-lounge-feed .browser-left{grid-template-rows:82px 18px minmax(0,1fr) 0}}
+
+#lobby .room-row.recovery-room{min-height:0;grid-template-rows:auto auto auto;row-gap:0}#lobby .recovery-room .recovery-actions{margin-top:0;padding-top:0}

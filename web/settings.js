@@ -2,20 +2,20 @@
 function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=>{},onNameChange=name=>UrSketchStore.rename(name),onSocialOpen=null}) {
   const $=id=>document.getElementById(id),key='ursketch.settings.v1';
   const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man'];
-  const defaults={theme:'classic',volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,showLoungeFeed:true,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:5,toolArrangement:'default'};
+  const defaults={theme:'classic',volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,showLoungeFeed:true,showPreviousDrawings:true,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:3,toolArrangement:'default'};
   function readPrefs(){
     const next={...defaults};
     try{const saved=JSON.parse(UrSketchStore.getItem(key)||'null');if(saved){
       next.theme=['classic','blingee',...extraThemes].includes(saved.theme)?saved.theme:'classic';
       next.volume=Number.isFinite(saved.volume)?Math.max(0,Math.min(100,saved.volume)):70;
       for(const name of ['muted','largeChat','skipConnect','skipIntro'])next[name]=saved[name]===true;
-      next.showLoungeFeed=saved.showLoungeFeed!==false;
+      next.showLoungeFeed=saved.showLoungeFeed!==false;next.showPreviousDrawings=saved.showPreviousDrawings!==false;
       next.disableFireworks=(saved.disableFireworks??saved.reduceMotion)===true;next.resetTurnTools=saved.resetTurnTools!==false;
       for(const name of ['eventsVolume','fireworksVolume','socialVolume','themeVolume'])next[name]=Number.isFinite(saved[name])?Math.max(0,Math.min(100,saved[name])):name==='themeVolume'?(saved.themeDisabled?0:saved.themeQuiet?25:100):100;
       next.layout=['auto','desktop','mobile'].includes(saved.layout)?saved.layout:'auto';
       next.rememberTools=saved.rememberTools!==false;
       next.toolsRevision=Number.isFinite(saved.toolsRevision)?saved.toolsRevision:0;
-      next.defaultWidth=Number.isFinite(saved.defaultWidth)?Math.max(1,Math.min(40,Math.round(saved.defaultWidth))):5;
+      next.defaultWidth=Number.isFinite(saved.defaultWidth)?Math.max(1,Math.min(40,Math.round(saved.defaultWidth))):3;
       next.toolArrangement=['default','top','bottom','custom'].includes(saved.toolArrangement)?saved.toolArrangement:'default';
       if(!next.rememberTools&&next.toolArrangement==='custom')next.toolArrangement='default';
       next.output=typeof saved.output==='string'?saved.output:'';
@@ -30,6 +30,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
     document.body.classList.remove('reduce-motion');
     document.body.classList.toggle('large-chat',prefs.largeChat);
     document.body.classList.toggle('hide-lounge-feed',!prefs.showLoungeFeed);$('show-lounge-feed').checked=prefs.showLoungeFeed;
+    $('show-previous-drawings').checked=prefs.showPreviousDrawings;$('previous-drawings-library').hidden=!prefs.showPreviousDrawings;
     const mobile=navigator.userAgentData?.mobile||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches&&screen.width<=1024);
     document.body.dataset.mobile=String(prefs.layout==='mobile'||prefs.layout==='auto'&&mobile);
     $('mobile-layout').value=prefs.layout;$('skip-connect').checked=prefs.skipConnect;$('skip-intro').checked=prefs.skipIntro;
@@ -94,14 +95,14 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   }
   $('remember-tools').onchange=e=>{prefs.rememberTools=e.target.checked;save();};
   $('default-stroke-width').oninput=e=>{prefs.defaultWidth=Number(e.target.value);save();onStrokeWidth(prefs.defaultWidth);};
-  $('reset-stroke-width').onclick=()=>{prefs.defaultWidth=5;save();onStrokeWidth(5);};
-  $('reset-drawing-tools').onclick=()=>{prefs.toolsRevision=Date.now();prefs.defaultWidth=5;prefs.toolArrangement='default';save();onResetDrawing();$('drawing-settings-status').textContent='Drawing tools reset: black pen, stroke width 5, default arrangement.';};
+  $('reset-stroke-width').onclick=()=>{prefs.defaultWidth=3;save();onStrokeWidth(3);};
+  $('reset-drawing-tools').onclick=()=>{prefs.toolsRevision=Date.now();prefs.defaultWidth=3;prefs.toolArrangement='default';save();onResetDrawing();$('drawing-settings-status').textContent='Drawing tools reset: black pen, stroke width 3, default arrangement.';};
   for(const button of document.querySelectorAll('[data-arrangement]'))button.onclick=()=>{if(button.dataset.arrangement==='custom')return;prefs.toolArrangement=button.dataset.arrangement;save();};
   $('settings-close').onclick=()=>$('settings-dialog').close();
   $('mobile-layout').onchange=e=>{prefs.layout=e.target.value;save();};
   $('theme-select').onchange=e=>{prefs.theme=e.target.value;save();};
   $('sound-volume').oninput=e=>{prefs.volume=Number(e.target.value);save();};
-  for(const [id,name] of [['sound-muted','muted'],['reduce-motion','disableFireworks'],['large-chat','largeChat'],['skip-connect','skipConnect'],['skip-intro','skipIntro'],['show-lounge-feed','showLoungeFeed']])$(id).onchange=e=>{prefs[name]=e.target.checked;save();};
+  for(const [id,name] of [['sound-muted','muted'],['reduce-motion','disableFireworks'],['large-chat','largeChat'],['skip-connect','skipConnect'],['skip-intro','skipIntro'],['show-lounge-feed','showLoungeFeed'],['show-previous-drawings','showPreviousDrawings']])$(id).onchange=e=>{prefs[name]=e.target.checked;save();};
   $('audio-output').onchange=e=>{const id=e.target.value;setOutput(id).catch(()=>{$('audio-output').value=prefs.output;message('Could not switch to that output. Choose another device or system default.');});};
   $('choose-output').onclick=async()=>{
     try{

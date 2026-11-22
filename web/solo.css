@@ -1,0 +1,23 @@
+/* Four mode tabs retain the original beveled server-browser language buttons. */
+#mode-tabs{margin-top:3px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:none;gap:3px;padding:0 2px;height:32px;min-width:0}
+#lobby #mode-tabs button{min-width:0;margin:0;padding:0 2px;border:2px outset #ddd;border-radius:4px 4px 0 0;background:linear-gradient(#fff,#e4e4e4);color:#333;font:700 clamp(9px,1vw,12px)/1 Verdana,Arial,sans-serif;white-space:nowrap}
+#lobby #mode-tabs button[aria-selected=true]{background:#bddbfa;border-bottom-color:#bddbfa;color:#111}
+#solo-controls[hidden],#solo-save-panel[hidden],#solo-prompt[hidden],#solo-banner-word[hidden]{display:none!important}
+body.solo .game-grid{position:relative!important;display:block!important;flex:1;min-height:0;height:100%;padding-top:30px;box-sizing:border-box}
+body.playing.solo .studio{height:100%!important;margin:0!important;width:100%;box-sizing:border-box}
+body.solo :is(.chat,#classic-left-controls,#timer-dial,#artist-secret,#phase-label,#round-controls,#hint-display,.canvas-footer){display:none!important}
+body.solo .left-top{display:none!important}
+body.solo.solo-expanded .left-top{display:grid!important;position:absolute;inset:34px auto 0 0;width:min(620px,85%);grid-template-columns:minmax(100px,32%) minmax(0,1fr);height:auto!important;padding:5px;z-index:2000;background:var(--paper,#bbb);box-shadow:3px 0 8px #0005;box-sizing:border-box}
+body.solo .game-log{display:flex;flex-direction:column;min-height:0}body.solo .game-log #guess-form{position:static!important;display:flex!important;width:100%!important;min-height:32px;flex:none;margin:0!important;box-sizing:border-box}
+body.solo #solo-controls{position:absolute;top:0;left:0;height:28px;display:flex;gap:8px;z-index:2001}#solo-expand{padding:2px 10px;min-height:24px}
+body.solo #studio-toolbar{position:static;height:0!important;min-height:0!important;max-height:0!important;padding:0!important;border:0!important}
+body.solo #solo-prompt{display:block;pointer-events:auto;position:relative;max-width:100%;width:max-content;min-height:22px;padding:0 8px;margin:3px 0;font:700 11px/18px Verdana,Arial,sans-serif;white-space:nowrap}
+body.solo #solo-save-panel{position:fixed;right:10px;top:70px;display:flex;z-index:3000;padding:3px;border:2px outset #eee;background:#ccc;gap:4px;height:36px;box-sizing:border-box}
+#solo-save{width:30px;height:28px;min-height:0;padding:3px!important}#solo-save svg{width:20px;height:20px}
+body.solo .drawing-panel:not(.classic-positioned){left:9px!important;right:auto!important;top:136px!important}
+body.solo .players .player-score{display:none}body.solo #artist-banner{left:0!important;right:0!important;width:100%!important;box-sizing:border-box;pointer-events:none}
+#solo-banner-word{padding:8px;background:#ffff9c;color:#000;text-align:center;font:bold 20px/1.4 Verdana,Arial,sans-serif}
+body.solo .room-heading{pointer-events:none}body.solo .round-meta{max-width:100%}body.solo .studio .canvas-wrap{height:100%;flex:1;min-height:0}
+@media(max-width:680px){#lobby .browser-room-controls{height:96px}#mode-tabs{height:28px}body.playing.solo{height:100dvh!important;overflow:hidden!important}body.playing.solo main{flex:1;min-height:0}body.solo.solo-expanded .left-top{width:100%}body.solo .room-heading{left:8px!important;top:62px!important;right:52px!important}body.solo #solo-save-panel{top:109px}body.solo .game-grid{padding-top:30px}body.solo #solo-controls{left:0}body.solo #solo-banner-word{font-size:15px}}
+
+body.solo #drawing-palettes>.palette-panel{z-index:4000}@media(max-width:680px){body.solo #solo-controls{top:44px}body.solo .game-grid{padding-top:74px}body.solo.solo-expanded .left-top{top:78px}body.solo .drawing-panel:not(.classic-positioned){top:194px!important}}

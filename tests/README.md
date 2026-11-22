@@ -627,3 +627,32 @@ boundaries and repeated-message buffers. `ursketch-log-agent-rules %ursketch`
 inspects actual synthetic agent view cards to prove that older messages are
 omitted at the host, existing readers retain them, rejoin starts fresh, and
 reloads preserve entry boundaries. All cards remain unexecuted.
+
+
+## 0.42.0 modes, solo canvas and drawing refinements
+
+`guess-draft-and-history.cjs` tests a correct guess acknowledged after a newer
+draft has been typed: the draft remains editable, game sending is blocked, and
+normal chat still works. It also checks ship-backed history visibility.
+`instant-undo.cjs` now verifies reversible shade clicks through RGB clipping,
+matching up/down hotkeys and tooltips. `sketchbook.cjs` checks 13 flowing Gallery
+cards on desktop/mobile, unchanged-card reuse, coauthor sharing controls,
+automatic Free Draw snapshots, blank/spectator/duplicate suppression and hidden
+previous-drawing libraries. `screen-capture.cjs` and the all-theme benchmark
+cover the unchanged screenshot/rendering behavior.
+
+Native `ursketch-guess-rules`, `ursketch-free-draw-rules`,
+`ursketch-action-rules` and `ursketch-free-gallery-rules` run on the separate
+`%ursketch-check` desk. They inspect generated cards as data; they do not post
+images, send messages or run a live game. The shared-gallery checks are kept
+separate from the larger legacy archive suite to bound compilation cost.
+
+
+`modes-and-solo.cjs` loads the complete built client with all network effects
+mocked. It checks the four aligned mode tabs, mode filtering, 3px default and
+custom width preservation, solo prompt/audio, native vector replay, maximized
+canvas and non-destructive Users & Chat overlay, explicit local-only captures,
+return/reopen, and desktop/mobile fit. Native `ursketch-studio-rules` checks
+local-only reads/writes, prompts, author undo and reload. Native
+`ursketch-local-gallery-rules` verifies local saves never migrate to the central
+image host or public PNG store, including after reload.
