@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.43.0 is published from `~dister-dozzod-sarhut`.
+urSketch 0.43.1 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -1032,7 +1032,7 @@ Room mode uses the previously retired internal difficulty marker; word-list
 selection remains independent and does not change a room's mode.
 
 
-### Unreleased — scheduled Unveil reveal and persistent mosaic
+### 0.43.1 — scheduled Unveil reveal and persistent mosaic
 
 The mosaic is renderer state, so switching tabs, losing focus, resizing or
 resetting zoom no longer clears it. The full command stream can be replayed
