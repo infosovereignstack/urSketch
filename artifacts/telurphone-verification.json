@@ -1,5 +1,5 @@
 {
-  "status": "tested-unpublished",
+  "status": "published",
   "preset": "Normal",
   "defaultCapacity": 14,
   "maximumCapacity": 25,
@@ -21,5 +21,7 @@
   "nativeCardsExecuted": false,
   "browserShipTraffic": "mocked",
   "automaticGalleryUploads": false,
-  "preservesArtistCanvasProportions": true
+  "preservesArtistCanvasProportions": true,
+  "publishedVersion": "0.45.0",
+  "publisher": "~dister-dozzod-sarhut"
 }

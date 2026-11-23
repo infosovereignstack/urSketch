@@ -1092,7 +1092,7 @@ contact that former archive automatically. Existing shared data is not deleted.
 Published from `~dister-dozzod-sarhut`; subscriber ships receive the update through normal desk distribution.
 
 
-### Unreleased — telurphone (Normal)
+### 0.45.0 — telurphone (Normal)
 
 The existing telurphone server-browser tab now lists separate telephone rooms.
 Create Room hosts one on the player's own ship, using the existing urSketch
@@ -1127,5 +1127,5 @@ overlay without changing the canvas. Completed drawing turns use the existing
 compact artist-local archive pipeline, with no automatic upload to `~sarhut`.
 The room host retains the current album sequence until New Turn clears it.
 
-This batch is backed up independently of publishing. Existing urSketch,
-Unveil and Free Draw game rules and state formats are unchanged.
+Published from `~dister-dozzod-sarhut`. Existing urSketch, Unveil and Free Draw
+game rules and state formats are unchanged.

@@ -4,7 +4,7 @@
 - Public game server: `~habryl-ragdus-dozzod-sarhut` — English US 1
 - Shared Global Chat: existing comet
 - Desk and Gall agent: `%ursketch`
-- Version: 0.44.0
+- Version: 0.45.0
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
@@ -411,3 +411,22 @@ SVG/PNG exports, explicit Gallery posts/comments and finale review.
 Live verification passed: exact built-client equality, local archive subscription,
 and Treaty title, route and version 0.44.0. No test uploads or group posts were
 created. Only the distribution ship was updated; subscribers pull the release.
+
+
+## 0.45.0 — telurphone Normal
+
+Publishes the tested telephone mode on `~dister-dozzod-sarhut`. The bill starts
+`%ursketch-telurphone` alongside the existing agents. Its native library, agent,
+bill, generated client, tests and Docket are imported in one Clay commit.
+No existing game or archive state format changes.
+
+The Normal preset uses private shuffled album handoffs, timed writing/drawing/
+description turns, Done/Edit, timeout preservation and host-controlled reveals.
+Completed artwork uses artist-local compact archives; Gallery sharing remains
+explicit. Isolated native and mocked-browser regressions passed before release.
+
+Live verification passed: exact built-client equality; telurphone command
+handshake, public room directory and ship-local rejoin service; existing local
+archive readiness; and Treaty version 0.45.0. Verification created no rooms,
+uploads or group posts. Only the publisher was updated; subscriber ships use
+normal desk distribution.
