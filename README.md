@@ -1090,3 +1090,42 @@ to the artist's ship with **Import older drawings**; opening Social does not
 contact that former archive automatically. Existing shared data is not deleted.
 
 Published from `~dister-dozzod-sarhut`; subscriber ships receive the update through normal desk distribution.
+
+
+### Unreleased — telurphone (Normal)
+
+The existing telurphone server-browser tab now lists separate telephone rooms.
+Create Room hosts one on the player's own ship, using the existing urSketch
+logo, themes, characters, chrome and drawing tools. Normal defaults to fourteen
+slots (host configurable from two to twenty-five), sixty seconds to write a
+sentence, 150 seconds to draw and forty seconds to describe. Custom turn lengths
+range from ten to six hundred seconds.
+
+Every participant starts one album. A shuffled permutation of nonzero seat
+offsets passes each album to every other participant exactly once. There is one
+turn per starting player, alternating text and drawing. Done locks the player's
+work; Edit unlocks it until the deadline. Everyone being done advances the turn;
+timeouts preserve unfinished drafts. Draw patches are private to their author.
+Only the assigned predecessor is exposed as a prompt. There are no scores,
+guesses, hints, or winner celebration in this mode.
+
+The host starts exhibition after the final turn and chooses automatic or manual
+entry reveals, optional browser voice-over, and beginning/end order. Albums
+appear in player order, with author portraits, typing indicators, drawing replay at the artist’s canvas proportions,
+Back/Next and New Turn. Save album downloads a vector SVG; Save drawing downloads
+a PNG on explicit request. Voice-over follows master/event volume and mute.
+Speech output uses the browser's speech-synthesis support. Other named presets
+from the reference are not implemented because their game rules were not given.
+
+`%ursketch-telurphone` keeps rooms, private drafts, albums, leases and successful
+last joins on the ship. Seats and drafts survive reload/rejoin during an active
+game. The owner role transfers to a present participant if the owner leaves.
+New players wait for the next lobby rather than entering midway through an
+album. A copied room link carries the host/room parameters; recipients must open
+urSketch through their own ship. Mobile players can open the roster as an
+overlay without changing the canvas. Completed drawing turns use the existing
+compact artist-local archive pipeline, with no automatic upload to `~sarhut`.
+The room host retains the current album sequence until New Turn clears it.
+
+This batch is backed up independently of publishing. Existing urSketch,
+Unveil and Free Draw game rules and state formats are unchanged.

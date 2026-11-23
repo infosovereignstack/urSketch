@@ -1,0 +1,25 @@
+{
+  "status": "tested-unpublished",
+  "preset": "Normal",
+  "defaultCapacity": 14,
+  "maximumCapacity": 25,
+  "seconds": {
+    "write": 60,
+    "draw": 150,
+    "describe": 40
+  },
+  "nativeTests": [
+    "ursketch-telurphone-rules",
+    "ursketch-telurphone-actions"
+  ],
+  "browserTests": [
+    "telurphone.cjs",
+    "modes-and-solo.cjs",
+    "unveil.cjs",
+    "sketchbook.cjs"
+  ],
+  "nativeCardsExecuted": false,
+  "browserShipTraffic": "mocked",
+  "automaticGalleryUploads": false,
+  "preservesArtistCanvasProportions": true
+}

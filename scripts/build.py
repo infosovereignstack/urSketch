@@ -54,10 +54,11 @@ for path in sorted((ROOT/'web/theme-art').glob('*.svg')):
 for name in ('swing','peter','goblin'):
     theme_css=theme_css.replace('SPIDER_MAN_'+name.upper()+'_IMAGE',assets['themes/spider-man/'+name+'.png']['url'])
 html = html.replace('/* URSKETCH_CSS */', (ROOT / 'web/style.css').read_text().replace('/* URSKETCH_CLASSIC */', classic).replace('/* URSKETCH_CONNECT */', (ROOT/'web/connect.css').read_text()).replace('/* URSKETCH_BROWSER */', (ROOT/'web/browser.css').read_text()+'\n'+(ROOT/'web/gallery.css').read_text()).replace('/* URSKETCH_BLINGEE */', (ROOT/'web/blingee.css').read_text()).replace('/* URSKETCH_THEMES */',theme_css))
-html=html.replace('</style>',(ROOT/'web/settings-layout.css').read_text()+(ROOT/'web/social.css').read_text()+(ROOT/'web/chrome.css').read_text()+(ROOT/'web/solo.css').read_text()+'</style>',1)
+html=html.replace('</style>',(ROOT/'web/settings-layout.css').read_text()+(ROOT/'web/social.css').read_text()+(ROOT/'web/chrome.css').read_text()+(ROOT/'web/solo.css').read_text()+(ROOT/'web/telurphone.css').read_text()+'</style>',1)
 for name in ('skip', 'done'):
     uri = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / f'web/hint-{name}.svg').read_bytes()).decode()
     html = html.replace(f'DEFAULT_HINT_{name.upper()}_IMAGE', uri)
+html=html.replace('/* URSKETCH_TELURPHONE */',(ROOT/'web/telurphone.js').read_text())
 html = html.replace('/* URSKETCH_DRAWING */', 'window.URSKETCH_SHIP=URSKETCH_SHIP_VALUE;/* URSKETCH_DRAWING */', 1)
 html=html.replace('/* URSKETCH_SCREENSHOT */', '')
 characters=json.loads((ROOT/'web/characters.json').read_text())

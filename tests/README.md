@@ -722,3 +722,19 @@ Artist-local archive checks:
   explicit Gallery posts/comments and finale review. All network effects mocked.
 - `screen-capture.cjs`: now tests vector-only projection and original canvas
   proportions; automatic DOM screenshots have been removed.
+
+
+Telurphone checks:
+
+- `+ursketch-check!ursketch-telurphone-rules`: shuffled unique handoffs, alternating
+  tasks, timing defaults, unfinished drafts, private views, seat retention, host
+  transfer and controlled forward/reverse exhibition.
+- `+ursketch-check!ursketch-telurphone-actions %ursketch-check`: actual agent room
+  creation/join, host authorization, Done/Edit, four rounds, timeout capture,
+  undo/redo, local archive cards, persisted state, reveal alarms, stale-token
+  rejection and acknowledged remote joins. Cards are never executed.
+- `telurphone.cjs`: writing, private canvas and actual replay pixels, Done/Edit,
+  undo/redo, description prompts, host-only incremental reveals, album downloads,
+  real character assets and a mobile roster overlay. Ship traffic is mocked.
+- `modes-and-solo.cjs`: complete built client, telephone creation on the local
+  ship, minimum-player Start gating, leaving and switching to the existing modes.
