@@ -1,6 +1,6 @@
 # Telurphone delivery investigation — 2026-11-23
 
-A [follow-up preload implementation](TELURPHONE-PRELOAD.md) is prepared and tested but remains unpublished. The observations below describe the 0.45.1 baseline.
+The [follow-up preload implementation](TELURPHONE-PRELOAD.md) is published in urSketch 0.46.0. The observations below describe the 0.45.1 baseline.
 
 The report concerns telurphone drawings that arrive late or never appear. The production release remains 0.45.1. This investigation adds diagnostics only; no application code or live rooms were changed. Native tests ran on `%ursketch-check`, invoked the actual agent with synthetic state, and inspected returned cards without executing them. Browser tests use mocked transport. A failing live multiplayer session has not yet been captured.
 

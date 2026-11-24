@@ -1,0 +1,9 @@
+{
+  "ship": "~dister-dozzod-sarhut",
+  "version": "0.46.0",
+  "exactClient": true,
+  "telurphoneAgentReady": true,
+  "localArchiveReady": true,
+  "roomsCreated": false,
+  "uploadsOrPostsCreated": false
+}

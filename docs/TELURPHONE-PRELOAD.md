@@ -1,6 +1,6 @@
 # Telurphone background drawing delivery
 
-Prepared after 0.45.1; not yet published. The implementation is tested with synthetic native agent calls and mocked browser transport. It still needs a real multiplayer playtest on the affected ships.
+Published as urSketch 0.46.0 from `~dister-dozzod-sarhut`. The implementation is tested with synthetic native agent calls and mocked browser transport. It still needs a real multiplayer playtest on the affected ships.
 
 While artists draw, the host pushes their accepted vector commands to the next participant's private stream. The receiving client keeps that drawing out of view. Undo and redo invalidate the content version and recover the corrected commands. At handoff, the task refers to the cached drawing instead of embedding it in the room state. A completed drawing is decoded in the background before the client acknowledges its final version. No public image service or Gallery upload is involved.
 

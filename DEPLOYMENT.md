@@ -4,12 +4,21 @@
 - Public game server: `~habryl-ragdus-dozzod-sarhut` — English US 1
 - Shared Global Chat: existing comet
 - Desk and Gall agent: `%ursketch`
-- Version: 0.45.0
+- Version: 0.46.0
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
 - Lobby / direct room route: `/apps/ursketch/play`
 - Source: `https://github.com/infosovereignstack/urSketch`
+
+## Publication policy
+
+User preference recorded November 23, 2026: publish completed, tested urSketch
+changes by default, and push each completed batch to the private GitHub repository.
+An explicit request to hold a batch overrides this default. Publish from
+`~dister-dozzod-sarhut` only; subscriber ships receive the update through their
+normal source. Verify the live client, running desk and advertised version after
+publication. Do not require a fresh publication confirmation for routine updates.
 
 Install on another ship:
 

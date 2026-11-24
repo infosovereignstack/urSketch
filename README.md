@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.45.1 is published from `~dister-dozzod-sarhut`.
+urSketch 0.46.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
