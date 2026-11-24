@@ -1,0 +1,33 @@
+{
+  "scope": "Local HTTP and read-only lobby snapshots; no Ames latency measurement; no game actions sent",
+  "ships": [
+    {
+      "ship": "~dister-dozzod-sarhut",
+      "localHttpMs": [
+        15.4,
+        12.2,
+        14.0
+      ],
+      "lobbySnapshotMs": 23.6,
+      "roomCount": 0,
+      "players": 0,
+      "phases": [],
+      "lobbyJsonBytes": 30
+    },
+    {
+      "ship": "~habryl-ragdus-dozzod-sarhut",
+      "localHttpMs": [
+        26.8,
+        11.0,
+        11.0
+      ],
+      "lobbySnapshotMs": 35.9,
+      "roomCount": 1,
+      "players": 0,
+      "phases": [
+        "waiting"
+      ],
+      "lobbyJsonBytes": 188
+    }
+  ]
+}

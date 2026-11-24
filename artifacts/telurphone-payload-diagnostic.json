@@ -1,0 +1,13 @@
+{
+  "scope": "Actual native agent invoked with synthetic state on ursketch-check; cards inspected, never executed. JSON and jammed JSON noun byte counts exclude Gall/Ames framing, encryption, acknowledgments and retransmission.",
+  "metrics": {
+    "commands-in-predecessor": 2000,
+    "text-autosave-full-snapshot-json-bytes": 100081,
+    "equivalent-status-json-bytes": 1066,
+    "text-autosave-json-noun-jam-bytes": 101442,
+    "equivalent-status-json-noun-jam-bytes": 696,
+    "typed-command-list-jam-bytes": 60778,
+    "heartbeat-while-80-commands-in-flight-json-bytes": 99926
+  },
+  "nativeNetworkCardsExecuted": false
+}

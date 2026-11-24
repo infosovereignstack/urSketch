@@ -1,0 +1,23 @@
+{
+  "scope": "Real telurphone controller with one omitted album update; mocked ship transport",
+  "shown": 3,
+  "visibleAuthors": [
+    "Second",
+    "Second",
+    "Third"
+  ],
+  "newSnapshotSubscriptions": 0,
+  "heartbeatFields": [
+    "action",
+    "avatar",
+    "host",
+    "lineCount",
+    "name",
+    "request",
+    "room",
+    "token"
+  ],
+  "browserErrors": [],
+  "missingEntryNotRecovered": true,
+  "duplicateDrawing": true
+}

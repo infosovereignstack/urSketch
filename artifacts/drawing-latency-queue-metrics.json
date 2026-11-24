@@ -1,0 +1,69 @@
+{
+  "scope": "Controlled ACK delay on the real drawing sender; paint/input injection instrumented; no HTTP, Ames, remote host or rendering benchmark",
+  "results": [
+    {
+      "ackDelayMs": 0,
+      "inputCommandsPerSecond": 125,
+      "inputSeconds": 10,
+      "generated": 1250,
+      "dispatched": 1249,
+      "queuedAtInputStop": 1,
+      "drained": 1250,
+      "maximumConcurrentBatches": 1,
+      "maximumBatchCommands": 13,
+      "p50QueueMs": 52,
+      "p95QueueMs": 96,
+      "maximumQueueMs": 100,
+      "lastBatchDispatchMs": 10100,
+      "totalPackedCommandJsonBytes": 61351
+    },
+    {
+      "ackDelayMs": 250,
+      "inputCommandsPerSecond": 125,
+      "inputSeconds": 10,
+      "generated": 1250,
+      "dispatched": 1249,
+      "queuedAtInputStop": 1,
+      "drained": 1250,
+      "maximumConcurrentBatches": 1,
+      "maximumBatchCommands": 38,
+      "p50QueueMs": 152,
+      "p95QueueMs": 288,
+      "maximumQueueMs": 300,
+      "lastBatchDispatchMs": 10300,
+      "totalPackedCommandJsonBytes": 61285
+    },
+    {
+      "ackDelayMs": 1000,
+      "inputCommandsPerSecond": 125,
+      "inputSeconds": 10,
+      "generated": 1250,
+      "dispatched": 732,
+      "queuedAtInputStop": 518,
+      "drained": 1250,
+      "maximumConcurrentBatches": 1,
+      "maximumBatchCommands": 80,
+      "p50QueueMs": 4108,
+      "p95QueueMs": 7344,
+      "maximumQueueMs": 7996,
+      "lastBatchDispatchMs": 17700,
+      "totalPackedCommandJsonBytes": 61267
+    },
+    {
+      "ackDelayMs": 2000,
+      "inputCommandsPerSecond": 125,
+      "inputSeconds": 10,
+      "generated": 1250,
+      "dispatched": 332,
+      "queuedAtInputStop": 918,
+      "drained": 1250,
+      "maximumConcurrentBatches": 1,
+      "maximumBatchCommands": 80,
+      "p50QueueMs": 12108,
+      "p95QueueMs": 22344,
+      "maximumQueueMs": 23996,
+      "lastBatchDispatchMs": 33700,
+      "totalPackedCommandJsonBytes": 61267
+    }
+  ]
+}
