@@ -328,9 +328,10 @@
     =.  s  s(rooms (~(put by rooms.s) rid r), leases (~(put by leases.s) [rid src.bowl] (add now.bowl ~m2)))
     =/  d=draft:t  (~(gut by drafts.r) src.bowl empty-draft:t)
     =/  modern=?  (streaming rid src.bowl)
-    =/  stale=?  ?|(!=((optional-number:w j 'token' token.r) token.r) ?&(!modern !=((optional-number:w j 'lineCount' (lent lines.d)) (lent lines.d))))
+    =/  snapshot=?  ?|(!=((optional-number:w j 'token' token.r) token.r) ?&(!modern !=((optional-number:w j 'lineCount' (lent lines.d)) (lent lines.d))))
+    =/  submitted=?  !=((optional-number:w j 'submitted' ?:(done.d 1 0)) ?:(done.d 1 0))
     =/  path=path  ?:(modern /stream/[rid]/[(scot %p src.bowl)] /room/[rid]/[(scot %p src.bowl)])
-    [(welp ~[(lease-alarm rid src.bowl (add now.bowl ~m2))] ?:(stale ~[(room-card path %.y)] ~)) s]
+    [(welp ~[(lease-alarm rid src.bowl (add now.bowl ~m2))] ?:(?|(snapshot submitted) ~[(room-card path snapshot)] ~)) s]
   ?:  ?|(=(action 'asset') =(action 'asset-ready'))
     =/  album=@p  (slav %p (text:w j 'album'))
     =/  step=@ud  (number:w j 'step')
@@ -417,8 +418,9 @@
   ?:  ?=(%playing phase.r)
     =/  r=room:t  r
     ?>  ?=(~ (waiting rid r))
+    ?>  ?|(!=(action 'edit') !(~(has in closing.s) [rid token.r]))
     ?>  =((number:w j 'token') token.r)
-    ?>  ?|((gth deadline.r now.bowl) ?&((playing-draw:t r) (~(has in closing.s) [rid token.r]) ?|(=(action 'draw') =(action 'done') =(action 'edit'))))
+    ?>  ?|((gth deadline.r now.bowl) ?&((playing-draw:t r) (~(has in closing.s) [rid token.r]) ?|(=(action 'draw') =(action 'done'))))
     =/  d=draft:t  (~(gut by drafts.r) src.bowl empty-draft:t)
     =/  before=@ud  (lent lines.d)
     =.  d
@@ -462,7 +464,7 @@
         l(id (cat 3 'redo-' (cat 3 (cut 3 [0 70] (text:w j 'request')) (cat 3 ':' (scot %ud index)))))
       d(lines (welp lines.d restored), redo t.rest)
     =.  r  r(drafts (~(put by drafts.r) src.bowl d))
-    =.  r  ?:(?|(=((ready:t r) (lent players.r)) ?&((~(has in closing.s) [rid token.r]) ?=(~ (unfinished rid r)))) (advance:t r now.bowl) r)
+    =.  r  ?:(?|(?&(!(playing-draw:t r) =((ready:t r) (lent players.r))) ?&((~(has in closing.s) [rid token.r]) ?=(~ (unfinished rid r)))) (advance:t r now.bowl) r)
     =.  s  s(rooms (~(put by rooms.s) rid r), closing ?:(=(token.old token.r) closing.s (~(del in closing.s) [rid token.old])))
     ?:  !=(token.old token.r)
       [(welp (transition rid old r) (snoc (snoc (publish rid %.y) lobby-card) (alarm rid r))) s]

@@ -1,0 +1,25 @@
+{
+  "status": "published",
+  "version": "0.46.2",
+  "nativeDesk": "ursketch-check",
+  "nativeTests": [
+    "ursketch-telurphone-agent-probe",
+    "ursketch-telurphone-actions",
+    "ursketch-telurphone-preload"
+  ],
+  "browserTests": [
+    "telurphone.cjs --drawing-timing",
+    "telurphone.cjs --preload-handoff",
+    "telurphone.cjs",
+    "telurphone.cjs --cleanup"
+  ],
+  "nativeNetworkCardsExecuted": false,
+  "browserShipTraffic": "mocked",
+  "drawingRoundsWaitForFullTimer": true,
+  "explicitEditDrawing": true,
+  "cutoffAuthority": "host closing signal",
+  "clock": "monotonic elapsed time anchored to host timestamps",
+  "originalFailingLiveSessionCaptured": false,
+  "publisher": "~dister-dozzod-sarhut",
+  "liveVerification": "artifacts/release-0462-verification.json"
+}

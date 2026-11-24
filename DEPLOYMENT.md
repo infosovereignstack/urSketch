@@ -4,7 +4,7 @@
 - Public game server: `~habryl-ragdus-dozzod-sarhut` — English US 1
 - Shared Global Chat: existing comet
 - Desk and Gall agent: `%ursketch`
-- Version: 0.46.1
+- Version: 0.46.2
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`

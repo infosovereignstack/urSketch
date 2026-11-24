@@ -37,6 +37,10 @@
   =/  value=json  !<(json +.+.+.+.c)
   ?.  =((text:w value 'kind') kind)  ~
   `value
+::  A missed Edit status is repaired by a small submitted-state heartbeat.
+=/  repair  (send active ~zod 'heartbeat' 2 ~[['submitted' n+'1']])
+?>  =(1 (lent (facts -.repair 'telephone-status')))
+?>  =(0 (lent (facts -.repair 'telephone-room')))
 ::  The next participant is ~zod; a different participant cannot request the asset.
 =/  preview=source:d  (need (preview:d r ~zod))
 ?>  ?&(=(album.preview ~bud) =(author.value.preview ~wes))
@@ -117,6 +121,7 @@
 =/  uploading=agent:gall  +.draining
 =/  draining-state=state:t  !<(state:t on-save:uploading)
 ?>  (~(has in closing.draining-state) ['phone-test' 2])
+?>  ?=(~ (mole |.((send uploading ~zod 'edit' 2 ~))))
 ?>  ?=(~ (mole |.((send uploading ~nec 'finish-uploads' 2 ~))))
 =/  batch=(list json)  (turn (scag 256 ink) pack:w)
 =/  late-draw=json  (obj:w ~[['action' s+'draw'] ['host' s+'~zod'] ['room' s+'phone-test'] ['request' s+'late-ink'] ['name' s+'Artist'] ['avatar' (avatar-json:t avatar.person)] ['token' n+'2'] ['lines' a+batch]])
