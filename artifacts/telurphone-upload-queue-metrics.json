@@ -1,0 +1,70 @@
+{
+  "protocol": "telurphone preload v2",
+  "scope": "Controlled ACK delay on the real drawing sender; paint/input injection instrumented; no HTTP, Ames, remote host or rendering benchmark",
+  "results": [
+    {
+      "ackDelayMs": 0,
+      "inputCommandsPerSecond": 125,
+      "inputSeconds": 10,
+      "generated": 1250,
+      "dispatched": 1249,
+      "queuedAtInputStop": 1,
+      "drained": 1250,
+      "maximumConcurrentBatches": 1,
+      "maximumBatchCommands": 12,
+      "p50QueueMs": 48,
+      "p95QueueMs": 92,
+      "maximumQueueMs": 96,
+      "lastBatchDispatchMs": 10005,
+      "totalPackedCommandJsonBytes": 61400
+    },
+    {
+      "ackDelayMs": 250,
+      "inputCommandsPerSecond": 125,
+      "inputSeconds": 10,
+      "generated": 1250,
+      "dispatched": 1231,
+      "queuedAtInputStop": 19,
+      "drained": 1250,
+      "maximumConcurrentBatches": 1,
+      "maximumBatchCommands": 32,
+      "p50QueueMs": 124,
+      "p95QueueMs": 236,
+      "maximumQueueMs": 248,
+      "lastBatchDispatchMs": 10100,
+      "totalPackedCommandJsonBytes": 61291
+    },
+    {
+      "ackDelayMs": 1000,
+      "inputCommandsPerSecond": 125,
+      "inputSeconds": 10,
+      "generated": 1250,
+      "dispatched": 1137,
+      "queuedAtInputStop": 113,
+      "drained": 1250,
+      "maximumConcurrentBatches": 1,
+      "maximumBatchCommands": 125,
+      "p50QueueMs": 500,
+      "p95QueueMs": 948,
+      "maximumQueueMs": 996,
+      "lastBatchDispatchMs": 10100,
+      "totalPackedCommandJsonBytes": 61261
+    },
+    {
+      "ackDelayMs": 2000,
+      "inputCommandsPerSecond": 125,
+      "inputSeconds": 10,
+      "generated": 1250,
+      "dispatched": 1012,
+      "queuedAtInputStop": 238,
+      "drained": 1250,
+      "maximumConcurrentBatches": 1,
+      "maximumBatchCommands": 250,
+      "p50QueueMs": 1004,
+      "p95QueueMs": 1900,
+      "maximumQueueMs": 1996,
+      "lastBatchDispatchMs": 10100,
+      "totalPackedCommandJsonBytes": 61256
+    }
+  ]
+}

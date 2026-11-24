@@ -52,7 +52,7 @@ const UrSketchArt=(()=>{
   return{paint,svg,escape,flood};
 })();
 /* Replayable drawing tools. The host stores commands; every viewer renders them. */
-function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,retryFailedDraw=()=>false,isShared=()=>false,canTargetUndo=()=>true,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:3,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
+function createDrawing({canvas, colors, canDraw, canSend=canDraw, send, error, storageKey,onDraw,retryFailedDraw=()=>false,batchLimit=()=>80,drainOnAck=()=>false,isShared=()=>false,canTargetUndo=()=>true,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:3,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
   const ctx=canvas.getContext('2d'), board=document.createElement('canvas');
   board.width=1000;board.height=700;
   const base=board.getContext('2d',{willReadFrequently:true});
@@ -168,9 +168,9 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   function flush(){
     if(sending)return sending;if(!pending.length)return Promise.resolve();
     if(retryAt>Date.now())return new Promise(resolve=>setTimeout(resolve,retryAt-Date.now()));
-    if(!canDraw()){if(retryFailedDraw())return new Promise(resolve=>setTimeout(resolve,250));pending=[];optimistic.clear();repaint();return Promise.resolve();}
-    const batch=pending.splice(0,80),batchToken=serverToken;sendingBatch=batch;
-    const request=send('draw',{lines:batch}).then(()=>{if(serverToken===batchToken){retryAt=0;retryWarning=false;}}).catch(e=>{if(serverToken===batchToken){if(retryFailedDraw()){const received=new Set(canonical.map(l=>l.id));pending=batch.filter(l=>!received.has(l.id)&&!hiddenActions.has(actionKey(l))).concat(pending);retryAt=Date.now()+1500;if(!retryWarning){retryWarning=true;error(e);}}else{pending=[];optimistic.clear();repaint();error(e);}}}).finally(()=>{if(sending===request){sending=null;sendingBatch=[];}});
+    if(!canSend()){if(retryFailedDraw())return new Promise(resolve=>setTimeout(resolve,250));pending=[];optimistic.clear();repaint();return Promise.resolve();}
+    const batch=pending.splice(0,Math.max(1,Math.min(256,batchLimit()))),batchToken=serverToken;sendingBatch=batch;
+    const request=send('draw',{lines:batch}).then(()=>{if(serverToken===batchToken){retryAt=0;retryWarning=false;}}).catch(e=>{if(serverToken===batchToken){if(retryFailedDraw()){const received=new Set(canonical.map(l=>l.id));pending=batch.filter(l=>!received.has(l.id)&&!hiddenActions.has(actionKey(l))).concat(pending);retryAt=Date.now()+1500;if(!retryWarning){retryWarning=true;error(e);}}else{pending=[];optimistic.clear();repaint();error(e);}}}).finally(()=>{if(sending===request){sending=null;sendingBatch=[];if(drainOnAck()&&pending.length&&canSend()&&Date.now()>=retryAt)queueMicrotask(()=>void flush());}});
     sending=request;return request;
   }
   async function flushAll(){while(pending.length||sending)await flush();}

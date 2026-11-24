@@ -1,0 +1,53 @@
+{
+  "status": "tested-unpublished",
+  "basedOnPublishedVersion": "0.45.1",
+  "nativeDesk": "ursketch-check",
+  "stateVersion": 1,
+  "migratesPublishedStateVersion": 0,
+  "protocol": 2,
+  "privateStream": "/stream/<room>/<viewer>",
+  "maximumUploadCommands": 256,
+  "maximumRepairCommands": 256,
+  "maximumConcurrentAssetRequests": 2,
+  "nativeTests": [
+    "ursketch-telurphone-probe",
+    "ursketch-telurphone-agent-probe",
+    "ursketch-telurphone-preload",
+    "ursketch-telurphone-actions",
+    "ursketch-telurphone-rules"
+  ],
+  "browserTests": [
+    "telurphone-preload.cjs",
+    "telurphone.cjs --preload-handoff",
+    "telurphone.cjs",
+    "modes-and-solo.cjs",
+    "unveil.cjs",
+    "drawing-resolution.cjs",
+    "drawing-latency.cjs --telurphone"
+  ],
+  "nativeNetworkCardsExecuted": false,
+  "browserShipTraffic": "mocked",
+  "liveMultiplayerRetestRequired": true,
+  "features": [
+    "next-participant private vector preload",
+    "current/next album warming",
+    "versioned bounded chunk recovery and retry",
+    "decode-before-receipt",
+    "full description timer after final receipt",
+    "final queued upload drain before archive/handoff",
+    "host-controlled stalled-transfer overrides",
+    "metadata-only autosaves and heartbeat recovery",
+    "no broadcast storm from background receipts",
+    "complete revealed album references",
+    "legacy client/host compatibility",
+    "artist-local archive policy preserved",
+    "reused remote watch refresh without duplicate subscriptions"
+  ],
+  "publishFiles": [
+    "lib/ursketch-telurphone.hoon",
+    "lib/ursketch-telurphone-delivery.hoon",
+    "app/ursketch-telurphone.hoon",
+    "lib/ursketch-assets.hoon",
+    "desk.docket-0"
+  ]
+}

@@ -5,7 +5,8 @@
 +$  draft  [text=@t lines=(list line) redo=(list (list line)) done=? width=@ud height=@ud]
 +$  entry  [author=@p name=@t avatar=avatar kind=?(%text %drawing) text=@t lines=(list line) width=@ud height=@ud]
 +$  room  [title=@t owner=@p players=(list @p) people=(map @p person) phase=?(%lobby %playing %exhibit) round=@ud token=@ud deadline=@da capacity=@ud writing=@ud drawing=@ud describing=@ud offsets=(list @ud) albums=(map @p (list entry)) drafts=(map @p draft) album=@ud shown=@ud automatic=? voice=? reverse=? running=?]
-+$  state  [%0 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t])]
++$  old-state  [%0 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t])]
++$  state  [%1 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t]) delivered=(set [room=@t album=@p step=@ud hash=@ud viewer=@p]) closing=(set [room=@t token=@ud]) proxies=(map path json)]
 ++  empty-draft  ^-  draft  ['' ~ ~ %.n 1.000 700]
 ++  fresh
   |=  [title=@t owner=@p who=person]
@@ -126,6 +127,12 @@
   (div (mul (sub now ~1970.1.1) 1.000) ~s1)
 ++  view
   |=  [r=room who=@p now=@da full=?]
+  (view-as r who now full %.n)
+++  view-small
+  |=  [r=room who=@p now=@da full=?]
+  (view-as r who now full %.y)
+++  view-as
+  |=  [r=room who=@p now=@da full=? compact=?]
   ^-  json
   =/  d=draft  (~(gut by drafts.r) who empty-draft)
   =/  exposed=?  ?&(?=(%playing phase.r) full)
@@ -167,10 +174,10 @@
         ['nextAuthor' next-author]
         ['shown' (numb:w shown.r)]
         ['albumComplete' b+=(shown.r (lent players.r))]
-        ['entry' ?:(full ~ ?~(latest ~ (json-entry u.latest)))]
+        ['entry' ?:(?|(full compact) ~ ?~(latest ~ (json-entry u.latest)))]
     ==
   =.  fields
     ?:  !full  fields
-    (welp fields ~[['width' (numb:w width.d)] ['height' (numb:w height.d)] ['text' s+text.d] ['lines' a+(turn lines.d pack:w)] ['prompt' ?~(prior ~ (json-entry u.prior))] ['entries' a+?:(?=(%exhibit phase.r) (turn (exhibition r) json-entry) ~)]])
+    (welp fields ~[['width' (numb:w width.d)] ['height' (numb:w height.d)] ['text' s+text.d] ['lines' a+(turn lines.d pack:w)] ['prompt' ?:(?|(compact ?=(~ prior)) ~ (json-entry (need prior)))] ['entries' a+?:(?&(!compact ?=(%exhibit phase.r)) (turn (exhibition r) json-entry) ~)]])
   (obj:w fields)
 --
