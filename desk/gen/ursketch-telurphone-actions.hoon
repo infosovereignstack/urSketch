@@ -13,12 +13,13 @@
   (on-poke:caller %json !>(message))
 =/  created  (send initial ~zod 'create' 0 ~[['title' s+'Telephone test']])
 =/  active=agent:gall  +.created
-::  The first person returning to an empty lobby becomes its host.
+::  Leaving the last occupied seat deletes the room; a join cannot resurrect it.
 =/  emptied  (send active ~zod 'leave' 0 ~)
-=/  claimed  (send +.emptied ~nec 'join' 0 ~)
-=/  claimed-agent=agent:gall  +.claimed
-=/  claimed-state=state:t  !<(state:t on-save:claimed-agent)
-?>  =(~nec owner:(~(got by rooms.claimed-state) 'phone-test'))
+=/  empty-agent=agent:gall  +.emptied
+=/  empty-state=state:t  !<(state:t on-save:empty-agent)
+?>  !(~(has by rooms.empty-state) 'phone-test')
+?>  ?=(~ last.empty-state)
+?>  ?=(~ (mole |.((send empty-agent ~nec 'join' 0 ~))))
 =/  players=(list @p)  ~[~nec ~bud ~wes]
 =/  active=agent:gall
   =/  rest=(list @p)  players

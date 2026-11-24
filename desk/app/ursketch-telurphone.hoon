@@ -7,7 +7,8 @@
   +*  this  .
       cor  ~(. +> bowl)
   ++  on-init
-    [(welp (turn ~(tap by rooms.s) |=([id=@t r=room:t] (alarm:cor id r))) (turn ~(tap by leases.s) |=([key=[id=@t who=@p] at=@da] (lease-alarm:cor id.key who.key at)))) this]
+    =^  cleanup  s  prune:cor
+    [(welp cleanup (welp (turn ~(tap by rooms.s) |=([id=@t r=room:t] (alarm:cor id r))) (turn ~(tap by leases.s) |=([key=[id=@t who=@p] at=@da] (lease-alarm:cor id.key who.key at))))) this]
   ++  on-save  !>(s)
   ++  on-load
     |=  old=vase
@@ -81,7 +82,13 @@
       %fact
         =/  packet=json  !<(json q.cage.sign)
         =.  s  ?:(=((text:w packet 'kind') 'lobby') s(proxies (~(put by proxies.s) wire packet)) s)
-        [~[[%give %fact ~[wire] %json !>(packet)]] this]
+        =/  previous=(unit [host=@p room=@t])  last.s
+        =.  s
+          ?.  =((text:w packet 'kind') 'telephone-closed')  s
+          ?~  last.s  s
+          ?.  ?&(=(host.u.last.s (slav %p i.t.wire)) =(room.u.last.s (text:w packet 'room')))  s
+          s(last ~)
+        [(welp ~[[%give %fact ~[wire] %json !>(packet)]] ?:(=(previous last.s) ~ ~[last-card:cor])) this]
       %kick
         =.  s  s(proxies (~(del by proxies.s) wire))
         [~[[%give %kick ~[wire] ~]] this]
@@ -98,6 +105,9 @@
       =/  old=(unit room:t)  (~(get by rooms.s) rid)
       ?~  old  [~ this]
       =/  next=room:t  (after-depart:cor rid (depart:t u.old who) (waiting:cor rid u.old))
+      ?:  ?=(~ (present:t next))
+        =^  cards  s  (forget-room:cor rid)
+        [cards this]
       =.  s  s(rooms (~(put by rooms.s) rid next), leases (~(del by leases.s) [rid who]))
       [(welp (publish:cor rid %.y) ~[lobby-card:cor (alarm:cor rid next)]) this]
     ?.  ?=([%turn @ @ @ ~] wire)  [~ this]
@@ -123,6 +133,38 @@
   ++  on-fail  |=([term tang] [~ this])
 --
 |_  =bowl:gall
+++  forget-room
+  |=  rid=@t
+  ^-  (quip card:agent:gall state:t)
+  =/  paths=(set path)  (silt (turn ~(tap by sup.bowl) |=([duct who=ship p=path] p)))
+  =/  packet=json  (obj:w ~[['kind' s+'telephone-closed'] ['room' s+rid]])
+  =/  cards=(list card:agent:gall)
+    %-  zing
+    %+  turn  ~(tap in paths)
+    |=  p=path
+    ?.  ?=([?(%room %stream) @ @ ~] p)  ~
+    ?.  =(i.t.p rid)  ~
+    ~[[%give %fact ~[p] %json !>(packet)] [%give %kick ~[p] ~]]
+  =.  s
+    %=  s
+      rooms  (~(del by rooms.s) rid)
+      leases  (~(gas by *(map [@t @p] @da)) (skip ~(tap by leases.s) |=([key=[room=@t who=@p] at=@da] =(room.key rid))))
+      delivered  (silt (skip ~(tap in delivered.s) |=(key=receipt:d =(room.key rid))))
+      closing  (silt (skip ~(tap in closing.s) |=(key=[room=@t token=@ud] =(room.key rid))))
+      last  ?~(last.s ~ ?:(?&(=(host.u.last.s our.bowl) =(room.u.last.s rid)) ~ last.s))
+    ==
+  [(welp cards ~[lobby-card last-card]) s]
+++  prune
+  ^-  (quip card:agent:gall state:t)
+  =/  empty=(list @t)
+    %+  murn  ~(tap by rooms.s)
+    |=  [rid=@t r=room:t]
+    ?:(?=(~ (present:t r)) `rid ~)
+  =/  cards=(list card:agent:gall)  ~
+  |-
+  ?~  empty  [cards s]
+  =^  more  s  (forget-room i.empty)
+  $(empty t.empty, cards (welp cards more))
 ++  last-card
   ^-  card:agent:gall
   [%give %fact ~[/last] %json !>((obj:w ~[['kind' s+'telephone-last'] ['last' ?~(last.s ~ (obj:w ~[['host' s+(scot %p host.u.last.s)] ['room' s+room.u.last.s]]))]]))]
@@ -339,6 +381,7 @@
     [(snoc (publish rid %.n) (alarm rid r)) s]
   ?:  =(action 'leave')
     =.  r  (after-depart rid (depart:t r src.bowl) (waiting rid r))
+    ?:  ?=(~ (present:t r))  (forget-room rid)
     =.  s  s(rooms (~(put by rooms.s) rid r), leases (~(del by leases.s) [rid src.bowl]))
     [(welp (publish rid %.n) ~[lobby-card (alarm rid r)]) s]
   =/  host=?  =(owner.r src.bowl)
