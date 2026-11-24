@@ -38,10 +38,29 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
   function actionButton(text,action,p){const b=node('button','',text);b.type='button';b.disabled=busy(p);if(busy(p)){b.classList.add('friend-pulse');b.setAttribute('aria-busy','true');}b.onclick=()=>act(action,p);return b;}
   async function act(action,p){
     if(busy(peer(p.ship)))return;
-    const optimistic={...p,stage:'checking',mode:action==='accept'?'accept':'request',error:''};data.peers=data.peers.filter(v=>v.ship!==p.ship).concat(optimistic);render();
+    const optimistic={...p,stage:'checking',outgoing:action!=='deny',mode:action==='accept'?'accept':'request',error:''};data.peers=data.peers.filter(v=>v.ship!==p.ship).concat(optimistic);render();
     try{await perform(action,{ship:p.ship,peerName:p.name||p.ship,peerAvatar:p.avatar||null,...profile()});}
     catch(error){optimistic.stage='error';optimistic.error=error.message;render();notify(error.message);}
   }
+  const shipInput=$('friend-add-ship'),shipSubmit=$('friend-add-submit'),shipStatus=$('friend-add-status');
+  function enteredShip(){const value=shipInput.value.trim().toLowerCase();return value.startsWith('~')?value:'~'+value;}
+  function renderAddFriend(){
+    const p=peer(enteredShip()),working=busy(p);
+    shipSubmit.disabled=working||p?.stage==='pending'||p?.stage==='friend';
+    shipSubmit.classList.toggle('friend-pulse',working);shipSubmit.setAttribute('aria-busy',String(working));
+    shipSubmit.textContent=working?'Requesting friendship…':p?.stage==='friend'?'Friends':p?.stage==='pending'?'Friendship requested. Pending their approval':'Request friendship';
+    shipStatus.textContent=p?.error||'';
+  }
+  shipInput.addEventListener('input',()=>{shipInput.setCustomValidity('');renderAddFriend();});
+  $('friend-add-form').onsubmit=event=>{
+    event.preventDefault();const ship=enteredShip();
+    if(!/^~(?:[a-z]{3}|[a-z]{6}(?:-{1,2}[a-z]{6}){0,7})$/.test(ship)||ship.length>57){
+      shipInput.setCustomValidity('Enter an Urbit ID such as ~sampel-palnet.');shipInput.reportValidity();return;
+    }
+    if(ship===self){shipInput.setCustomValidity('Enter another player’s Urbit ID.');shipInput.reportValidity();return;}
+    const p=peer(ship);if(busy(p)||p?.stage==='pending'||p?.stage==='friend')return;
+    shipInput.value=ship;void act('request',p||{ship,name:ship});
+  };
   function renderProfile(){
     const b=$('request-friendship');b.hidden=!inspected||inspected.ship===self;if(b.hidden)return;
     const p=peer(inspected.ship);b.disabled=busy(p)||p?.stage==='pending'||p?.stage==='friend';
@@ -50,7 +69,7 @@ function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,in
     b.title=p?.error||'';b.onclick=()=>act('request',inspected);
   }
   function render(){
-    renderProfile();const pending=data.peers.filter(p=>p.incoming&&p.stage!=='friend'&&p.stage!=='denied');
+    renderProfile();renderAddFriend();const pending=data.peers.filter(p=>p.incoming&&p.stage!=='friend'&&p.stage!=='denied');
     for(const link of document.querySelectorAll('.pals-open'))link.parentElement.hidden=data.palsReady!==true;
     for(const note of document.querySelectorAll('.pals-install-note'))note.hidden=data.palsReady===true;
     for(const dot of document.querySelectorAll('.friend-dot'))dot.hidden=!pending.length;

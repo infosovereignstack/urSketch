@@ -52,7 +52,7 @@ const UrSketchArt=(()=>{
   return{paint,svg,escape,flood};
 })();
 /* Replayable drawing tools. The host stores commands; every viewer renders them. */
-function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,isShared=()=>false,canTargetUndo=()=>true,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:3,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
+function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,retryFailedDraw=()=>false,isShared=()=>false,canTargetUndo=()=>true,onSwitchChat=()=>{},getPrefs=()=>({rememberTools:true,defaultWidth:3,toolArrangement:'default'}),onArrangementChange=()=>{}}) {
   const ctx=canvas.getContext('2d'), board=document.createElement('canvas');
   board.width=1000;board.height=700;
   const base=board.getContext('2d',{willReadFrequently:true});
@@ -61,7 +61,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   function rememberTools(){if(restoring)return;try{if(toolPrefs.rememberTools)UrSketchStore.setItem(storageKey+'.tools',JSON.stringify({revision:toolPrefs.toolsRevision||0,selected,color,shadeOrigin,shadeStep,width:Number($('width').value),filled}));else UrSketchStore.removeItem(storageKey+'.tools');}catch{}}
   let shadeOrigin='#000000',shadeStep=0;
   let selected='pen', color='#000000', filled=true, gesture=null, space=false;
-  let pending=[],optimistic=new Map(),sending=null,sendingBatch=[],canonical=[],ownActions=null,hiddenActions=new Set(),undoQueue=Promise.resolve(),sequence=0,action=0,serverCount=0,serverLast='',serverToken=null;
+  let retryAt=0,retryWarning=false,pending=[],optimistic=new Map(),sending=null,sendingBatch=[],canonical=[],ownActions=null,hiddenActions=new Set(),undoQueue=Promise.resolve(),sequence=0,action=0,serverCount=0,serverLast='',serverToken=null;
   let zoom=1,panX=0,panY=0,surfaceDirty=true;
   const uid=crypto.randomUUID(), sizes=[1,2,3,4,5,6,7,8,16,32];
   const $=id=>document.getElementById(id);
@@ -133,7 +133,7 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   // Score/chat snapshots share this path; copy the board only when pixels changed.
   function render(lines,token,authors=undefined,mask=null){
     const nextMask=Array.isArray(mask)?mask.slice():null;if(JSON.stringify(nextMask)!==JSON.stringify(obscuredColors))surfaceDirty=true;obscuredColors=nextMask;
-    if(token!==serverToken){pending=[];optimistic.clear();hiddenActions.clear();sending=null;sendingBatch=[];undoQueue=Promise.resolve();gesture=null;serverToken=token;resetBase();setZoom(1);}
+    if(token!==serverToken){retryAt=0;retryWarning=false;pending=[];optimistic.clear();hiddenActions.clear();sending=null;sendingBatch=[];undoQueue=Promise.resolve();gesture=null;serverToken=token;resetBase();setZoom(1);}
     canonical=lines;ownActions=Array.isArray(authors)?new Set(authors):null;
     for(const l of lines)if(l.id&&optimistic.delete(l.id))surfaceDirty=true;
     const visible=lines.filter(l=>!hiddenActions.has(actionKey(l)));
@@ -167,9 +167,10 @@ function createDrawing({canvas, colors, canDraw, send, error, storageKey,onDraw,
   setInterval(()=>{if(gesture?.tool==='spray'&&canDraw())queue(command('spray',gesture.last,gesture.last));},80);
   function flush(){
     if(sending)return sending;if(!pending.length)return Promise.resolve();
-    if(!canDraw()){pending=[];optimistic.clear();repaint();return Promise.resolve();}
+    if(retryAt>Date.now())return new Promise(resolve=>setTimeout(resolve,retryAt-Date.now()));
+    if(!canDraw()){if(retryFailedDraw())return new Promise(resolve=>setTimeout(resolve,250));pending=[];optimistic.clear();repaint();return Promise.resolve();}
     const batch=pending.splice(0,80),batchToken=serverToken;sendingBatch=batch;
-    const request=send('draw',{lines:batch}).catch(e=>{if(serverToken===batchToken){pending=[];optimistic.clear();repaint();error(e);}}).finally(()=>{if(sending===request){sending=null;sendingBatch=[];}});
+    const request=send('draw',{lines:batch}).then(()=>{if(serverToken===batchToken){retryAt=0;retryWarning=false;}}).catch(e=>{if(serverToken===batchToken){if(retryFailedDraw()){const received=new Set(canonical.map(l=>l.id));pending=batch.filter(l=>!received.has(l.id)&&!hiddenActions.has(actionKey(l))).concat(pending);retryAt=Date.now()+1500;if(!retryWarning){retryWarning=true;error(e);}}else{pending=[];optimistic.clear();repaint();error(e);}}}).finally(()=>{if(sending===request){sending=null;sendingBatch=[];}});
     sending=request;return request;
   }
   async function flushAll(){while(pending.length||sending)await flush();}

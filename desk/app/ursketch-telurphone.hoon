@@ -189,7 +189,9 @@
   ?:  =(action 'heartbeat')
     =.  r  r(people (~(put by people.r) src.bowl (identity j)))
     =.  s  s(rooms (~(put by rooms.s) rid r), leases (~(put by leases.s) [rid src.bowl] (add now.bowl ~m2)))
-    [~[(lease-alarm rid src.bowl (add now.bowl ~m2))] s]
+    =/  d=draft:t  (~(gut by drafts.r) src.bowl empty-draft:t)
+    =/  stale=?  ?|(!=((optional-number:w j 'token' token.r) token.r) !=((optional-number:w j 'lineCount' (lent lines.d)) (lent lines.d)))
+    [(welp ~[(lease-alarm rid src.bowl (add now.bowl ~m2))] ?:(stale ~[(room-card /room/[rid]/[(scot %p src.bowl)] %.y)] ~)) s]
   ?:  =(action 'leave')
     =.  r  (depart:t r src.bowl)
     =.  s  s(rooms (~(put by rooms.s) rid r), leases (~(del by leases.s) [rid src.bowl]))
@@ -275,7 +277,7 @@
     ?:  !=(token.old token.r)
       [(welp (transition rid old r) (snoc (snoc (publish rid %.y) lobby-card) (alarm rid r))) s]
     ?:  =(action 'draw')
-      =/  update=json  (obj:w ~[['kind' s+'telephone-draw'] ['token' (numb:w token.r)] ['from' (numb:w before)] ['lines' a+(turn (slag before lines.d) pack:w)]])
+      =/  update=json  (obj:w ~[['kind' s+'telephone-draw'] ['revision' s+(scot %ud now.bowl)] ['token' (numb:w token.r)] ['from' (numb:w before)] ['lines' a+(turn (slag before lines.d) pack:w)]])
       [~[[%give %fact ~[/room/[rid]/[(scot %p src.bowl)]] %json !>(update)]] s]
     ?:  ?|(=(action 'undo') =(action 'redo') =(action 'text'))
       [~[(room-card /room/[rid]/[(scot %p src.bowl)] %.y)] s]

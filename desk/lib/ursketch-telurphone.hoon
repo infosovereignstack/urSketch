@@ -148,6 +148,7 @@
         ['token' (numb:w token.r)]
         ['deadline' (numb:w ?:(?=(%playing phase.r) (clock-ms deadline.r) 0))]
         ['hostNow' (numb:w (clock-ms now))]
+        ['revision' s+(scot %ud now)]
         ['duration' (numb:w (duration r))]
         ['capacity' (numb:w capacity.r)]
         ['writeSeconds' (numb:w writing.r)]

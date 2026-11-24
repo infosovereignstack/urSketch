@@ -1,0 +1,32 @@
+{
+  "status": "tested-unpublished",
+  "basedOnPublishedVersion": "0.45.0",
+  "nativeDesk": "ursketch-check",
+  "nativeTests": [
+    "ursketch-telurphone-probe",
+    "ursketch-telurphone-agent-probe",
+    "ursketch-telurphone-rules",
+    "ursketch-telurphone-actions"
+  ],
+  "browserTests": [
+    "telurphone.cjs",
+    "social-presence.cjs",
+    "modes-and-solo.cjs",
+    "unveil.cjs",
+    "drawing-resolution.cjs"
+  ],
+  "regressions": [
+    "Done awaiting old upload cannot submit next turn",
+    "New task unlocks while previous action is pending",
+    "Older snapshots and turns cannot overwrite newer work",
+    "Overlapping ink batches preserve unseen tail exactly once",
+    "Failed ink upload retries stable command IDs",
+    "Queued ink survives room subscription recovery",
+    "Status without a full task triggers private snapshot recovery",
+    "Native heartbeat repairs a missed token without retransmitting matching drafts",
+    "Direct Pals requests accept planet, moon and full comet IDs with pending/error state"
+  ],
+  "nativeNetworkCardsExecuted": false,
+  "browserShipTraffic": "mocked",
+  "liveMultiplayerRetestRequired": true
+}

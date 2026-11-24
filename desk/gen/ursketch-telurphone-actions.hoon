@@ -33,6 +33,12 @@
 =/  saved=state:t  !<(state:t on-save:active)
 =/  room=room:t  (~(got by rooms.saved) 'phone-test')
 ?>  ?&(?=(%playing phase.room) =(0 round.room) =(4 (lent players.room)))
+::  A player who missed a handoff receives a complete private task on heartbeat.
+::  Matching clients get only the lease renewal and ACK, without retransmitting art.
+=/  caught-up  (send active ~zod 'heartbeat' token.room ~[['lineCount' n+'0']])
+?>  =(2 (lent -.caught-up))
+=/  behind  (send active ~zod 'heartbeat' 0 ~[['lineCount' n+'0']])
+?>  =(3 (lent -.behind))
 =/  restored  (on-load:active on-save:active)
 =/  restored-agent=agent:gall  +.restored
 ?>  =(on-save:active on-save:restored-agent)

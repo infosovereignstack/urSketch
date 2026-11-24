@@ -82,3 +82,6 @@ body.playing[data-layout=classic] .chat .classic-scroll-shell{border-bottom:2px 
 @media(min-width:701px){.friend-row .friend-invite{grid-column:4}.friend-row .friend-dm{grid-column:5}}
 .studio-invite-dot{display:inline-block;width:6px;height:6px;margin-left:4px;border-radius:50%;background:#000}
 @media(max-width:700px){.friend-row{grid-template-columns:minmax(0,1fr) auto auto auto}.friend-row .friend-name{grid-column:1/-1}.friend-row .friend-invite{grid-column:3}.friend-row .friend-dm{grid-column:4}.friend-list-heading{grid-template-columns:1fr 1fr}}
+
+#friend-add-form{margin:12px 0 18px}#friend-add-form>label{display:block;margin-bottom:7px;font-size:12px}.friend-add-controls{display:flex;gap:8px;align-items:center}.friend-add-controls input{flex:1;min-width:0}.friend-add-controls button{min-width:210px;white-space:normal}#friend-add-status{margin:6px 0;font-size:12px}#friend-add-status:empty{display:none}
+@media(max-width:700px){.friend-add-controls{flex-wrap:wrap}.friend-add-controls input{flex-basis:100%}.friend-add-controls button{min-width:0;width:100%}}
