@@ -1,5 +1,5 @@
 {
-  "status": "tested-unpublished",
+  "status": "published",
   "basedOnPublishedVersion": "0.45.0",
   "nativeDesk": "ursketch-check",
   "nativeTests": [
@@ -28,5 +28,7 @@
   ],
   "nativeNetworkCardsExecuted": false,
   "browserShipTraffic": "mocked",
-  "liveMultiplayerRetestRequired": true
+  "liveMultiplayerRetestRequired": true,
+  "publishedVersion": "0.45.1",
+  "publisher": "~dister-dozzod-sarhut"
 }
