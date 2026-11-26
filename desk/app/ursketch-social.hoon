@@ -167,7 +167,12 @@
   =.  claim-at  ~
   =^  cards  state  arm
   =.  cards  ?:((~(has by wex.bowl) [/lobby our.bowl %ursketch]) cards (snoc cards [%pass /lobby %agent [our.bowl %ursketch] %watch /lobby]))
-  =.  cards  ?:((~(has by wex.bowl) [/slate coordinator %ursketch-social]) (snoc cards [%pass /slate %agent [coordinator %ursketch-social] %leave ~]) cards)
+  =.  cards
+    %+  welp  cards
+    %+  murn  ~(tap by wex.bowl)
+    |=  [[p=path who=ship app=term] acked=? remote=path]
+    ?.  ?&(=(app %ursketch-social) =(remote /slate))  ~
+    `[%pass p %agent [who app] %leave ~]
   [cards state]
 ++  work
   ^-  (quip card state-1)

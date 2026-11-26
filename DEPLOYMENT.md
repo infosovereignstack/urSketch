@@ -2,14 +2,37 @@
 
 - Publisher: `~dister-dozzod-sarhut`
 - Public game server: `~habryl-ragdus-dozzod-sarhut` — English US 1
-- Shared Global Chat: existing comet
+- Public Free Draw directory: `~dister-dozzod-sarhut`
+- Lounge chat and shared Gallery: `~sarhut`
+- Legacy Global Chat and comet update bridge: retired
 - Desk and Gall agent: `%ursketch`
-- Version: 0.46.2
+- Version: 0.47.0
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
 - Lobby / direct room route: `/apps/ursketch/play`
 - Source: `https://github.com/infosovereignstack/urSketch`
+
+## Discovery cutover — November 26, 2026
+
+0.47.0 moves public Free Draw discovery to the distribution moon and removes
+legacy Global Chat. The Lounge and Gallery remain on ~sarhut. There is no comet
+compatibility directory or chat bridge. The comet's `%ursketch` desk is privately
+readable; native `%cp` inspection verified empty root read/write whitelists. It
+still receives updates from the moon as a normal installed app. Native desk
+hashes matched after its ordinary update receipt. The comet was stopped before
+maintenance and returned to that state afterward; no pier/app data was removed.
+
+An installation still following the comet must change source:
+
+```hoon
+|install ~dister-dozzod-sarhut %ursketch
+```
+
+The comet's existing pier is `/Users/sovereignstack/Piers/comet` (outside Orraah's
+ship list). During maintenance it used HTTP 18080 and loopback 12323, distinct
+from the moon endpoints. Always verify ship identity; historical port mappings
+below do not describe the current setup. Its saved snapshot requires loom 33.
 
 ## Publication policy
 

@@ -14,7 +14,7 @@ with sync_playwright() as p:
         html=build['html'].replace('URSKETCH_SHIP_VALUE',json.dumps(ship))
         context.route('**/apps/ursketch/play**',lambda route:route.fulfill(content_type='text/html',body=html))
     else:
-        source=(ROOT/'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',build['assets']['images/pencil.svg']['url']).replace('URSKETCH_GLOBAL_CHAT_HOST',json.dumps(build['chat_host'])).replace('URSKETCH_CUE_URLS',json.dumps(build['cue_urls']))
+        source=(ROOT/'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',build['assets']['images/pencil.svg']['url']).replace('URSKETCH_DISCOVERY_HOST',json.dumps(build['discovery_host'])).replace('URSKETCH_CUE_URLS',json.dumps(build['cue_urls']))
         assert source in current and (ROOT/'web/social.css').read_text() in current
     def media(route):
         a=next(a for a in build['assets'].values() if route.request.url.endswith(a['url']))

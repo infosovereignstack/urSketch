@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.46.2 is published from `~dister-dozzod-sarhut`.
+urSketch 0.47.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -24,9 +24,10 @@ The published desk currently targets Zuse 408.
 
 Existing installations can change their update source by running the same
 `|install ~dister-dozzod-sarhut %ursketch` command. This updates the existing
-desk without uninstalling the app. The old comet is retained as a compatibility
-update bridge and continues hosting shared Global Chat. Public game servers
-are listed automatically; English US 1 runs on `~habryl-ragdus-dozzod-sarhut`.
+desk without uninstalling the app. The former comet update bridge is retired.
+Public Free Draw discovery also runs on `~dister-dozzod-sarhut`; the Lounge and
+Gallery remain on `~sarhut`. Public game servers are listed automatically;
+English US 1 runs on `~habryl-ragdus-dozzod-sarhut`.
 
 
 ## Install from source
@@ -242,28 +243,20 @@ The two filters are independent and saved on your ship. Point to a room name for
 for names and ship IDs. Click a room name to join. Recovery expands the matching room row.
 The invitation UI is disabled.
 
-## Previous Global Chat service
+## Discovery and Lounge chat
 
-Version 0.39.0 replaces the browser UI below with the native Groups Lounge
-channel. The former service remains available to older clients.
+Public Free Draw hosts advertise room metadata to `~dister-dozzod-sarhut`.
+`web/discovery-config.json` and `desk/lib/ursketch-social-config.hoon` must agree;
+the build checks this. Local canvases open independently of remote discovery.
+Multiple browser tabs share one native proxy subscription and receive cached
+metadata; failed browser discovery retries without concurrent duplicate requests.
+Friends Only metadata stays between friends and is not sent to the public directory.
 
-The room browser uses one shared native chat hosted on the shared-service comet,
-independently of the ship being searched. `web/chat-config.json` supplies that
-host at build time. Each browser connects through its own ship's authenticated
-Eyre channel; the existing native relay/proxy carries chat to the shared host.
-Room searching, player counts and room chat remain separate.
-
-The host stores the latest 100 messages, with the actual sender's Urbit ID,
-display name and timestamp. Message text is rendered as plain text, and sender
-names open the identity inspector. The host accepts up to 240 UTF-8 bytes per
-message and one message per sender per second. Failed sends retain the draft;
-unavailable/disconnected chat offers Retry and does not block room browsing.
-The service is public to ships using the app; chat readers are not added to
-the room-player total unless they are in a room.
-
-Agent state 5 adds chat history. Migration copies existing rooms, drawing data,
-profiles, proxy caches and presence leases from state 4; older migrations remain
-supported. The upgrade was verified with a room active on an isolated ship.
+The server-browser feed uses the Groups Lounge channel on `~sarhut`. The former
+Global Chat endpoint/action is removed in 0.47.0. Upgrade discards its old message
+history and closes old subscriptions. The legacy state slot remains empty solely
+so existing rooms, profiles, preferences and other saved data migrate safely.
+Older browsers must update and refresh; no comet compatibility service remains.
 
 ## Game sounds (0.12.0)
 
@@ -302,10 +295,8 @@ the artist to a black pen. Create-room and word-choice menus use Classic
 controls, and the room header uses the current urSketch wordmark. The browser
 favicon uses the blue app tile.
 
-Connecting after name selection automatically browses the shared-service comet
-(`~livbec_marzod` is its shorthand; the full ship ID remains in chat-config.json).
-Explicit host/invite URLs still override this default. Creating a room on your
-own ship remains available while browsing the publisher.
+The room browser lists configured public game servers. Public Free Draw
+discovery uses `~dister-dozzod-sarhut`. Creating a room uses your own ship.
 
 NewRound plays when the automatically assigned drawing turn begins. Close guesses never enter the public room log and only their
 sender receives the close feedback. Select Game or Chat by clicking its title,

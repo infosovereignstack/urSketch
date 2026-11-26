@@ -214,6 +214,15 @@
   ~[[%pass /archive-free/[rid]/[(scot %ud token.r)] %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'capture'] ['entry' entry]]))]]
 ++  init
   ^-  (quip card state-20)
+  ::  Legacy Global Chat is retired; its slot remains only for state decoding.
+  =.  global-chat  ~
+  =/  retired=(list card)
+    %+  murn  ~(tap by wex.bowl)
+    |=  [[p=path who=ship app=term] acked=? remote=path]
+    ?.  ?&(=(app %ursketch) =(remote /global-chat))  ~
+    `[%pass p %agent [who app] %leave ~]
+  =.  retired  (snoc retired [%give %kick ~[/global-chat] ~])
+  =.  proxies  (~(gas by *(map path json)) (skip ~(tap by proxies) |=([p=path j=json] ?=([%proxy @ %global-chat ~] p))))
   =.  rooms  (provision:ursketch-servers rooms our.bowl)
   =.  rooms
     (~(gas by *(map @t room)) (turn ~(tap by rooms) |=([rid=@t r=room] [rid ?:((configured:ursketch-servers our.bowl rid) (idle:ursketch-servers r) r)])))
@@ -252,7 +261,7 @@
     ?.  ?=([%proxy @ %stream @ @ ~] p)  ~
     `[%pass /archive-authorize %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'authorize'] ['host' s+i.t.p] ['room' s+i.t.t.t.p]]))]
   :_  state
-  (welp authorizations (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns (welp (preload-cards *(map @t room)) presence)))))
+  (welp (welp retired authorizations) (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns (welp (preload-cards *(map @t room)) presence)))))
 ++  poke
   |=  [=mark =vase]
   ^-  (quip card state-20)
@@ -296,6 +305,7 @@
       ?>  ?=(%o -.j)
       =/  target=@p  (slav %p (text j 'host'))
       =/  act=@t  (text j 'action')
+      ?>  !=(act 'global-chat')
       ?>  ?|(!=(act 'create') ?&(=(src.bowl our.bowl) =(target our.bowl)))
       ?:  !=(target our.bowl)
         ?>  =(src.bowl our.bowl)
@@ -326,15 +336,6 @@
         =/  selected=avatar  [(text a 'body') (text a 'face') (text a 'hat')]
         ?>  ?&((valid-part body.selected) (valid-part face.selected) (valid-part hat.selected))
         (~(put by avatars) src.bowl selected)
-      ?:  =(act 'global-chat')
-        =/  body=@t  (text j 'text')
-        ?>  ?&((gth (met 3 body) 0) (lte (met 3 body) 240))
-        ?>  (levy (trip body) |=(c=@tD ?|(?&((gte c 32) (lte c 126)) (gte c 128))))
-        ?>  !(lien global-chat |=(m=global-message ?&(=(who.m src.bowl) (gth (add at.m ~s1) now.bowl))))
-        =/  messages=(list global-message)
-          [[src.bowl (player-name src.bowl) body now.bowl] global-chat]
-        =.  global-chat  (scag 100 messages)
-        [~[global-chat-card] state]
       ?:  =(act 'profile')
         ?>  =(src.bowl our.bowl)
         =/  changed=(list [@t room])
@@ -584,6 +585,7 @@
   ?:  ?=([%http-response *] path)  [~ state]
   ?:  ?=([%proxy @ *] path)
     ?>  =(src.bowl our.bowl)
+    ?>  !=(t.t.path /global-chat)
     =/  target=@p  (slav %p i.t.path)
     ?>  !=(target our.bowl)
     =/  cached=(unit json)  (~(get by proxies) path)
@@ -602,7 +604,6 @@
   ?:  =(path /relay)
     ?>  =(src.bowl our.bowl)
     [~ state]
-  ?:  =(path /global-chat)  [~[global-chat-card] state]
   ?:  =(path /lobby)  [~[lobby-card] state]
   ?:  ?=([%stream @ @ ~] path)
     =/  rid=@t  i.t.path
@@ -895,13 +896,6 @@
   =/  found=(unit report:fb)  (~(get by reports) [who nonce])
   =/  status=@t  ?~(found 'preparing' (scot %tas stage.u.found))
   [%give %fact ~[/word-feedback/[nonce]/[(scot %p who)]] %json !>((obj ~[['kind' s+'word-feedback'] ['nonce' s+nonce] ['host' s+(scot %p our.bowl)] ['status' s+status] ['error' s+?~(found '' error.u.found)]]))]
-++  global-chat-card
-  ^-  card
-  =/  items=(list json)
-    %+  turn  (flop global-chat)
-    |=  m=global-message
-    (obj ~[['id' s+(cat 3 (scot %p who.m) (scot %da at.m))] ['ship' s+(scot %p who.m)] ['name' s+label.m] ['text' s+text.m] ['at' s+(scot %da at.m)]])
-  [%give %fact ~[/global-chat] %json !>((obj ~[['kind' s+'global-chat'] ['messages' a+items]]))]
 ++  lobby-card
   ^-  card
   =/  items=(list json)

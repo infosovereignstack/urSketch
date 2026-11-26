@@ -1,5 +1,5 @@
 ::  Shared discovery and the canonical Pals distributor.
 |%
-++  coordinator  ~livbec-pitsyd-botryp-hoshec--faltec-lavtel-firrup-marzod
+++  coordinator  ~dister-dozzod-sarhut
 ++  pals-source  ~paldev
 --

@@ -75,10 +75,11 @@ html = html.replace('/* URSKETCH_SOCIAL */', (ROOT/'web/social.js').read_text())
 html = html.replace('/* URSKETCH_ADMIN */', (ROOT/'web/admin.js').read_text())
 html = html.replace('/* URSKETCH_FINALE */', (ROOT/'web/finale.js').read_text())
 html = html.replace('/* URSKETCH_AUDIO */', (ROOT/'web/audio.js').read_text())
-chat_host=json.loads((ROOT/'web/chat-config.json').read_text())['host']
-if not re.fullmatch(r'~[a-z-]+',chat_host): raise ValueError('Invalid Global Chat host')
+discovery_host=json.loads((ROOT/'web/discovery-config.json').read_text())['host']
+if not re.fullmatch(r'~[a-z-]+',discovery_host): raise ValueError('Invalid discovery coordinator')
 html=html.replace('/* URSKETCH_SOLO */',(ROOT/'web/solo.js').read_text())
-html = html.replace('/* URSKETCH_JS */', (ROOT / 'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',assets['images/pencil.svg']['url']).replace('URSKETCH_GLOBAL_CHAT_HOST', json.dumps(chat_host)).replace('URSKETCH_SERVER_CATALOG',json.dumps(servers,separators=(',',':'))).replace('URSKETCH_CUE_URLS', json.dumps(cue_urls)))
+assert ('++  coordinator  '+discovery_host) in (ROOT/'desk/lib/ursketch-social-config.hoon').read_text(), 'Discovery coordinator mismatch'
+html = html.replace('/* URSKETCH_JS */', (ROOT / 'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',assets['images/pencil.svg']['url']).replace('URSKETCH_DISCOVERY_HOST', json.dumps(discovery_host)).replace('URSKETCH_SERVER_CATALOG',json.dumps(servers,separators=(',',':'))).replace('URSKETCH_CUE_URLS', json.dumps(cue_urls)))
 html=html.replace('/* URSKETCH_STORE */',(ROOT/'web/ship-store.js').read_text())
 before, after = html.split('URSKETCH_SHIP_VALUE', 1)
 intro = (ROOT/'web/intro.html').read_text().replace('URSKETCH_FAVICON_URL', FAVICON_URL)

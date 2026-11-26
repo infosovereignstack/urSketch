@@ -17,7 +17,7 @@ with sync_playwright() as p:
  b=p.chromium.launch();pages=[];errors=[]
  for ship,http,lens in [('~zod',18080,12322),('~nec',18081,12323)]:
   c=b.new_context(viewport={'width':1280,'height':720});code=re.search(r'[a-z]{6}(?:-[a-z]{6}){3}',dojo(lens,'+code')).group();assert c.request.post(f'http://127.0.0.1:{http}/~/login',form={'password':code}).ok;code=None
-  html=build['html'].replace('URSKETCH_SHIP_VALUE',json.dumps(ship)).replace(json.loads((ROOT/'web/chat-config.json').read_text())['host'],'~zod')
+  html=build['html'].replace('URSKETCH_SHIP_VALUE',json.dumps(ship)).replace(json.loads((ROOT/'web/discovery-config.json').read_text())['host'],'~zod')
   c.route('**/apps/ursketch/play',lambda route,request,html=html:route.fulfill(content_type='text/html',body=html))
   def media(route):
    a=next(a for a in build['assets'].values() if route.request.url.endswith(a['url']));route.fulfill(content_type=a['mime'],body=a['data'])

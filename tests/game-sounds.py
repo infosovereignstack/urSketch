@@ -21,12 +21,12 @@ with sync_playwright() as p:
   code=re.search(r'[a-z]{6}(?:-[a-z]{6}){3}',dojo(lenses[ship],'+code')).group()
   assert context.request.post(origin+'/~/login',form={'password':code}).ok
   if preview:
-   body=preview.replace('URSKETCH_SHIP_VALUE',json.dumps(ship)).replace(json.loads((ROOT/'web/chat-config.json').read_text())['host'],'~zod')
+   body=preview.replace('URSKETCH_SHIP_VALUE',json.dumps(ship)).replace(json.loads((ROOT/'web/discovery-config.json').read_text())['host'],'~zod')
    for path in ['play','connect']:context.route('**/apps/ursketch/'+path+'**',lambda route,request,body=body:route.fulfill(status=200,content_type='text/html',body=body))
   page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
   page.add_init_script("window.heard=[];window.addEventListener('ursketch:sound',e=>heard.push(e.detail));")
   page.goto(origin+'/apps/ursketch/play');expect(page.locator('#host-search')).to_be_enabled(timeout=30000)
-  assert page.evaluate('GLOBAL_CHAT_HOST')=='~zod'
+  assert page.evaluate('DISCOVERY_HOST')=='~zod'
   page.locator('#browser-settings').click();page.locator('#settings-reset').click();page.locator('#settings-close').click()
   page.wait_for_function('gameAudio.loaded.length===9',timeout=30000)
   assert page.evaluate("gameAudio.context.state==='running' && gameAudio.master.gain.value>.69")

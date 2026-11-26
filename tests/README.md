@@ -738,3 +738,20 @@ Telurphone checks:
   real character assets and a mobile roster overlay. Ship traffic is mocked.
 - `modes-and-solo.cjs`: complete built client, telephone creation on the local
   ship, minimum-player Start gating, leaving and switching to the existing modes.
+
+## Discovery migration (0.47.0)
+
+`free-draw-sharing.cjs` also tests directory failure/retry, one pending
+subscription across concurrent startup, and late-response fencing after
+reconnect. `modes-and-solo.cjs` covers the built client and local Free Draw;
+`lounge-chat.cjs` covers the retained Groups bridge. All use browser fixtures.
+
+On the isolated `%ursketch-check` desk, `ursketch-studio-rules` exercises
+state migration, metadata caching, pending-watch reuse, subscriber lifetime,
+negative acknowledgments and old-coordinator cleanup.
+`ursketch-retired-chat-rules` checks retired endpoint rejection and saved-data
+preservation. `ursketch-social-retirement-rules` checks stale shared-room
+watch removal. Returned cards are inspected, never executed.
+
+The obsolete `global-chat.py` suite is removed; Lounge chat is a separate
+Groups channel, and the old service is deliberately unavailable.

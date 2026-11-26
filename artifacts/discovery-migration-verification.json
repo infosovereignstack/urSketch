@@ -1,0 +1,28 @@
+{
+  "version": "0.47.0",
+  "status": "published",
+  "coordinator": "~dister-dozzod-sarhut",
+  "legacyChatRemoved": true,
+  "legacySchemaSlot": "empty, retained for existing saved-state decoding",
+  "cometDeskPublicRead": false,
+  "cometPermissionsVerified": true,
+  "nativeTests": [
+    "ursketch-studio-rules",
+    "ursketch-retired-chat-rules",
+    "ursketch-social-retirement-rules"
+  ],
+  "browserTests": [
+    "free-draw-sharing.cjs",
+    "modes-and-solo.cjs",
+    "lounge-chat.cjs"
+  ],
+  "liveTestRoomsOrPostsCreated": false,
+  "publisher": "~dister-dozzod-sarhut",
+  "nativeStudioTest": "ursketch-studio-rules",
+  "cometUpdatedNormally": true,
+  "cometDeskHashSuffix": "l7v59",
+  "publisherDeskHashSuffix": "l7v59",
+  "liveVerification": "artifacts/release-0470-verification.json",
+  "cometReceivedUpdateNormally": true,
+  "cometReturnedToStoppedState": true
+}

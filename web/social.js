@@ -20,7 +20,7 @@ async function openGroupsLounge(join){
   if(tab.closed)throw new Error('The Groups tab was closed. Open the Lounge again.');
   tab.location.replace(URSKETCH_LOUNGE_ROUTE);return tab;
 }
-function createSocial({self,coordinator,perform,subscribe,unsubscribe,profile,inspect,notify,join,onFriendsChange=()=>{},studio=()=>null,currentRoom=()=>null,joinLounge=async()=>{throw new Error('Lounge joining is unavailable.');}}){
+function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify,join,onFriendsChange=()=>{},studio=()=>null,currentRoom=()=>null,joinLounge=async()=>{throw new Error('Lounge joining is unavailable.');}}){
   const $=id=>document.getElementById(id);
   let data={peers:[]},sub=null,opening=null,inspected=null,signature='',presenceAt=0,presenceKey='';
   const busy=p=>['checking','installing','pals','delivering','confirming'].includes(p?.stage);

@@ -11,7 +11,7 @@ with sync_playwright() as p:
  def client(ship,port,lens,legacy=False,reset=False):
   c=b.new_context(viewport={'width':1280,'height':720});origin=f'http://127.0.0.1:{port}';code=re.search(r'[a-z]{6}(?:-[a-z]{6}){3}',dojo(lens,'+code')).group();assert c.request.post(origin+'/~/login',form={'password':code}).ok;code=None
   if reset:assert c.request.post(origin+'/apps/ursketch/profile',headers={'X-UrSketch-Preferences':'1'},data={'name':'Host Before' if ship=='~zod' else 'Guest Before'}).ok
-  html=build['html'].replace('URSKETCH_SHIP_VALUE',json.dumps(ship)).replace(json.loads((ROOT/'web/chat-config.json').read_text())['host'],'~zod')
+  html=build['html'].replace('URSKETCH_SHIP_VALUE',json.dumps(ship)).replace(json.loads((ROOT/'web/discovery-config.json').read_text())['host'],'~zod')
   for path in ['play','connect']:c.route('**/apps/ursketch/'+path+'**',lambda r:r.fulfill(content_type='text/html',body=html))
   def media(r):
    asset=next(a for a in build['assets'].values() if r.request.url.endswith(a['url']));r.fulfill(content_type=asset['mime'],body=asset['data'])

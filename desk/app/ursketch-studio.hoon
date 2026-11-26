@@ -9,13 +9,27 @@
   +*  this  .
       cor  ~(. +> bowl)
   ++  on-init
-    [(welp ?:((gth until.s now.bowl) ~[expiry-card:cor] ~) ?:(=(our.bowl coordinator) ~[directory-timer:cor] ~)) this]
+    ::  Close legacy directory subscriptions instead of keeping a comet bridge.
+    =/  retired=(list card:agent:gall)
+      %-  zing
+      %+  turn  ~(tap by wex.bowl)
+      |=  [[p=path who=ship app=term] acked=? remote=path]
+      ^-  (list card:agent:gall)
+      ?.  ?&(=(app %ursketch-studio) =(remote /directory) !=(who coordinator))  ~
+      ~[[%pass p %agent [who app] %leave ~] [%give %kick ~[p] ~]]
+    =.  s  s(proxies (~(gas by *(map path json)) (skip ~(tap by proxies.s) |=([p=path j=json] ?&(?=([%proxy @ %directory ~] p) !=((slav %p i.t.p) coordinator))))))
+    =/  timers=(list card:agent:gall)  (welp ?:((gth until.s now.bowl) ~[expiry-card:cor advertise:cor] ~) ?:(=(our.bowl coordinator) ~[directory-timer:cor] ~))
+    [(welp retired timers) this]
   ++  on-save  !>(s)
   ++  on-load
     |=  old=vase
     =/  current=(unit state:st)  (mole |.(!<(state:st old)))
     =.  s
       ?^  current  u.current
+      =/  prior=(unit prior-state:st)  (mole |.(!<(prior-state:st old)))
+      ?^  prior
+        =/  v=prior-state:st  u.prior
+        [%2 lines.v prompt.v revision.v recent.v access.v session.v until.v active.v members.v invited.v authors.v incoming.v directory.v ~]
       =/  previous=old-state:st  !<(old-state:st old)
       =/  base=state:st  empty:st
       base(lines lines.previous, prompt prompt.previous, revision revision.previous, recent recent.previous)
@@ -33,7 +47,12 @@
     |=  =path
     ?:  ?=([%proxy @ *] path)
       ?>  =(src.bowl our.bowl)
-      [~[[%pass path %agent [(slav %p i.t.path) %ursketch-studio] %watch t.t.path]] this]
+      =/  target=@p  (slav %p i.t.path)
+      ?>  ?|(!=(t.t.path /directory) =(target coordinator))
+      =/  cached=(unit json)  (~(get by proxies.s) path)
+      =/  cards=(list card:agent:gall)  ?~(cached ~ ~[[%give %fact ~[path] %json !>(u.cached)]])
+      ?:  (~(has by wex.bowl) [path target %ursketch-studio])  [cards this]
+      [(snoc cards [%pass path %agent [target %ursketch-studio] %watch t.t.path]) this]
     ?:  ?=([%listing @ ~] path)
       ?>  =((slav %p i.t.path) src.bowl)
       ?>  ?|(=(src.bowl our.bowl) (friend:cor src.bowl))
@@ -54,6 +73,8 @@
     |=  =path
     ?.  ?=([%proxy @ *] path)  [~ this]
     ?:  (lien ~(tap by sup.bowl) |=([duct who=ship p=(list @ta)] =(p path)))  [~ this]
+    =.  s  s(proxies (~(del by proxies.s) path))
+    ?.  (~(has by wex.bowl) [path (slav %p i.t.path) %ursketch-studio])  [~ this]
     [~[[%pass path %agent [(slav %p i.t.path) %ursketch-studio] %leave ~]] this]
   ++  on-peek  |=(path ~)
   ++  on-agent
@@ -63,9 +84,17 @@
       [~[[%give %fact ~[/events] %json !>((obj:cor ~[['kind' s+'studio-ack'] ['request' s+i.t.wire] ['ok' b+?=(~ p.sign)]]))]] this]
     ?.  ?=([%proxy @ *] wire)  [~ this]
     ?+  -.sign  [~ this]
-      %fact  [~[[%give %fact ~[wire] %json !>(!<(json q.cage.sign))]] this]
-      %kick  [~[[%give %kick ~[wire] ~]] this]
-      %watch-ack  ?~(p.sign [~ this] [~[[%give %kick ~[wire] ~]] this])
+      %fact
+        =/  packet=json  !<(json q.cage.sign)
+        =.  s  s(proxies (~(put by proxies.s) wire packet))
+        [~[[%give %fact ~[wire] %json !>(packet)]] this]
+      %kick
+        =.  s  s(proxies (~(del by proxies.s) wire))
+        [~[[%give %kick ~[wire] ~]] this]
+      %watch-ack
+        ?~  p.sign  [~ this]
+        =.  s  s(proxies (~(del by proxies.s) wire))
+        [~[[%give %kick ~[wire] ~]] this]
     ==
   ++  on-arvo
     |=  [=wire =sign-arvo]

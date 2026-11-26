@@ -2,11 +2,12 @@
 |%
 +$  peer  [name=@t avatar=json active=? seen=@da joined=@da]
 +$  old-state  [%0 lines=(list line) prompt=@t revision=@ud recent=(list @t)]
-+$  state  [%1 lines=(list line) prompt=@t revision=@ud recent=(list @t) access=@t session=@ud until=@da active=? members=(map @p peer) invited=(set @p) authors=(map @t @p) incoming=(map @p json) directory=(map @p json)]
++$  prior-state  [%1 lines=(list line) prompt=@t revision=@ud recent=(list @t) access=@t session=@ud until=@da active=? members=(map @p peer) invited=(set @p) authors=(map @t @p) incoming=(map @p json) directory=(map @p json)]
++$  state  [%2 lines=(list line) prompt=@t revision=@ud recent=(list @t) access=@t session=@ud until=@da active=? members=(map @p peer) invited=(set @p) authors=(map @t @p) incoming=(map @p json) directory=(map @p json) proxies=(map path json)]
 +$  pals-records  [outgoing=(map @p (set @ta)) incoming=(set @p) receipts=(map @p ?)]
 ++  empty
   ^-  state
-  [%1 ~ '' 0 ~ 'private' 1 ~2000.1.1 %.n ~ ~ ~ ~ ~]
+  [%2 ~ '' 0 ~ 'private' 1 ~2000.1.1 %.n ~ ~ ~ ~ ~ ~]
 ++  expired
   |=  [s=state now=@da]
   ^-  ?

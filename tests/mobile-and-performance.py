@@ -12,7 +12,7 @@ with sync_playwright() as p:
  browser=p.chromium.launch();errors=[];measurements={}
  for mobile in [False,True]:
   context=browser.new_context(**(p.devices['Pixel 7'] if mobile else {'viewport':{'width':1280,'height':720}}));assert context.request.post(ORIGIN+'/~/login',form={'password':code}).ok
-  html=render['html'].replace('URSKETCH_SHIP_VALUE',json.dumps(ship)).replace(json.loads((ROOT/'web/chat-config.json').read_text())['host'],ship)
+  html=render['html'].replace('URSKETCH_SHIP_VALUE',json.dumps(ship)).replace(json.loads((ROOT/'web/discovery-config.json').read_text())['host'],ship)
   if os.environ.get('URSKETCH_INSTALLED')!='1':context.route('**/apps/ursketch/play',lambda route:route.fulfill(status=200,content_type='text/html',body=html))
   def media(route):
    a=next(a for a in render['assets'].values() if route.request.url.endswith(a['url']));route.fulfill(status=200,content_type=a['mime'],body=a['data'])

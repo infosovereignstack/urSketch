@@ -11,4 +11,28 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.evaluate(()=>{ackBlocked=true;window.done=false;window.work=studio.send('draw',{lines:[]}).then(()=>done=true);});await page.waitForTimeout(40);assert.equal(await page.evaluate(()=>done),false);await page.evaluate(()=>{const command=calls.at(-1);emit('~zod','/events',{kind:'studio-ack',request:command.request,ok:true});});await page.waitForFunction(()=>done);
  await page.evaluate(async()=>{ackBlocked=false;ackDenied=true;window.rejection='';try{await studio.send('draw',{lines:[]});}catch(e){rejection=e.message;}});assert((await page.evaluate(()=>rejection)).includes('did not allow'));
  await page.locator('#friends-open').click();assert(!await page.locator('.friend-invite').isVisible(),'Only the canvas owner can invite');await page.evaluate(()=>chatFeed({kind:'friends',palsReady:true,peers:[{ship:'~bud',name:'Other Friend',stage:'friend',tags:['urSketch'],presence:{title:'Free Draw',host:'~wet',room:'free-draw-private-7',expires:Date.now()+120000}}]}));assert(!await page.locator('.friend-join').isVisible(),'Private canvas never gets an uninvited friend join shortcut');
- assert.deepEqual(errors,[]);await browser.close();console.log('PASS: Invite left of DM, notification inbox, guest join/status, owner-only visibility, local relay vs remote acceptance, rejection handling and private join suppression; all delivery mocked');})().catch(e=>{console.error(e);process.exit(1);});
+ // A failed directory retries once; concurrent startup shares the same pending watch.
+ await page.evaluate(async()=>{
+  window.discoveryCalls=[];window.discoveryTimers=[];window.releaseDirectory=null;window.rejectDirectory=null;window.discoveryCallback=null;window.discoveryUnsub=[];window.discoveryRooms=[];window.discoveryFail=false;
+  window.savedTimeout=window.setTimeout;window.savedClear=window.clearTimeout;
+  window.setTimeout=(fn,ms)=>{if(ms===30000||ms===10000){const t={fn,ms};discoveryTimers.push(t);return t;}return savedTimeout(fn,ms);};
+  window.clearTimeout=id=>{if(typeof id==='object')discoveryTimers=discoveryTimers.filter(t=>t!==id);else savedClear(id);};
+  window.discovery=createSoloStudio({self:'~zod',coordinator:'~dister-dozzod-sarhut',subscribe:async(path,cb,host)=>{if(path!=='/directory')return path;discoveryCalls.push({path,host});discoveryCallback=cb;return new Promise((resolve,reject)=>{releaseDirectory=()=>resolve(42);rejectDirectory=()=>reject(Error('offline'));});},unsubscribe:async id=>discoveryUnsub.push(id),perform:async()=>{},archive:async()=>{},profile:()=>({}),drawing:()=>({}),audio:()=>null,notify(){},fit(){},onLeave(){},onPresence(){},onDirectory:rooms=>discoveryRooms=rooms});
+  await Promise.all([discovery.start(),discovery.start()]);
+ });
+ assert.equal(await page.evaluate(()=>discoveryCalls.length),1);
+ assert.equal(await page.evaluate(()=>discoveryCalls[0].host),'~dister-dozzod-sarhut');
+ await page.evaluate(()=>rejectDirectory());await page.waitForTimeout(10);assert.equal(await page.evaluate(()=>discoveryTimers.length),1);
+ await page.evaluate(()=>discoveryTimers.shift().fn());await page.waitForTimeout(10);assert.equal(await page.evaluate(()=>discoveryCalls.length),2);
+ await page.evaluate(async()=>{discoveryCallback({kind:'studio-directory',rooms:[{host:'~nec',title:'Public drawing',expires:Date.now()+60000}]});releaseDirectory();await Promise.resolve();await discovery.start();});
+ assert.equal(await page.evaluate(()=>discovery.rooms.length),1);assert.equal(await page.evaluate(()=>discoveryCalls.length),2);
+ await page.evaluate(()=>{discovery.subscriptionLost(42);});assert.equal(await page.evaluate(()=>discovery.rooms.length),0);
+ await page.evaluate(()=>discoveryTimers.shift().fn());await page.waitForTimeout(10);assert.equal(await page.evaluate(()=>discoveryCalls.length),3);
+ // A watch completing after a reconnect is unsubscribed and cannot replace the new one.
+ await page.evaluate(async()=>{window.staleRelease=releaseDirectory;window.staleCallback=discoveryCallback;await discovery.reconnect();});
+ assert.equal(await page.evaluate(()=>discoveryCalls.length),4);
+ await page.evaluate(()=>{staleCallback({kind:'studio-directory',rooms:[{host:'~bud',title:'stale'}]});staleRelease();});await page.waitForTimeout(10);
+ assert.equal(await page.evaluate(()=>discovery.rooms.length),0);assert(await page.evaluate(()=>discoveryUnsub.includes(42)));
+ await page.evaluate(()=>{discoveryCallback({kind:'studio-directory',rooms:[{host:'~nec',title:'current',expires:Date.now()+60000}]});releaseDirectory();window.setTimeout=savedTimeout;window.clearTimeout=savedClear;});
+ assert.equal(await page.evaluate(()=>discovery.rooms[0].title),'current');
+ assert.deepEqual(errors,[]);await browser.close();console.log('PASS: Invite left of DM, notification inbox, guest join/status, owner-only visibility, local relay vs remote acceptance, rejection handling and private join suppression; directory retry, single pending watch and stale-generation fencing; all delivery mocked');})().catch(e=>{console.error(e);process.exit(1);});

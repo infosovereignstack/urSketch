@@ -127,5 +127,54 @@
   ?>  ?=(~ (~(got by p.private-packet) 'room'))
   =/  unknown=agent:gall  ~(. +.friends-owner bowl(src ~nec))
   ?>  ?=(~ (mole |.((on-watch:unknown /listing/~zod))))
+  ::  Upgrade preserves own artwork/invitations while initializing proxy cache.
+  =/  v=state:st  !<(state:st on-save:artist)
+  =/  prior=prior-state:st  [%1 lines.v prompt.v revision.v recent.v access.v session.v until.v active.v members.v invited.v authors.v incoming.v directory.v]
+  =/  upgraded  (on-load:artist !>(prior))
+  =/  next=state:st  !<(state:st on-save:+.upgraded)
+  ?>  ?&(=(lines.v lines.next) =(session.v session.next) =(members.v members.next) ?=(~ proxies.next))
+  ::  First proxy watch subscribes; a pending remote watch is reused, not duplicated.
+  =/  proxy=path  /proxy/[(scot %p coordinator:cfg)]/directory
+  =/  first-watch  (on-watch:initial proxy)
+  ?>  =(1 (lent -.first-watch))
+  =/  watching=bowl:gall  bowl(wex (~(put by wex.bowl) [proxy coordinator:cfg %ursketch-studio] [%.n /directory]))
+  =/  pending=agent:gall  ~(. initial watching)
+  =/  duplicate  (on-watch:pending proxy)
+  ?>  ?=(~ -.duplicate)
+  ::  Second browser gets a cached snapshot even when the remote watch exists.
+  =/  directory-json=json  (need (de:json:html '{"kind":"studio-directory","rooms":[]}'))
+  =/  delivered  (on-agent:pending proxy [%fact [%json !>(directory-json)]])
+  =/  cached=agent:gall  ~(. +.delivered watching)
+  =/  cached-watch  (on-watch:cached proxy)
+  ?>  =(1 (lent -.cached-watch))
+  ?>  ?=([%give %fact *] (head -.cached-watch))
+  ::  Keep the shared outgoing watch while another browser remains subscribed.
+  =/  with-subscriber=bowl:gall  watching(sup (~(put by sup.watching) *duct [~zod proxy]))
+  =/  still-watched=agent:gall  ~(. cached with-subscriber)
+  =/  one-left  (on-leave:still-watched proxy)
+  ?>  ?=(~ -.one-left)
+  =/  last-left  (on-leave:cached proxy)
+  ?>  =(1 (lent -.last-left))
+  ?>  ?=([%pass *] (head -.last-left))
+  =/  nack  (on-agent:cached proxy [%watch-ack `~])
+  =/  nack-state=state:st  !<(state:st on-save:+.nack)
+  ?>  ?=(~ proxies.nack-state)
+  =/  disconnected  (on-agent:cached proxy [%kick ~])
+  =/  cleared-cache=state:st  !<(state:st on-save:+.disconnected)
+  ?>  ?=(~ proxies.cleared-cache)
+  ::  Reject legacy directory destinations and abandon pending old watches on upgrade.
+  =/  old-host=@p  ~livbec-pitsyd-botryp-hoshec--faltec-lavtel-firrup-marzod
+  =/  old-proxy=path  /proxy/[(scot %p old-host)]/directory
+  ?>  !=(coordinator:cfg old-host)
+  ?>  ?=(~ (mole |.((on-watch:initial old-proxy))))
+  =/  old-bowl=bowl:gall  bowl(wex (~(put by wex.bowl) [old-proxy old-host %ursketch-studio] [%.n /directory]))
+  =/  retiring=agent:gall  ~(. initial old-bowl)
+  =/  retirement  on-init:retiring
+  ?>  =(2 (lent -.retirement))
+  ?>  (lien -.retirement |=(c=card:agent:gall ?=([%pass * %agent * %leave ~] c)))
+  ?>  (lien -.retirement |=(c=card:agent:gall ?=([%give %kick *] c)))
+  ::  An active public session advertises to the new coordinator on upgrade.
+  =/  refreshed  (on-load:+.public-change on-save:+.public-change)
+  ?>  (lien -.refreshed |=(c=card:agent:gall ?=([%pass [%advertise ~] %agent *] c)))
   'PASS: private access, invitations, guest drawing, author-only undo, duplicate retry, non-destructive prompts, restored vectors, session revocation, expiry, migration and friendship policy; no external cards executed'
 [%noun result]

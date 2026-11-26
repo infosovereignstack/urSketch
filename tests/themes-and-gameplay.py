@@ -21,14 +21,14 @@ with sync_playwright() as p:
  for context,ship,origin in zip(contexts,['~zod','~nec'],['http://127.0.0.1:18080','http://127.0.0.1:18081']):
   code=re.search(r'[a-z]{6}(?:-[a-z]{6}){3}',dojo(lenses[ship],'+code')).group();assert context.request.post(origin+'/~/login',form={'password':code}).ok
   if preview:
-   body=preview.replace('URSKETCH_SHIP_VALUE',json.dumps(ship)).replace(json.loads((ROOT/'web/chat-config.json').read_text())['host'],'~zod')
+   body=preview.replace('URSKETCH_SHIP_VALUE',json.dumps(ship)).replace(json.loads((ROOT/'web/discovery-config.json').read_text())['host'],'~zod')
    for path in ['play','connect']:context.route('**/apps/ursketch/'+path+'**',lambda route,request,body=body:route.fulfill(status=200,content_type='text/html',body=body))
   page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.goto(origin+'/apps/ursketch/connect')
   # Old saved Default is migrated; Classic is also the fresh default.
   page.evaluate("localStorage.setItem('ursketch.settings.v1',JSON.stringify({theme:'default'}))");page.reload();assert page.evaluate("preferences.values.theme==='classic'")
   assert page.locator('#theme-select option[value=default]').count()==0
   page.locator('#connect-submit').click();page.wait_for_url('**/apps/ursketch/play');expect(page.locator('#host-search')).to_be_enabled(timeout=30000)
-  assert page.evaluate("host===GLOBAL_CHAT_HOST && host==='~zod'")
+  assert page.evaluate("host===DISCOVERY_HOST && host==='~zod'")
   assert page.locator('#create-open').is_enabled(),'Creating on your ship was disabled while browsing the publisher'
   assert page.locator('link[rel=icon]').get_attribute('type')=='image/png';pages.append(page)
  h,g=pages
