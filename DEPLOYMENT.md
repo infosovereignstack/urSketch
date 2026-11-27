@@ -7,7 +7,7 @@
 - Lounge chat and shared Gallery: `~sarhut`
 - Legacy Global Chat and comet update bridge: retired
 - Desk and Gall agent: `%ursketch`
-- Version: 0.48.2
+- Version: 0.48.3
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`

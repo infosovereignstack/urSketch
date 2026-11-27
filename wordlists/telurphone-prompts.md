@@ -4,7 +4,6 @@ Each bullet is one possible fallback for a blank initial prompt or blank drawing
 
 - A fuzzy kitten with a pink bow sleeping on top of a dalmatian.
 - A penguin delivering a pizza on a skateboard.
-- A sleepy dragon curled around a tiny teacup.
 - A raccoon washing dishes in a bathtub.
 - A pirate teaching a parrot how to play chess.
 - A robot walking a goldfish on a leash.
@@ -12,14 +11,12 @@ Each bullet is one possible fallback for a blank initial prompt or blank drawing
 - A bear trying to fit inside a small tent.
 - An astronaut planting flowers on the moon.
 - A dinosaur politely waiting at a bus stop.
-- A mouse carrying a slice of cake up a mountain.
-- A wizard using a vacuum cleaner instead of a broom.
+- A witch using a vacuum cleaner instead of a broom.
 - A fox roasting marshmallows over a campfire.
 - A jellyfish wearing a raincoat and boots.
 - A snowman relaxing on a sunny beach.
 - A duck playing a trumpet in the rain.
 - A cat steering a spaceship made from a cardboard box.
-- A giant snail carrying a house with a swimming pool.
 - A squirrel hiding an enormous acorn under a tiny rug.
 - A shark brushing its teeth in front of a mirror.
 - A cowboy riding a very surprised ostrich.
@@ -28,37 +25,21 @@ Each bullet is one possible fallback for a blank initial prompt or blank drawing
 - A ghost afraid of a small spider.
 - A lobster serving tea to an octopus.
 - A giraffe peeking through a second-story window.
-- A turtle winning a race against a rocket.
-- A knight rescuing a dragon from a princess.
-- A dog taking a selfie with a cactus.
-- A flamingo standing on a birthday cake.
-- A whale floating through the sky beneath a balloon.
-- A chicken conducting an orchestra of vegetables.
-- A mermaid eating spaghetti with a forked tail.
 - A mushroom sheltering a family of ants from the rain.
 - A hedgehog carefully hugging a balloon.
-- A crocodile playing the piano with oven mitts.
+- A crocodile playing the piano.
 - A goat eating the instructions for a lawn mower.
 - A seal balancing the moon on its nose.
 - A monkey building a sandcastle in a sandbox on Mars.
-- A tiny elephant taking a bath in a coffee mug.
 - A butterfly helping a caterpillar choose shoes.
-- A detective searching for a missing donut.
-- A tree wearing sunglasses and holding an umbrella.
+- A tree wearing sunglasses.
 - A kangaroo carrying groceries in its pouch.
-- A fish driving a submarine shaped like a carrot.
-- A sheep knitting a sweater for a wolf.
+- A sheep knitting a sweater.
 - A crab decorating a Christmas tree underwater.
 - A horse wearing roller skates at a disco.
 - A bat reading a book upside down.
 - A chef trying to cook a cloud in a frying pan.
-- A peacock showing off a tail made of paintbrushes.
-- A polar bear selling ice cream in the desert.
-- A unicorn jumping over a rainbow made of noodles.
-- A robot feeding breadcrumbs to mechanical pigeons.
-- A dog digging up a treasure chest full of tennis balls.
-- A frog enjoying a bubble bath inside a watering can.
+- A dog that dug up a treasure chest full of tennis balls.
+- A frog enjoying a bubble bath.
 - A dragon blowing bubbles instead of fire.
-- A cat painting a portrait of a very serious fish.
-- A penguin trying to hatch a watermelon.
-- A snail crossing the finish line while everyone else naps.
+- A cat painting a portrait of itself.

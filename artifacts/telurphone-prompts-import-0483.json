@@ -1,0 +1,11 @@
+{
+  "version": "0.48.3",
+  "status": "published",
+  "count": 41,
+  "source": "Desktop/urSketch telurphone prompts.md",
+  "sourceMatchesRepository": true,
+  "sha256": "670038f4ccead92ccaadfcc2e501ca172e1ce99584098205f24d8545b27dc79b",
+  "publisher": "~dister-dozzod-sarhut",
+  "nativeFallbackTestPassed": true,
+  "liveVerification": "artifacts/release-0483-verification.json"
+}
