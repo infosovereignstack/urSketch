@@ -2,16 +2,33 @@
 
 - Publisher: `~dister-dozzod-sarhut`
 - Public game server: `~habryl-ragdus-dozzod-sarhut` — English US 1
-- Public Free Draw directory: `~dister-dozzod-sarhut`
+- Dedicated telurphone server: `~picter-dozzod-sarhut` — Telurphone 1
+- Public Free Draw and telurphone directories: `~dister-dozzod-sarhut`
 - Lounge chat and shared Gallery: `~sarhut`
 - Legacy Global Chat and comet update bridge: retired
 - Desk and Gall agent: `%ursketch`
-- Version: 0.47.0
+- Version: 0.48.0
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
 - Lobby / direct room route: `/apps/ursketch/play`
 - Source: `https://github.com/infosovereignstack/urSketch`
+
+## Telurphone server — November 26, 2026
+
+0.48.0 provisions Telurphone 1 (`phone-00000001`) on
+`~picter-dozzod-sarhut`, using `web/telurphone-servers.json` and its generated
+native catalog. The moon already subscribes to the distribution ship and
+received the release normally. Read-only checks verified its empty lobby and
+its advertisement through the distribution ship's telurphone `/directory`.
+No test game was joined or started. During verification the dedicated moon
+used HTTP 8081 and loopback 12323; verify identity before using these endpoints.
+
+The dedicated room resets when empty; ordinary empty rooms are removed.
+Public metadata renews every 30 seconds only while a host has rooms, and
+expires after 95 seconds without renewal. Idle ships do not send recurring
+empty advertisements. Existing state-1 rooms and delivery records migrate to
+state 2 without copying prompts or drawings to the discovery ship.
 
 ## Discovery cutover — November 26, 2026
 

@@ -1,5 +1,5 @@
 ::  Host-authoritative telurphone. Every watcher receives only their own task.
-/+  *ursketch-types, t=ursketch-telurphone, w=ursketch-wire, g=ursketch-game, d=ursketch-telurphone-delivery
+/+  *ursketch-types, t=ursketch-telurphone, w=ursketch-wire, g=ursketch-game, d=ursketch-telurphone-delivery, cs=ursketch-telurphone-servers, *ursketch-social-config
 =|  s=state:t
 ^-  agent:gall
 =<
@@ -7,23 +7,31 @@
   +*  this  .
       cor  ~(. +> bowl)
   ++  on-init
+    =.  s  s(rooms (provision:cs rooms.s our.bowl))
     =^  cleanup  s  prune:cor
-    [(welp cleanup (welp (turn ~(tap by rooms.s) |=([id=@t r=room:t] (alarm:cor id r))) (turn ~(tap by leases.s) |=([key=[id=@t who=@p] at=@da] (lease-alarm:cor id.key who.key at))))) this]
+    [(welp ~[directory-alarm:cor advertise:cor] (welp cleanup (welp (turn ~(tap by rooms.s) |=([id=@t r=room:t] (alarm:cor id r))) (turn ~(tap by leases.s) |=([key=[id=@t who=@p] at=@da] (lease-alarm:cor id.key who.key at)))))) this]
   ++  on-save  !>(s)
   ++  on-load
     |=  old=vase
     =/  current=(unit state:t)  (mole |.(!<(state:t old)))
     =.  s
       ?^  current  u.current
+      =/  prior=(unit prior-state:t)  (mole |.(!<(prior-state:t old)))
+      ?^  prior
+        =/  v=prior-state:t  u.prior
+        [%2 rooms.v leases.v last.v joins.v delivered.v closing.v proxies.v ~]
       =/  prior=old-state:t  !<(old-state:t old)
-      [%1 rooms.prior leases.prior last.prior joins.prior ~ ~ ~]
+      [%2 rooms.prior leases.prior last.prior joins.prior ~ ~ ~ ~]
     on-init
   ++  on-poke
     |=  [=mark =vase]
     ?>  =(mark %json)
     =/  j=json  !<(json vase)
-    =/  target=@p  (slav %p (text:w j 'host'))
     =/  action=@t  (text:w j 'action')
+    ?:  =(action 'advertise')
+      =^  cards  s  (register:cor j)
+      [cards this]
+    =/  target=@p  (slav %p (text:w j 'host'))
     ?:  !=(target our.bowl)
       ?>  ?&(=(src.bowl our.bowl) !=(action 'create'))
       =/  request=@t  (text:w j 'request')
@@ -34,6 +42,7 @@
       =/  authorize=card:agent:gall  [%pass /archive-authorize %agent [our.bowl %ursketch-gallery] %poke %json !>((obj:w ~[['action' s+'authorize'] ['host' s+(scot %p target)] ['room' s+rid]]))]
       [?:(=(action 'join') ~[relay authorize] ~[relay]) this]
     =^  cards  s  (poke:cor j)
+    =.  cards  ?:((lien `(list @t)`~['create' 'join' 'leave' 'kick' 'settings' 'start' 'new-game'] |=(a=@t =(a action))) (snoc cards advertise:cor) cards)
     [(welp cards ?:(=(src.bowl our.bowl) ~[(ack:cor (text:w j 'request') %.y)] ~)) this]
   ++  on-watch
     |=  =path
@@ -53,6 +62,9 @@
     ?:  =(path /last)
       ?>  =(src.bowl our.bowl)
       [~[last-card:cor] this]
+    ?:  =(path /directory)
+      ?>  =(our.bowl coordinator)
+      [~[directory-card:cor] this]
     ?:  =(path /lobby)  [~[lobby-card:cor] this]
     ?>  ?=([?(%room %stream) @ @ ~] path)
     =/  rid=@t  i.t.path
@@ -81,7 +93,7 @@
     ?+  -.sign  [~ this]
       %fact
         =/  packet=json  !<(json q.cage.sign)
-        =.  s  ?:(=((text:w packet 'kind') 'lobby') s(proxies (~(put by proxies.s) wire packet)) s)
+        =.  s  ?:((lien `(list @t)`~['lobby' 'telephone-directory'] |=(kind=@t =((text:w packet 'kind') kind))) s(proxies (~(put by proxies.s) wire packet)) s)
         =/  previous=(unit [host=@p room=@t])  last.s
         =.  s
           ?.  =((text:w packet 'kind') 'telephone-closed')  s
@@ -97,6 +109,10 @@
   ++  on-arvo
     |=  [=wire =sign-arvo]
     ?.  ?=([%behn %wake *] sign-arvo)  [~ this]
+    ?:  =(wire /directory-tick)
+      =/  previous  directory.s
+      =.  s  s(directory live-directory:cor)
+      [(welp ~[directory-alarm:cor] (welp ?:(?=(~ rooms.s) ~ ~[advertise:cor]) ?:(?&(=(our.bowl coordinator) !=(previous directory.s)) ~[directory-card:cor] ~))) this]
     ?:  ?=([%lease @ @ @ ~] wire)
       =/  rid=@t  i.t.wire
       =/  who=@p  (slav %p i.t.t.wire)
@@ -107,9 +123,9 @@
       =/  next=room:t  (after-depart:cor rid (depart:t u.old who) (waiting:cor rid u.old))
       ?:  ?=(~ (present:t next))
         =^  cards  s  (forget-room:cor rid)
-        [cards this]
+        [(snoc cards advertise:cor) this]
       =.  s  s(rooms (~(put by rooms.s) rid next), leases (~(del by leases.s) [rid who]))
-      [(welp (publish:cor rid %.y) ~[lobby-card:cor (alarm:cor rid next)]) this]
+      [(welp (publish:cor rid %.y) ~[lobby-card:cor advertise:cor (alarm:cor rid next)]) this]
     ?.  ?=([%turn @ @ @ ~] wire)  [~ this]
     =/  rid=@t  i.t.wire
     =/  found=(unit room:t)  (~(get by rooms.s) rid)
@@ -147,7 +163,7 @@
     ~[[%give %fact ~[p] %json !>(packet)] [%give %kick ~[p] ~]]
   =.  s
     %=  s
-      rooms  (~(del by rooms.s) rid)
+      rooms  (provision:cs (~(del by rooms.s) rid) our.bowl)
       leases  (~(gas by *(map [@t @p] @da)) (skip ~(tap by leases.s) |=([key=[room=@t who=@p] at=@da] =(room.key rid))))
       delivered  (silt (skip ~(tap in delivered.s) |=(key=receipt:d =(room.key rid))))
       closing  (silt (skip ~(tap in closing.s) |=(key=[room=@t token=@ud] =(room.key rid))))
@@ -159,7 +175,7 @@
   =/  empty=(list @t)
     %+  murn  ~(tap by rooms.s)
     |=  [rid=@t r=room:t]
-    ?:(?=(~ (present:t r)) `rid ~)
+    ?:(?&(?=(~ (present:t r)) !(configured:cs our.bowl rid)) `rid ~)
   =/  cards=(list card:agent:gall)  ~
   |-
   ?~  empty  [cards s]
@@ -181,13 +197,77 @@
   |=  [id=@t who=@p at=@da]
   ^-  card:agent:gall
   [%pass /lease/[id]/[(scot %p who)]/[(scot %da at)] %arvo %b %wait at]
-++  lobby-card
-  ^-  card:agent:gall
+++  lobby-rows
+  ^-  (list json)
   =/  rows=(list json)
     %+  turn  ~(tap by rooms.s)
     |=  [id=@t r=room:t]
     (obj:w ~[['id' s+id] ['mode' s+'telurphone'] ['title' s+title.r] ['count' (numb:w (lent (present:t r)))] ['capacity' (numb:w capacity.r)] ['seats' a+(turn players.r |=(who=@p s+(scot %p who)))] ['phase' s+phase.r] ['round' (numb:w +(round.r))] ['rounds' (numb:w (lent players.r))] ['players' a+(turn (present:t r) |=(who=@p (json-person:t r who)))]])
-  [%give %fact ~[/lobby] %json !>((obj:w ~[['kind' s+'lobby'] ['rooms' a+rows]]))]
+  rows
+++  lobby-card
+  ^-  card:agent:gall
+  [%give %fact ~[/lobby] %json !>((obj:w ~[['kind' s+'lobby'] ['rooms' a+lobby-rows]]))]
+++  directory-alarm
+  ^-  card:agent:gall
+  [%pass /directory-tick %arvo %b %wait (add now.bowl ~s30)]
+++  advertise
+  ^-  card:agent:gall
+  [%pass /advertise %agent [coordinator %ursketch-telurphone] %poke %json !>((obj:w ~[['action' s+'advertise'] ['rooms' a+lobby-rows]]))]
+++  live-directory
+  ^-  (map @p [until=@da rooms=(list json)])
+  (~(gas by *(map @p [until=@da rooms=(list json)])) (skim ~(tap by directory.s) |=([who=@p record=[until=@da rooms=(list json)]] (gth until.record now.bowl))))
+++  directory-card
+  ^-  card:agent:gall
+  =/  rows=(list json)
+    %-  zing
+    %+  turn  ~(tap by live-directory)
+    |=  [who=@p record=[until=@da rooms=(list json)]]
+    rooms.record
+  [%give %fact ~[/directory] %json !>((obj:w ~[['kind' s+'telephone-directory'] ['rooms' a+rows]]))]
+++  register
+  |=  j=json
+  ^-  (quip card:agent:gall state:t)
+  ?>  =(our.bowl coordinator)
+  ?>  ?=(%o -.j)
+  =/  raw=json  (~(got by p.j) 'rooms')
+  ?>  ?=(%a -.raw)
+  ?>  (lte (lent p.raw) 50)
+  =/  rows=(list json)
+    %+  turn  p.raw
+    |=  row=json
+    ?>  ?=(%o -.row)
+    =/  rid=@t  (text:w row 'id')
+    =/  title=@t  (text:w row 'title')
+    ?>  ?&((lte (met 3 rid) 100) (lte (met 3 title) 96))
+    =/  count=@ud  (number:w row 'count')
+    =/  capacity=@ud  (number:w row 'capacity')
+    ?>  ?&((lte count capacity) (lte capacity 25))
+    =/  roster=json  (~(gut by p.row) 'players' a+~)
+    ?>  ?=(%a -.roster)
+    ?>  (lte (lent p.roster) 25)
+    =/  players=(list json)
+      %+  turn  p.roster
+      |=  player=json
+      =/  who=@p  (slav %p (text:w player 'ship'))
+      =/  label=@t  (text:w player 'name')
+      ?>  (lte (met 3 label) 96)
+      (obj:w ~[['ship' s+(scot %p who)] ['name' s+label]])
+    =/  raw-seats=json  (~(gut by p.row) 'seats' a+~)
+    ?>  ?=(%a -.raw-seats)
+    ?>  (lte (lent p.raw-seats) 25)
+    =/  seats=(list json)
+      %+  turn  p.raw-seats
+      |=  seat=json
+      ?>  ?=(%s -.seat)
+      s+(scot %p (slav %p p.seat))
+    ::  Only public room metadata is retained; never prompts, drafts or artwork.
+    (obj:w ~[['host' s+(scot %p src.bowl)] ['id' s+rid] ['mode' s+'telurphone'] ['title' s+title] ['players' a+players] ['seats' a+seats] ['count' (numb:w count)] ['capacity' (numb:w capacity)] ['phase' s+(text:w row 'phase')] ['round' (numb:w (number:w row 'round'))] ['rounds' (numb:w (number:w row 'rounds'))]])
+  =.  s  s(directory live-directory)
+  =/  previous=(unit [until=@da rooms=(list json)])  (~(get by directory.s) src.bowl)
+  =/  changed=?  ?~(previous ?=(^ rows) !=(rooms.u.previous rows))
+  ?>  ?|((~(has by directory.s) src.bowl) (lth ~(wyt by directory.s) 4.096))
+  =.  s  s(directory ?:(?=(~ rows) (~(del by directory.s) src.bowl) (~(put by directory.s) src.bowl [(add now.bowl ~s95) rows])))
+  [?:(changed ~[directory-card] ~) s]
 ++  room-card
   |=  [p=path full=?]
   ^-  card:agent:gall
@@ -464,7 +544,7 @@
         l(id (cat 3 'redo-' (cat 3 (cut 3 [0 70] (text:w j 'request')) (cat 3 ':' (scot %ud index)))))
       d(lines (welp lines.d restored), redo t.rest)
     =.  r  r(drafts (~(put by drafts.r) src.bowl d))
-    =.  r  ?:(?|(?&(!(playing-draw:t r) =((ready:t r) (lent players.r))) ?&((~(has in closing.s) [rid token.r]) ?=(~ (unfinished rid r)))) (advance:t r now.bowl) r)
+    =.  r  ?:(?|(=((ready:t r) (lent players.r)) ?&((~(has in closing.s) [rid token.r]) ?=(~ (unfinished rid r)))) (advance:t r now.bowl) r)
     =.  s  s(rooms (~(put by rooms.s) rid r), closing ?:(=(token.old token.r) closing.s (~(del in closing.s) [rid token.old])))
     ?:  !=(token.old token.r)
       [(welp (transition rid old r) (snoc (snoc (publish rid %.y) lobby-card) (alarm rid r))) s]

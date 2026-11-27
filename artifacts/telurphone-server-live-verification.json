@@ -1,0 +1,11 @@
+{
+  "version": "0.48.0",
+  "host": "~picter-dozzod-sarhut",
+  "room": "phone-00000001",
+  "title": "Telurphone 1",
+  "dedicatedLobbyReady": true,
+  "sharedDiscoveryReady": true,
+  "roomCountAtInspection": 0,
+  "publicMetadataOnly": true,
+  "testGamesOrPlayerMessagesCreated": false
+}

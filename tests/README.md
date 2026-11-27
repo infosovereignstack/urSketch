@@ -755,3 +755,19 @@ watch removal. Returned cards are inspected, never executed.
 
 The obsolete `global-chat.py` suite is removed; Lounge chat is a separate
 Groups channel, and the old service is deliberately unavailable.
+
+## Telurphone lobby, discovery and dedicated server (0.48.0)
+
+`ursketch-telurphone-actions` now verifies all-ready advancement during drawing
+as well as writing/description, with Edit available before the last submission.
+`ursketch-telurphone-directory` simulates authenticated metadata registration,
+quiet renewals, expiration/withdrawal, dedicated provisioning, first-player
+control, empty-server reset and version-1 migration. No returned cards execute.
+
+`telurphone.cjs` covers the revised instructions, aligned timing values and
+removed controls; its existing timing/preload/cleanup branches still apply.
+`--lobby-preview` captures desktop/mobile views. `modes-and-solo.cjs` verifies
+that exiting a completed album restores the two-column browser and normal
+logo, and that previously unknown custom rooms appear through the directory.
+Live verification only reads the dedicated room and registry; it creates no
+test games or player messages.

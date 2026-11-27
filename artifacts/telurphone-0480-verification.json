@@ -1,0 +1,35 @@
+{
+  "version": "0.48.0",
+  "status": "published",
+  "nativeTests": [
+    "ursketch-telurphone-actions",
+    "ursketch-telurphone-preload",
+    "ursketch-telurphone-cleanup",
+    "ursketch-telurphone-directory"
+  ],
+  "browserTests": [
+    "telurphone.cjs",
+    "telurphone.cjs --drawing-timing",
+    "telurphone.cjs --preload-handoff",
+    "telurphone.cjs --cleanup",
+    "telurphone.cjs --lobby-preview",
+    "modes-and-solo.cjs"
+  ],
+  "completedAlbumBrowserLayoutRestored": true,
+  "allReadyAdvancesDrawingRounds": true,
+  "directoryCoordinator": "~dister-dozzod-sarhut",
+  "dedicatedRoom": {
+    "host": "~picter-dozzod-sarhut",
+    "id": "phone-00000001",
+    "title": "Telurphone 1"
+  },
+  "nativeNetworkCardsExecuted": false,
+  "liveTestGamesCreated": false,
+  "arrowStyle": "A \u2014 Simple down arrow",
+  "publisher": "~dister-dozzod-sarhut",
+  "arrowStyleConfirmedByUser": true,
+  "liveReleaseVerification": "artifacts/release-0480-verification.json",
+  "dedicatedServerVerification": "artifacts/telurphone-server-live-verification.json",
+  "dedicatedHostUpdatedNormally": true,
+  "dedicatedDeskHashSuffix": "9ot5l"
+}

@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.47.0 is published from `~dister-dozzod-sarhut`.
+urSketch 0.48.0 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -1120,3 +1120,20 @@ The room host retains the current album sequence until New Turn clears it.
 
 Published from `~dister-dozzod-sarhut`. Existing urSketch, Unveil and Free Draw
 game rules and state formats are unchanged.
+
+## Telurphone discovery and lobby (0.48.0)
+
+Telurphone lists the dedicated **Telurphone 1** room on
+`~picter-dozzod-sarhut` and automatically discovers player-created rooms through
+`~dister-dozzod-sarhut`. Public room metadata renews every 30 seconds while a
+host has rooms and expires after 95 seconds without renewal. Drawings and
+prompts never enter the directory. Known-host searching remains available.
+
+The first player entering the dedicated room controls the game; the host moon
+does not take a player seat. When everyone leaves, the dedicated room resets
+to an empty lobby. Ordinary empty player-created rooms are deleted.
+
+All players pressing Done advances prompt, drawing and description rounds.
+Edit is available while waiting for other submissions, up to the host cutoff.
+The lobby uses the five-step illustrated explanation and aligned timing rows.
+Save album, Copy room link and lobby kick crosses are removed for now.

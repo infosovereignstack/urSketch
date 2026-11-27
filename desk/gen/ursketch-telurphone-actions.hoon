@@ -87,25 +87,14 @@
       ?:  =(1 (mod round 2))  (send a i.rest 'draw' token.before ~[['lines' lines]])
       (send a i.rest 'text' token.before ~[['text' s+(cat 3 'secret-' (scot %p i.rest))]])
     =/  ready  (send +.draft i.rest 'done' token.before ~)
+    =/  ready
+      ?.  ?&((playing-draw:t before) =(i.rest ~zod))  ready
+      ::  Edit remains possible until the last participant submits.
+      =/  reopened  (send +.ready ~zod 'edit' token.before ~)
+      =/  amended  (send +.reopened ~zod 'draw' token.before ~[['lines' a+~[a+~[n+'0' n+'0' n+'3' n+'20' n+'20' n+'120' n+'120' n+'100' b+%.n n+'0' s+'edit:1']]]])
+      (send +.amended ~zod 'done' token.before ~)
     $(rest t.rest, a +.ready, cards (welp cards -.ready))
-  =/  completion=(quip card:agent:gall agent:gall)
-    ?:  !=(1 (mod round 2))  done
-    =/  submitted-agent=agent:gall  +.done
-    =/  submitted-state=state:t  !<(state:t on-save:submitted-agent)
-    =/  drawing=room:t  (~(got by rooms.submitted-state) 'phone-test')
-    ?>  ?&(=(token.before token.drawing) =(4 (ready:t drawing)))
-    ::  Everyone pressing Done must leave Edit available until the drawing deadline.
-    =/  reopened  (send submitted-agent ~zod 'edit' token.before ~)
-    =/  amended  (send +.reopened ~zod 'draw' token.before ~[['lines' a+~[a+~[n+'0' n+'0' n+'3' n+'20' n+'20' n+'120' n+'120' n+'100' b+%.n n+'0' s+'edit:1']]]])
-    =/  resubmitted  (send +.amended ~zod 'done' token.before ~)
-    =/  edited-agent=agent:gall  +.resubmitted
-    =/  edited-state=state:t  !<(state:t on-save:edited-agent)
-    =/  edited-room=room:t  (~(got by rooms.edited-state) 'phone-test')
-    ?>  ?&(=(token.before token.edited-room) =(2 (lent lines:(~(got by drafts.edited-room) ~zod))))
-    =/  clock=agent:gall  ~(. edited-agent bowl(now deadline.drawing))
-    =/  late=json  (obj:w ~[['action' s+'edit'] ['host' s+'~zod'] ['room' s+'phone-test'] ['request' s+'late-edit'] ['token' (numb:w token.before)]])
-    ?>  ?=(~ (mole |.((on-poke:clock %json !>(late)))))
-    (on-arvo:clock /turn/phone-test/[(scot %ud token.before)]/[(scot %da deadline.drawing)] [%behn %wake ~])
+  =/  completion  done
   =/  next-agent=agent:gall  +.completion
   =/  next=state:t  !<(state:t on-save:next-agent)
   =/  after=room:t  (~(got by rooms.next) 'phone-test')

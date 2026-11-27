@@ -31,6 +31,17 @@ for server in servers:
 catalog='\n'.join("    ["+s['host']+" '"+s['id']+"' '"+s['title']+"' '"+s['wordList']+"']" for s in servers)
 atomic_text(ROOT/'desk/lib/ursketch-server-catalog.hoon',
     '::  Generated from web/servers.json by scripts/build.py.\n|%\n+$  server  [host=@p id=@t title=@t bank=@t]\n++  servers\n  ^-  (list server)\n  :~\n'+catalog+'\n  ==\n--\n')
+telephone_servers=json.loads((ROOT/'web/telurphone-servers.json').read_text())
+seen=set()
+for server in telephone_servers:
+    if not re.fullmatch(r'~[a-z-]+',server['host']) or not re.fullmatch(r'phone-[a-f0-9]{8}',server['id']) or not re.fullmatch(r'[A-Za-z0-9 -]{1,48}',server['title']):
+        raise ValueError('Invalid dedicated telurphone room')
+    key=(server['host'],server['id'])
+    if key in seen:raise ValueError('Duplicate dedicated telurphone room')
+    seen.add(key)
+catalog='\n'.join("    ["+r['host']+" '"+r['id']+"' '"+r['title']+"']" for r in telephone_servers)
+atomic_text(ROOT/'desk/lib/ursketch-telurphone-catalog.hoon',
+    '::  Generated from web/telurphone-servers.json.\n|%\n+$  server  [host=@p id=@t title=@t]\n++  servers\n  ^-  (list server)\n  :~\n'+catalog+'\n  ==\n--\n')
 (ROOT/'desk/media/images/app-tile.png').write_bytes((ROOT/'web/tile.png').read_bytes())
 assets = media_assets()
 write_media(assets)
@@ -79,7 +90,7 @@ discovery_host=json.loads((ROOT/'web/discovery-config.json').read_text())['host'
 if not re.fullmatch(r'~[a-z-]+',discovery_host): raise ValueError('Invalid discovery coordinator')
 html=html.replace('/* URSKETCH_SOLO */',(ROOT/'web/solo.js').read_text())
 assert ('++  coordinator  '+discovery_host) in (ROOT/'desk/lib/ursketch-social-config.hoon').read_text(), 'Discovery coordinator mismatch'
-html = html.replace('/* URSKETCH_JS */', (ROOT / 'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',assets['images/pencil.svg']['url']).replace('URSKETCH_DISCOVERY_HOST', json.dumps(discovery_host)).replace('URSKETCH_SERVER_CATALOG',json.dumps(servers,separators=(',',':'))).replace('URSKETCH_CUE_URLS', json.dumps(cue_urls)))
+html = html.replace('/* URSKETCH_JS */', (ROOT / 'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',assets['images/pencil.svg']['url']).replace('URSKETCH_DISCOVERY_HOST', json.dumps(discovery_host)).replace('URSKETCH_SERVER_CATALOG',json.dumps(servers,separators=(',',':'))).replace('URSKETCH_TELURPHONE_SERVERS',json.dumps(telephone_servers,separators=(',',':'))).replace('URSKETCH_CUE_URLS', json.dumps(cue_urls)))
 html=html.replace('/* URSKETCH_STORE */',(ROOT/'web/ship-store.js').read_text())
 before, after = html.split('URSKETCH_SHIP_VALUE', 1)
 intro = (ROOT/'web/intro.html').read_text().replace('URSKETCH_FAVICON_URL', FAVICON_URL)
