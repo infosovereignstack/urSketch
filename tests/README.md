@@ -771,3 +771,12 @@ that exiting a completed album restores the two-column browser and normal
 logo, and that previously unknown custom rooms appear through the directory.
 Live verification only reads the dedicated room and registry; it creates no
 test games or player messages.
+
+## Accepted upload backpressure (0.48.1)
+
+`telurphone.cjs --accepted-upload` holds command ACKs while delivering the
+host's accepted ink through the actual controller and drawing queue. The
+regression fails on 0.48.0 and passes after acceptance can also be confirmed
+by matching host stroke IDs. Additional cases withhold the echo, inject
+stale-task ink, and recover through a full snapshot. No live ship traffic is
+sent; this does not reproduce or claim to fix the reported 0.47.0 data loss.

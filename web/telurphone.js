@@ -76,10 +76,17 @@ function createTelurphone({self,coordinator=self,servers=[],subscribe,unsubscrib
   const command=(action,extra={})=>{
     if(!target)return Promise.reject(Error('Open a telurphone room first.'));
     const request=crypto.randomUUID(),destination={...target},token=data?.token||0;
-    return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending.delete(request);reject(Error('The telurphone host has not acknowledged this action yet. Your work stays visible; check the connection before retrying.'));},60000);pending.set(request,{resolve,reject,timer,action});void perform({action,...destination,request,token,...profile(),...extra}).catch(e=>settle(request,e));});
+    return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending.delete(request);reject(Error('The telurphone host has not acknowledged this action yet. Your work stays visible; check the connection before retrying.'));},60000);pending.set(request,{resolve,reject,timer,action,token:extra.token??token,host:destination.host,room:destination.room,lineIds:action==='draw'?(extra.lines||[]).map(l=>Array.isArray(l)?l[10]:l.id):null});void perform({action,...destination,request,token,...profile(),...extra}).catch(e=>settle(request,e));});
   };
   const assets=createTelurphoneAssets({command,changed:()=>{if(active&&data)render();}});
   function settle(id,error){const job=pending.get(id);if(!job)return;pending.delete(id);clearTimeout(job.timer);error?job.reject(error):job.resolve();}
+  // A private host echo is already proof of acceptance; do not wait for a
+  // second delivery path's ACK before sending the next drawing batch.
+  function confirmDraws(){
+    if(!data?.lines?.length||!target)return;
+    const ids=new Set(data.lines.map(l=>Array.isArray(l)?l[10]:l.id));
+    for(const [id,job]of pending)if(job.action==='draw'&&job.host===target.host&&job.room===target.room&&job.token===data.token&&job.lineIds?.length&&job.lineIds.every(key=>key&&ids.has(key)))settle(id);
+  }
   function attempt(fn){return Promise.resolve().then(fn).catch(e=>notify(e.message||String(e)));}
   async function events(){if(eventSub!==null)return;if(eventsWork)return eventsWork;eventsWork=(async()=>{eventSub=await subscribe('/events',packet=>{if(packet.kind==='telephone-ack')settle(packet.request,packet.ok?null:Error('The telurphone host could not accept this action. The round may have changed, or host access may be required.'));},self,true);})().finally(()=>eventsWork=null);return eventsWork;}
   async function create(title,room='phone-'+crypto.randomUUID().slice(0,8)){await events();target={host:self,room};await command('create',{title});return{...target};}
@@ -112,7 +119,7 @@ function createTelurphone({self,coordinator=self,servers=[],subscribe,unsubscrib
       // A retried/overlapping batch can contain a new tail. Keep it exactly once.
       const overlap=Math.min(count-from,lines.length);
       for(let i=0;i<overlap;i++)if(JSON.stringify(data.lines[from+i])!==JSON.stringify(lines[i])){void resubscribe();return;}
-      data.lines.push(...lines.slice(overlap));
+      data.lines.push(...lines.slice(overlap));confirmDraws();
       if(revision!==null)latestRevision=revision;
       drawing().render(data.lines.map(l=>UrSketchWire.unpack(l)),canvasKey());return;
     }
@@ -124,7 +131,7 @@ function createTelurphone({self,coordinator=self,servers=[],subscribe,unsubscrib
     }
     if(full&&previous?.task==='draw'&&previous.phase==='playing'&&(packet.phase!=='playing'||packet.token!==previous.token))savePresentation(previous);
     if(revision!==null)latestRevision=revision;
-    data={...data,...packet};data.lines=(data.lines||[]).slice();
+    data={...data,...packet};data.lines=(data.lines||[]).slice();confirmDraws();
     if(full&&changed){
       editKey=closingKey=finishingKey='';
       if(data.phase==='lobby')assets.clear();

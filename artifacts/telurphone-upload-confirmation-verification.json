@@ -1,0 +1,23 @@
+{
+  "version": "0.48.1",
+  "status": "published",
+  "regressionFailedBeforeFix": true,
+  "regression": "tests/telurphone.cjs --accepted-upload",
+  "proof": "host-confirmed stroke IDs scoped to host, room and task token",
+  "localDispatchInsufficient": true,
+  "staleTaskCannotConfirm": true,
+  "fullSnapshotRecoveryConfirmed": true,
+  "otherBrowserTests": [
+    "telurphone.cjs",
+    "telurphone.cjs --drawing-timing",
+    "telurphone.cjs --preload-handoff",
+    "telurphone.cjs --cleanup"
+  ],
+  "transport": "mocked",
+  "nativeStateChanged": false,
+  "originalDisappearingDrawingSessionCaptured": false,
+  "disappearingDrawingClaimedFixed": false,
+  "liveGamesOrMessagesCreated": false,
+  "publisher": "~dister-dozzod-sarhut",
+  "liveVerification": "artifacts/release-0481-verification.json"
+}
