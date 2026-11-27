@@ -50,3 +50,6 @@ body.telephone.telephone-busy :is(#canvas,#drawing-palettes){pointer-events:none
 .telephone-transition.quick{animation:phone-pass .2s ease-out forwards;background:#5553}@keyframes phone-pass{to{opacity:0}}
 body.playing.telephone #players .telephone-profile .cat-character{width:48px!important;height:48px!important;max-width:48px;max-height:48px;flex:none}
 @media(max-width:680px){body.playing.telephone #players .telephone-profile .cat-character{width:32px!important;height:32px!important;max-width:32px;max-height:32px}}
+
+body.playing.telephone #artist-secret>span:last-child{display:none}
+body.playing.telephone #artist-secret>span:first-child{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

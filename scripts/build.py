@@ -18,6 +18,15 @@ from release import VERSION, LOGO_SVG, ICON_DATA_URL, FAVICON_URL
 
 ROOT = Path(__file__).resolve().parents[1]
 build_wordlists()
+prompt_path=ROOT/'wordlists/telurphone-prompts.md'
+telephone_prompts=re.findall(r'^- (.+)$',prompt_path.read_text(),re.M)
+if not telephone_prompts or len(set(telephone_prompts))!=len(telephone_prompts):
+    raise ValueError('Telurphone prompts must be nonempty and unique')
+if any(not (0<len(p)<=300) or any(ord(c)<32 or ord(c)>126 for c in p) for p in telephone_prompts):
+    raise ValueError('Telurphone prompts must be plain printable text, at most 300 characters')
+def prompt_cord(text):return "'"+''.join('\\%02x'%ord(c) if c in "'\\" else c for c in text)+"'"
+atomic_text(ROOT/'desk/lib/ursketch-telurphone-prompts.hoon',
+    '::  Generated from wordlists/telurphone-prompts.md.\n|%\n++  prompts\n  ^-  (list @t)\n  :~  '+'\n      '.join(map(prompt_cord,telephone_prompts))+'\n  ==\n++  pick\n  |=  seed=@\n  ^-  @t\n  (snag (mod (mug seed) (lent prompts)) prompts)\n--\n')
 servers=json.loads((ROOT/'web/servers.json').read_text())
 seen=set()
 for server in servers:

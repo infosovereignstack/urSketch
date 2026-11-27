@@ -7,7 +7,7 @@ services. All browser assets are embedded and served by the ship.
 
 ## Install from the publisher
 
-urSketch 0.48.1 is published from `~dister-dozzod-sarhut`.
+urSketch 0.48.2 is published from `~dister-dozzod-sarhut`.
 On another ship, run:
 
 ```hoon
@@ -1137,3 +1137,9 @@ All players pressing Done advances prompt, drawing and description rounds.
 Edit is available while waiting for other submissions, up to the host cutoff.
 The lobby uses the five-step illustrated explanation and aligned timing rows.
 Save album, Copy room link and lobby kick crosses are removed for now.
+
+Telurphone fallback phrases live in `wordlists/telurphone-prompts.md`. The
+build validates the bullets and generates the native prompt pool. When a
+text turn closes with an empty or spaces-only submission, the host inserts
+a fallback; nonblank player text is preserved. The assigned phrase also
+appears in the urSketch-style Word header during drawing.

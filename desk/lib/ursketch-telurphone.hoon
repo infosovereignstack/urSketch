@@ -1,5 +1,5 @@
 ::  Normal telurphone: private simultaneous turns and shuffled album handoffs.
-/+  *ursketch-types, w=ursketch-wire
+/+  *ursketch-types, w=ursketch-wire, fp=ursketch-telurphone-prompts
 |%
 +$  person  [name=@t avatar=avatar present=?]
 +$  draft  [text=@t lines=(list line) redo=(list (list line)) done=? width=@ud height=@ud]
@@ -84,7 +84,11 @@
   =/  who=@p  i.people
   =/  d=draft  (~(gut by drafts.r) who empty-draft)
   =/  p=person  (~(got by people.r) who)
-  =/  e=entry  [who name.p avatar.p ?:(=(1 (mod round.r 2)) %drawing %text) text.d lines.d width.d height.d]
+  =/  text=@t
+    ?:  (playing-draw r)  text.d
+    ?:  !(levy (trip text.d) |=(c=@tD =(c ' ')))  text.d
+    (pick:fp (mug [now token.r who]))
+  =/  e=entry  [who name.p avatar.p ?:(=(1 (mod round.r 2)) %drawing %text) text lines.d width.d height.d]
   =/  owner=@p  (assigned r who)
   =.  albums  (~(put by albums) owner (snoc (~(gut by albums) owner ~) e))
   $(people t.people)
