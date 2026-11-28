@@ -780,3 +780,18 @@ regression fails on 0.48.0 and passes after acceptance can also be confirmed
 by matching host stroke IDs. Additional cases withhold the echo, inject
 stale-task ink, and recover through a full snapshot. No live ship traffic is
 sent; this does not reproduce or claim to fix the reported 0.47.0 data loss.
+
+## Browser reliability and loading priority (0.49.0)
+
+`stream-reconnect.cjs` verifies that EventSource replay preserves subscriptions
+and a replacement channel restores them. `drawing-reconnect.cjs` verifies
+visible queued strokes survive watch recovery. `browser-priority.cjs` holds
+the English US 1 directory response and verifies Lounge setup waits for it.
+`sketchbook.cjs` also checks recent Gallery metadata does not fetch again;
+`lounge-chat.cjs` covers cached local reads and cold Groups/channel setup.
+
+`room-audio.cjs --ios` selects the iPhone code path and checks complete audio
+device release during the silent finale, suppression of unrelated taps and
+next-game recreation. This runs real Chromium Web Audio under an iPhone user
+agent; it does not reproduce sound on physical iPhone hardware. Desktop
+`room-audio.cjs` and the full `audio-clock.py` regression also pass.

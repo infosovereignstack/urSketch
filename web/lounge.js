@@ -2,7 +2,7 @@
 const URSKETCH_LOUNGE_CHANNEL='chat/~sarhut/vjf1fsu';
 function createLoungeChat({self,perform,ensureGroups,onMessages,onStatus,active=()=>true}){
   const group='~sarhut/v1ptuanl',postsPath='/~/scry/channels/v1/chat/~sarhut/vjf1fsu/posts/newest/30/post.json';
-  let opening=null,ready=false,timer=null,lastSent=0,stopped=false,installRequested=false;
+  let opening=null,ready=false,timer=null,lastSent=0,stopped=false,installRequested=false,lastRefresh=0,refreshing=null;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   async function get(path){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
   function inline(value){
@@ -13,11 +13,12 @@ function createLoungeChat({self,perform,ensureGroups,onMessages,onStatus,active=
   }
   function story(content){return (Array.isArray(content)?content:[]).map(v=>v.inline?inline(v.inline):v.block?'[Attachment]':'').filter(Boolean).join('\n');}
   function parse(data){return Object.entries(data.posts||{}).filter(([,p])=>p?.essay).map(([id,p])=>({id,ship:typeof p.essay.author==='string'?p.essay.author:p.essay.author?.ship,text:story(p.essay.content),at:p.essay.sent})).filter(p=>/^~[a-z-]+$/.test(p.ship||'')).sort((a,b)=>(a.at||0)-(b.at||0));}
-  async function refresh(){const messages=parse(await get(postsPath));ready=true;onMessages(messages);return messages;}
+  function refresh(){if(refreshing)return refreshing;refreshing=(async()=>{const messages=parse(await get(postsPath));ready=true;lastRefresh=Date.now();onMessages(messages);return messages;})().finally(()=>refreshing=null);return refreshing;}
   function schedule(){clearTimeout(timer);if(stopped)return;timer=setTimeout(async()=>{try{if(active())await refresh();}catch{ready=false;onStatus('Lounge unavailable. Retry.',true);}finally{schedule();}},5000);}
   async function connect(){
-    if(opening)return opening;if(stopped)return;
+    if(opening)return opening;if(stopped)return;if(ready&&Date.now()-lastRefresh<30000){schedule();return;}
     opening=(async()=>{
+      try{await refresh();onStatus('');schedule();return;}catch{}
       onStatus('Connecting to the Lounge…');const deadline=Date.now()+600000;let groups;
       for(;;){
         try{groups=await get('/~/scry/groups/v3/groups.json');break;}

@@ -1498,7 +1498,6 @@
       'tape dispenser'
       'tap'
       'tape'
-      'tapir'
       'tarantula'
       'target'
       'taxi'

@@ -3,7 +3,7 @@
 from pathlib import Path
 import json,re,hashlib
 ROOT=Path(__file__).resolve().parents[1]
-BANKS={'default':('default.md',1714),}
+BANKS={'default':('default.md',1713),}
 def read_bank(name):
     path=ROOT/'wordlists'/BANKS[name][0]
     words=re.findall(r'^- (.+)$',path.read_text(),re.M)

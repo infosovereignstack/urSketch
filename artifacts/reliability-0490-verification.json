@@ -1,0 +1,39 @@
+{
+  "version": "0.49.0",
+  "status": "published",
+  "defaultWords": 1713,
+  "tapirRemoved": true,
+  "desktopDefaultMatchesSource": true,
+  "unveilBrowserTabDisabled": true,
+  "blueModeStylingApproved": true,
+  "telephoneInstructionsCentered": true,
+  "sameStreamReconnectReusesSubscriptions": true,
+  "replacementChannelRestoresSubscriptions": true,
+  "unsentStrokesRetainedDuringWatchRecovery": true,
+  "primaryRoomsBeforeLoungeSetup": true,
+  "loungeMetadataSource": "player ship local Groups/channel scry",
+  "galleryReuseSeconds": 15,
+  "readyLoungeReuseSeconds": 30,
+  "iPhoneAudioDeviceReleasedDuringSilentFinale": true,
+  "physicalIPhoneClickReproduced": false,
+  "nativeTests": [
+    "ursketch-rules",
+    "ursketch-word-history"
+  ],
+  "browserTests": [
+    "stream-reconnect.cjs",
+    "drawing-reconnect.cjs",
+    "browser-priority.cjs",
+    "modes-and-solo.cjs",
+    "lounge-chat.cjs",
+    "sketchbook.cjs",
+    "telurphone.cjs --drawing-timing",
+    "telurphone.cjs --accepted-upload",
+    "room-audio.cjs --ios",
+    "room-audio.cjs",
+    "audio-clock.py"
+  ],
+  "liveTestGamesOrMessagesCreated": false,
+  "publisher": "~dister-dozzod-sarhut",
+  "liveVerification": "artifacts/release-0490-verification.json"
+}

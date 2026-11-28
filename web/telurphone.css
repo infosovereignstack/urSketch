@@ -53,3 +53,5 @@ body.playing.telephone #players .telephone-profile .cat-character{width:48px!imp
 
 body.playing.telephone #artist-secret>span:last-child{display:none}
 body.playing.telephone #artist-secret>span:first-child{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.telephone-explanation{text-align:center}

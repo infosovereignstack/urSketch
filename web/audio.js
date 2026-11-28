@@ -10,10 +10,21 @@ function createGameAudio({urls,getPrefs,notify}) {
   const category=cue=>cue==='Fireworks'?'fireworksVolume':cue==='RemindsRules'?'socialVolume':'eventsVolume';
   const categoryGain=cue=>Math.max(0,Math.min(100,getPrefs()[category(cue)]??100))/100;
   const audible=()=>!disposed&&!parked&&!getPrefs().muted&&getPrefs().volume>0&&context?.state==='running';
+  const releaseIdleDevice=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function restOutput(){
     if(!context||disposed||voices.size||resting)return;
     // Release the idle output during the silent half of the finale. In
     // particular, do not leave a mobile audio destination playing stale PCM.
+    if(releaseIdleDevice()){
+      // A suspended iOS output may retain the last PCM fragment. Release the
+      // device entirely for the silent finale, retaining decoded cue buffers.
+      generation++;outputRevision++;const target=context,media=output,destination=bridge;
+      for(const voice of [...voices])stopVoice(voice);
+      try{master.gain.setValueAtTime(0,target.currentTime);master.disconnect();destination?.disconnect();}catch{}
+      media?.pause();if(media)media.srcObject=null;for(const track of destination?.stream?.getTracks?.()||[])track.stop();
+      context=master=bridge=output=null;loading=null;resting=false;restPromise=wakePromise=null;
+      void target.close().catch(()=>{});return;
+    }
     resting=true;output?.pause();
     const target=context;restPromise=target.suspend().catch(()=>{if(context===target)resting=false;});
   }
@@ -56,9 +67,9 @@ function createGameAudio({urls,getPrefs,notify}) {
     if(context.urSketchOutput!==getPrefs().output){context.urSketchOutput=getPrefs().output;void routeOutput();}
     schedule();syncFireworks();
   }
-  async function unlock(event){
+  async function unlock(event,force=false){
     if(disposed||parked||event&&!event.isTrusted)return;
-    if(context&&finaleQuiet&&loading)return;
+    if(finaleQuiet&&!force)return;
     if(!context){
       const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
       context=new AudioContextClass();master=context.createGain();
@@ -103,7 +114,7 @@ function createGameAudio({urls,getPrefs,notify}) {
   async function play(cue){
     if(cue==='NewRound')finaleQuiet=false;
     const received=performance.now(),revision=generation;if(disposed||parked||getPrefs().muted||getPrefs().volume<=0)return;
-    await wakeOutput();if(generation!==revision||!audible())return;
+    if(!context)await unlock(null,true);await wakeOutput();if(generation!==revision||!audible())return;
     await loading;if(disposed||parked||generation!==revision||performance.now()-received>1500)return;source(cue);
   }
   function schedule(){
