@@ -3,7 +3,7 @@ const URSKETCH_GALLERY_CHANNEL='heap/~sarhut/v11s4925';
 function createSketchbook({self,subscribe,unsubscribe,nativePoke,connectLounge,currentRoom,getPrefs=()=>({showPreviousDrawings:true}),continueDrawing=null,notify}){
   const $=id=>document.getElementById(id),node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
   const galleryBase='/~/scry/channels/v1/heap/~sarhut/v11s4925/posts/',groupRoute='/apps/groups/group/~sarhut%2Fv1ptuanl/channel/';
-  let mode='chat',mineSub=null,localMineSub=null,roomSub=null,roomKey='',roomEntries=[],roomGeneration=0,postGeneration=0,loadingGallery=null,mineOpening=null,mineGeneration=0,stopped=false;
+  let mode='chat',mineSub=null,postGeneration=0,loadingGallery=null,mineOpening=null,mineGeneration=0,stopped=false;
   let galleryReadAt=0;let galleryPosts=[];const captured=new Set();
   const centralId=(host,id)=>`${host}-${id}`;
   const entries=new Map(),localLines=new Map(),svgCache=new Map(),pending=new Map();let viewerUrl=null,currentPost=null,openedArtifact=null;
@@ -57,15 +57,7 @@ function createSketchbook({self,subscribe,unsubscribe,nativePoke,connectLounge,c
   // new drawings never contacts the Lounge image host.
   const importButton=node('button','','Import older drawings');importButton.type='button';importButton.title='Copy older drawings from ~sarhut onto your ship. Existing shared copies are preserved.';$('my-sketches-refresh').after(importButton);
   importButton.onclick=async()=>{if(importButton.disabled)return;importButton.disabled=true;const status=$('my-sketches-status');status.textContent='Importing older drawings from the former archive…';try{let old=[];const sub=await subscribe('/mine/'+self,packet=>{old=packet.entries||[];return packet.kind==='archive-list';},true,'~sarhut','ursketch-gallery');await unsubscribe(sub).catch(()=>{});for(const meta of old){const entry=await load(meta);if(isArtist(entry)&&Array.isArray(entry.lines))await nativePoke('ursketch-gallery','json',{action:'import',entry});}status.textContent='Older drawings copied to your Urbit.';}catch(e){status.textContent='Could not import older drawings: '+e.message;}finally{importButton.disabled=false;}};
-  const roomArtists=new Set();let finaleLoaded=false;const finaleSubs=[];
-  async function followRoom(data,host,room){captureSeen(data,host,room);if(mode!=='chat')choose('chat');const next=`${host}/${room}`;
-    if(next!==roomKey){roomGeneration++;roomKey=next;roomEntries=[];roomArtists.clear();finaleLoaded=false;for(const sub of finaleSubs.splice(0))void unsubscribe(sub).catch(()=>{});}
-    for(const p of data.players||[])roomArtists.add(p.ship);if(data.artist)roomArtists.add(data.artist);roomArtists.add(self);
-    if(data.phase!=='finished'){if(finaleLoaded){roomGeneration++;finaleLoaded=false;roomEntries=[];for(const sub of finaleSubs.splice(0))void unsubscribe(sub).catch(()=>{});}renderFinale();return;}
-    if(!showPrevious()||finaleLoaded){renderFinale();return;}finaleLoaded=true;const generation=roomGeneration,sources=new Map();
-    await Promise.allSettled([...roomArtists].map(async artist=>{const sub=await subscribe('/room/'+centralId(host,room)+'/'+self,packet=>{if(generation!==roomGeneration||packet.kind!=='archive-list')return;sources.set(artist,packet.entries);const unique=new Map();for(const list of sources.values())for(const meta of list)unique.set(meta.id,meta);roomEntries=[...unique.values()];renderFinale();},true,artist,'ursketch-gallery');if(generation!==roomGeneration)void unsubscribe(sub).catch(()=>{});else finaleSubs.push(sub);}));renderFinale();
-  }
-  function renderFinale(){const current=currentRoom(),holder=$('finale-sketches');if(!holder)return;holder.hidden=!showPrevious()||!current||current.data?.phase!=='finished';if(holder.hidden)return;const list=[...roomEntries].sort((a,b)=>b.at-a.at),game=list[0]?.game,rounds=list.filter(m=>m.game===game).sort((a,b)=>a.round-b.round);const signature=rounds.map(m=>m.id).join('/');if(holder.dataset.signature===signature)return;holder.dataset.signature=signature;holder.replaceChildren(node('h3','','This game’s drawings'),...rounds.map(m=>archiveCard(m,{compact:true})));}
+  function followRoom(data,host,room){captureSeen(data,host,room);if(mode!=='chat')choose('chat');}
   $('feed-chat').onclick=()=>choose('chat');$('feed-gallery').onclick=()=>choose('gallery');$('my-sketches-refresh').onclick=()=>void refreshMine();choose(mode);
   // The native room host delivers compact drawing records to each contributor.
   // No browser screenshot capture or automatic upload is needed at round end.
@@ -78,16 +70,13 @@ function createSketchbook({self,subscribe,unsubscribe,nativePoke,connectLounge,c
   }
   function beforeLeave(){const current=currentRoom();if(current?.data.freeDraw&&current.data.players?.length===1)beforeUpdate(current.data,{freeDraw:false,players:[]},current.host,current.id);}
   function settings(){
-    renderFinale();
     if(!showPrevious()){
-      roomGeneration++;mineGeneration++;roomKey='';roomEntries=[];finaleLoaded=false;for(const sub of finaleSubs.splice(0))void unsubscribe(sub).catch(()=>{});
-      const holder=$('finale-sketches');holder.replaceChildren();delete holder.dataset.signature;
-      if(roomSub!==null)void unsubscribe(roomSub).catch(()=>{});roomSub=null;
-      for(const sub of [mineSub,localMineSub])if(sub!==null)void unsubscribe(sub).catch(()=>{});mineSub=localMineSub=null;
+      mineGeneration++;
+      if(mineSub!==null)void unsubscribe(mineSub).catch(()=>{});mineSub=null;
       $('my-sketches').replaceChildren();mineCards.clear();thumbQueue.length=0;thumbObserver?.disconnect();
-    }else{const current=currentRoom();if(current)void followRoom(current.data,current.host,current.id);if($('settings-dialog')?.open&&!$('settings-social').hidden)void refreshMine();}
+    }else if($('settings-dialog')?.open&&!$('settings-social').hidden)void refreshMine();
   }
   window.addEventListener('pagehide',()=>choose('chat'));
   const timer=setInterval(()=>{if(!stopped&&mode==='gallery'&&!document.hidden&&!currentRoom()&&document.body.classList.contains('hide-lounge-feed')===false)void refreshGallery().catch(e=>galleryStatus(e.message));if(currentPost&&dialog.open)void get(galleryBase+'post/'+encodeURIComponent(formatId(currentPost.id))+'.json').then(raw=>{if(currentPost&&String(raw.seal?.id)===currentPost.id){currentPost=post(currentPost.id,raw);renderReplies(currentPost);}}).catch(()=>{});},15000);
-  return{beforeUpdate,beforeLeave,settings,refreshMine,refreshGallery,followRoom,openArchive,reconnect(){roomGeneration++;roomKey='';roomSub=null;mineSub=localMineSub=null;const current=currentRoom();if(current)void followRoom(current.data,current.host,current.id);if(document.getElementById('settings-dialog')?.open&&!document.getElementById('settings-social').hidden)void refreshMine();},get mode(){return mode;},leaveRoom(){choose('chat');roomGeneration++;roomKey='';roomEntries=[];finaleLoaded=false;for(const sub of finaleSubs.splice(0))void unsubscribe(sub).catch(()=>{});if(roomSub!==null)void unsubscribe(roomSub).catch(()=>{});roomSub=null;},stop(){stopped=true;mineGeneration++;roomGeneration++;clearInterval(timer);for(const sub of [mineSub,...finaleSubs.splice(0)])if(sub!==null)void unsubscribe(sub).catch(()=>{});thumbObserver?.disconnect();closeViewer();}};
+  return{beforeUpdate,beforeLeave,settings,refreshMine,refreshGallery,followRoom,openArchive,reconnect(){mineSub=null;const current=currentRoom();if(current)followRoom(current.data,current.host,current.id);if($('settings-dialog')?.open&&!$('settings-social').hidden)void refreshMine();},get mode(){return mode;},leaveRoom(){choose('chat');},stop(){stopped=true;mineGeneration++;clearInterval(timer);if(mineSub!==null)void unsubscribe(mineSub).catch(()=>{});thumbObserver?.disconnect();closeViewer();}};
 }

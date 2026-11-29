@@ -1,0 +1,35 @@
+{
+  "version": "0.50.1",
+  "fireworksOnlyEnding": true,
+  "postGamePlayerArchiveSubscriptions": false,
+  "socialAndGalleryArchiveRegressionPassed": true,
+  "manifestoButtonDisabled": true,
+  "browserButtonOrder": [
+    "Friends and DMs",
+    "Instructions",
+    "Settings",
+    "urSketch Manifesto",
+    "Create Room"
+  ],
+  "browserWidthsChecked": [
+    2560,
+    1366,
+    1024,
+    800,
+    681,
+    390
+  ],
+  "separateClickSoundBundled": false,
+  "audioCues": [
+    "CloseGuess",
+    "Fireworks",
+    "HintNoise",
+    "JoinRoom",
+    "NewRound",
+    "RemindsRules",
+    "SomeoneElseGotTheWord",
+    "TickingNoise",
+    "YouGotTheWord",
+    "YourTurnToDraw"
+  ]
+}

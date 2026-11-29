@@ -7,12 +7,21 @@
 - Lounge chat and shared Gallery: `~sarhut`
 - Legacy Global Chat and comet update bridge: retired
 - Desk and Gall agent: `%ursketch`
-- Version: 0.50.0
+- Version: 0.50.1
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
 - Lobby / direct room route: `/apps/ursketch/play`
 - Source: `https://github.com/infosovereignstack/urSketch`
+
+## End-of-game screen — November 29, 2026
+
+0.50.1 restores the winner/team WordArt and fireworks without drawing thumbnails.
+Ending a game no longer opens archive subscriptions to other players' ships.
+Saved artwork remains available in Social and the Gallery; the drawing-visibility
+setting now describes Social only. The browser has a disabled urSketch Manifesto
+button between Settings and Create Room, with five actions fitting desktop and
+mobile layouts. There is no separate click cue or UI-click sound in this release.
 
 ## Room controls — November 29, 2026
 

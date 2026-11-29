@@ -85,3 +85,10 @@ body.playing[data-layout=classic] .chat .classic-scroll-shell{border-bottom:2px 
 
 #friend-add-form{margin:12px 0 18px}#friend-add-form>label{display:block;margin-bottom:7px;font-size:12px}.friend-add-controls{display:flex;gap:8px;align-items:center}.friend-add-controls input{flex:1;min-width:0}.friend-add-controls button{min-width:210px;white-space:normal}#friend-add-status{margin:6px 0;font-size:12px}#friend-add-status:empty{display:none}
 @media(max-width:700px){.friend-add-controls{flex-wrap:wrap}.friend-add-controls input{flex-basis:100%}.friend-add-controls button{min-width:0;width:100%}}
+
+/* Five browser actions retain even spacing, with a disabled Manifesto placeholder. */
+@media(min-width:681px){body.browsing #lobby .browser-actions{left:0;right:0;gap:6px}body.browsing #lobby .browser-actions button{flex:0 1 auto;min-width:0}}
+#lobby #browser-manifesto:disabled{color:#999;cursor:default;text-shadow:0 1px #fff}
+@media(max-width:680px){body.browsing #lobby .browser-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}body.browsing #browser-friends{grid-column:1/-1}}
+@media(max-width:680px){body.browsing #lobby .browser-actions button{font-size:9px!important;letter-spacing:0;padding:0 3px!important}}
+@media(max-width:360px){body.browsing #browser-logo{width:100px}body.browsing #lobby .browser-actions{left:112px}}
