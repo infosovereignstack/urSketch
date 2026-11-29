@@ -1,0 +1,22 @@
+[
+  {
+    "host": "~habryl-ragdus-dozzod-sarhut",
+    "room": "english-easy-1",
+    "title": "English US 1",
+    "capacity": 25,
+    "count": 1,
+    "rounds": 16,
+    "version": "0.50.0",
+    "roomsJoined": false
+  },
+  {
+    "host": "~darwer-dozzod-sarhut",
+    "room": "english-us-2",
+    "title": "English US 2",
+    "capacity": 10,
+    "count": 0,
+    "rounds": 10,
+    "version": "0.50.0",
+    "roomsJoined": false
+  }
+]

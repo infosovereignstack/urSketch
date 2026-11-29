@@ -38,6 +38,11 @@ them. Browser tests cover command payloads, gray names/scores, placement beside
 Users, and unchanged header/canvas geometry. Only the distribution ship receives
 source imports; the new moon is installed from that publisher normally.
 
+Live checks confirmed 0.50.0 on both public hosts: English US 1 retained its
+25 seats and current 16-round game; English US 2 started empty with 10 seats
+and 10 rounds. No verification player joined either room. The new moon uses
+HTTP 8083 and loopback 12325 on this computer; verify identity before use.
+
 ## Telurphone server — November 26, 2026
 
 0.48.0 provisions Telurphone 1 (`phone-00000001`) on
