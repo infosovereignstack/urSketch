@@ -1,0 +1,13 @@
+{
+  "ship": "~dister-dozzod-sarhut",
+  "version": "0.50.2",
+  "exactClient": true,
+  "discoveryCoordinator": "~dister-dozzod-sarhut",
+  "publicFreeDrawDirectoryReady": true,
+  "telurphoneDirectoryReady": true,
+  "telurphoneAgentReady": true,
+  "localArchiveReady": true,
+  "emptyTelurphoneRooms": 0,
+  "roomsCreated": false,
+  "uploadsOrPostsCreated": false
+}

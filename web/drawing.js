@@ -130,8 +130,16 @@ function createDrawing({canvas, colors, canDraw, canSend=canDraw, send, error, s
     for(const l of visible)if(scratch)paintPair(ctx,scratch,l);else paint(ctx,l);
     if(gesture?.shape)paint(ctx,gesture.shape);ctx.restore();surfaceDirty=false;
   }
+  function syncControls(){
+    const disabled=!canDraw();
+    for(const control of $('tools')?.querySelectorAll('button,input')||[]){
+      // Free Draw owns its Save button's in-flight state separately.
+      if(control.id!=='solo-save'&&control.disabled!==disabled)control.disabled=disabled;
+    }
+  }
   // Score/chat snapshots share this path; copy the board only when pixels changed.
   function render(lines,token,authors=undefined,mask=null){
+    syncControls();
     const nextMask=Array.isArray(mask)?mask.slice():null;if(JSON.stringify(nextMask)!==JSON.stringify(obscuredColors))surfaceDirty=true;obscuredColors=nextMask;
     if(token!==serverToken){retryAt=0;retryWarning=false;pending=[];optimistic.clear();hiddenActions.clear();sending=null;sendingBatch=[];undoQueue=Promise.resolve();gesture=null;serverToken=token;resetBase();setZoom(1);}
     canonical=lines;ownActions=Array.isArray(authors)?new Set(authors):null;
@@ -277,5 +285,5 @@ function createDrawing({canvas, colors, canDraw, canSend=canDraw, send, error, s
   function paintObscured(){const colors=obscuredColors;ctx.save();ctx.setTransform(canvas.width/5,0,0,canvas.height/5,0,0);ctx.globalAlpha=1;for(let i=0;i<25;i++){ctx.fillStyle='#'+(colors?.[i]??0xffffff).toString(16).padStart(6,'0');ctx.fillRect(i%5,Math.floor(i/5),1,1);}ctx.restore();}
   function obscure(colors){obscuredColors=Array.isArray(colors)?colors.slice():null;repaint();}
   function interrupt(){gesture=null;space=false;repaint();}
-  return {render,resolution,mosaic,obscure,flushAll,clear,resetView(){setZoom(1);},configure,resetTools,resetPen,beginTurn,fit(){transform();fitClassic();},interrupt,cancel(){gesture=null;pending=[];optimistic.clear();hiddenActions.clear();resetBase();render(canonical,serverToken,ownActions?[...ownActions]:undefined,obscuredColors);setZoom(1);},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
+  return {render,syncControls,resolution,mosaic,obscure,flushAll,clear,resetView(){setZoom(1);},configure,resetTools,resetPen,beginTurn,fit(){transform();fitClassic();},interrupt,cancel(){gesture=null;pending=[];optimistic.clear();hiddenActions.clear();resetBase();render(canonical,serverToken,ownActions?[...ownActions]:undefined,obscuredColors);setZoom(1);},undo,get selected(){return selected;},get color(){return color;},get zoom(){return zoom;},select,setColor,setWidth};
 }

@@ -1,0 +1,12 @@
+{
+  "version": "0.50.2",
+  "seededAllToolsDisabled": true,
+  "toolsReenabledDuringTelurphoneDrawing": true,
+  "toolAndColorSelectionVerified": true,
+  "doneLocksTools": true,
+  "editRestoresToolsBeforeSlowAcknowledgment": true,
+  "hostClosureLocksTools": true,
+  "drawingUploadRegressionPassed": true,
+  "freeDrawRegressionPassed": true,
+  "shipActionsMocked": true
+}

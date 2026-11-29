@@ -7,12 +7,23 @@
 - Lounge chat and shared Gallery: `~sarhut`
 - Legacy Global Chat and comet update bridge: retired
 - Desk and Gall agent: `%ursketch`
-- Version: 0.50.1
+- Version: 0.50.2
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
 - Lobby / direct room route: `/apps/ursketch/play`
 - Source: `https://github.com/infosovereignstack/urSketch`
+
+## Telurphone tool availability — November 29, 2026
+
+0.50.2 synchronizes the shared drawing controls with current drawing permission
+on canvas updates, layout changes and local connection changes. Previously,
+regular urSketch guessing disabled the tools, and entering telurphone never
+cleared those disabled attributes. Drawing and Edit now enable the controls;
+Done and authoritative host closure disable them. Free Draw retains its separate
+Save-button busy state. Regression tests seed stale disabled controls, exercise
+brush/pen and color selection, draw after Edit with delayed acknowledgments,
+and verify host closure, confirmed upload draining and solo-mode behavior.
 
 ## End-of-game screen — November 29, 2026
 

@@ -29,7 +29,7 @@ const colors = [
   ['#8cbaee','Light blue'],['#02f102','Lime'],['#fffa85','Light yellow'],['#fe9c3b','Orange'],['#e67287','Pink'],['#f3ccbd','Light peach'],['#ba7b58','Tan'],['#ffffff','White']
 ];
 function toast(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').hidden = true, 4500); }
-function connection(text, good) { $('status').textContent = text; $('status-dot').classList.toggle('connected', good); connectionReady = good; renderPlayerTotal(); chatControls(); busyControls(); roomInputControls(); }
+function connection(text, good) { $('status').textContent = text; $('status-dot').classList.toggle('connected', good); connectionReady = good; drawing?.syncControls(); renderPlayerTotal(); chatControls(); busyControls(); roomInputControls(); }
 function element(tag, className, text) { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; }
 function rejectedAction(action){
   const detail={'set-away':'Your room membership may have expired. Rejoin the room to change Away status.','round-count':'A room admin can extend the current game or reset it to 10 rounds.',telephone:'The room or turn may have changed. Check your connection and current task before retrying.','unveil-length':'Only a room admin can change the Unveil timer. Choose 30 seconds, 1 minute, 2 minutes or 3 minutes.',undo:'Only the current artist can undo an action in the active drawing turn.',admin:'Room-admin access is required to change settings. Choose 10–600 seconds and available word lists.', 'reset-timer':'Room-admin access is required to reset an active drawing round.', 'admin-access':'Only game admins can revoke or restore room-admin access.', 'custom-words':'A room admin can upload up to five lists with 101–5,000 unique plain-text entries each.',join:'The room may be full or no longer available.',guess:'The drawing turn may have changed, or you have already guessed correctly.',hint:'Only the artist can give hints, before the first correct guess and up to three times.',draw:'The drawing turn may have changed or its command limit was reached.',start:'Room admins can start the first game when at least two players are present. Later games start automatically.',skip:'Only the current artist can end this drawing turn.',chat:'The message may contain the secret word.',heartbeat:'Your membership may have expired. Use Rejoin to return.',warn:'Both players must still be in the room.',kick:'Room admins can remove players in this room. Game admins are protected from lower-level removal.', 'join-lounge':'Groups could not join the Lounge. Open Groups on your ship and try again.', 'global-chat':'Messages must be at most 240 bytes and at least one second apart.'};
@@ -581,7 +581,7 @@ function renderRoom(data) {
   $('hint-letters').textContent=mask.split(' ').map(word=>Array.from(word).join(' ')).join('   ');
   $('studio-toolbar').hidden=!freeDraw()&&(data.phase!=='drawing'||(!isArtist()&&!mask));
   $('hint-length').textContent=mask?`${Array.from(mask).filter(c=>c!==' ').length} letters`:'';
-  for(const control of $('tools').querySelectorAll('button,input'))control.disabled=!canDraw();
+  drawing.syncControls();
   $('skip').disabled=!canDraw();
   $('drawing-status').textContent=freeDraw()?'Free draw together until the host starts.':canDraw()?'Draw the word. No letters or numbers.':data.phase==='drawing'?'Watch the drawing. Enter guesses in Game.':'Everyone has an artist in them.';
   roomInputControls();
@@ -763,6 +763,7 @@ function installClassicScrollbars(){
   }
 }
 function syncThemeLayout(){
+  drawing?.syncControls();
   if(document.body.dataset.mobile==='true'&&selectedChat==='chat')selectChat('game');
   $('guess-form').querySelector('button').textContent=document.body.dataset.mobile==='true'?'Send':'↑';
   const classic=document.body.dataset.layout==='classic'&&!solo?.active;
