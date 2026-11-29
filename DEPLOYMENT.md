@@ -1,18 +1,42 @@
 # urSketch deployment
 
 - Publisher: `~dister-dozzod-sarhut`
-- Public game server: `~habryl-ragdus-dozzod-sarhut` — English US 1
+- Public game servers: `~habryl-ragdus-dozzod-sarhut` — English US 1 (25 seats for testing); `~darwer-dozzod-sarhut` — English US 2 (10 seats)
 - Dedicated telurphone server: `~picter-dozzod-sarhut` — Telurphone 1
 - Public Free Draw and telurphone directories: `~dister-dozzod-sarhut`
 - Lounge chat and shared Gallery: `~sarhut`
 - Legacy Global Chat and comet update bridge: retired
 - Desk and Gall agent: `%ursketch`
-- Version: 0.49.0
+- Version: 0.50.0
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
 - Lobby / direct room route: `/apps/ursketch/play`
 - Source: `https://github.com/infosovereignstack/urSketch`
+
+## Room controls — November 29, 2026
+
+0.50.0 adds English US 2 (`english-us-2`) on `~darwer-dozzod-sarhut`,
+with the Default word list and a 10-player limit. Newly created urSketch rooms
+also default to 10 seats. Existing version-20 rooms retain their previous
+25-player limit; English US 1 explicitly stays at 25 for testing. Room capacity
+is enforced by the host and included in room and lobby snapshots.
+
+State 21 adds per-room options without changing existing room nouns. Away
+players retain membership, scores, guessing and chat, but are gray and skipped
+in drawing rotation. Going Away while drawing ends the turn using the existing
+three-second artwork hold. If everyone is Away, drawing pauses until someone
+returns. Away status survives a reload and clears when the room empties.
+
+Room admins can extend a current game to 10–1,000 rounds or reset its total to
+10. An explicit choice holds through later joins. Resetting below the current
+round lets that round finish before the normal ending. The next game computes
+its normal count again (at least 10, increasing for the testing room's players).
+
+Native tests run on `%ursketch-check` and inspect returned cards without executing
+them. Browser tests cover command payloads, gray names/scores, placement beside
+Users, and unchanged header/canvas geometry. Only the distribution ship receives
+source imports; the new moon is installed from that publisher normally.
 
 ## Telurphone server — November 26, 2026
 

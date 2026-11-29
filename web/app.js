@@ -32,7 +32,7 @@ function toast(message) { $('toast').textContent = message; $('toast').hidden = 
 function connection(text, good) { $('status').textContent = text; $('status-dot').classList.toggle('connected', good); connectionReady = good; renderPlayerTotal(); chatControls(); busyControls(); roomInputControls(); }
 function element(tag, className, text) { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; }
 function rejectedAction(action){
-  const detail={telephone:'The room or turn may have changed. Check your connection and current task before retrying.','unveil-length':'Only a room admin can change the Unveil timer. Choose 30 seconds, 1 minute, 2 minutes or 3 minutes.',undo:'Only the current artist can undo an action in the active drawing turn.',admin:'Room-admin access is required to change settings. Choose 10–600 seconds and available word lists.', 'reset-timer':'Room-admin access is required to reset an active drawing round.', 'admin-access':'Only game admins can revoke or restore room-admin access.', 'custom-words':'A room admin can upload up to five lists with 101–5,000 unique plain-text entries each.',join:'The room may be full or no longer available.',guess:'The drawing turn may have changed, or you have already guessed correctly.',hint:'Only the artist can give hints, before the first correct guess and up to three times.',draw:'The drawing turn may have changed or its command limit was reached.',start:'Room admins can start the first game when at least two players are present. Later games start automatically.',skip:'Only the current artist can end this drawing turn.',chat:'The message may contain the secret word.',heartbeat:'Your membership may have expired. Use Rejoin to return.',warn:'Both players must still be in the room.',kick:'Room admins can remove players in this room. Game admins are protected from lower-level removal.', 'join-lounge':'Groups could not join the Lounge. Open Groups on your ship and try again.', 'global-chat':'Messages must be at most 240 bytes and at least one second apart.'};
+  const detail={'set-away':'Your room membership may have expired. Rejoin the room to change Away status.','round-count':'A room admin can extend the current game or reset it to 10 rounds.',telephone:'The room or turn may have changed. Check your connection and current task before retrying.','unveil-length':'Only a room admin can change the Unveil timer. Choose 30 seconds, 1 minute, 2 minutes or 3 minutes.',undo:'Only the current artist can undo an action in the active drawing turn.',admin:'Room-admin access is required to change settings. Choose 10–600 seconds and available word lists.', 'reset-timer':'Room-admin access is required to reset an active drawing round.', 'admin-access':'Only game admins can revoke or restore room-admin access.', 'custom-words':'A room admin can upload up to five lists with 101–5,000 unique plain-text entries each.',join:'The room may be full or no longer available.',guess:'The drawing turn may have changed, or you have already guessed correctly.',hint:'Only the artist can give hints, before the first correct guess and up to three times.',draw:'The drawing turn may have changed or its command limit was reached.',start:'Room admins can start the first game when at least two players are present. Later games start automatically.',skip:'Only the current artist can end this drawing turn.',chat:'The message may contain the secret word.',heartbeat:'Your membership may have expired. Use Rejoin to return.',warn:'Both players must still be in the room.',kick:'Room admins can remove players in this room. Game admins are protected from lower-level removal.', 'join-lounge':'Groups could not join the Lounge. Open Groups on your ship and try again.', 'global-chat':'Messages must be at most 240 bytes and at least one second apart.'};
   return new Error('The host could not accept this action. '+(detail[action]||'Check your room connection and try again.'));
 }
 class Eyre {
@@ -132,7 +132,7 @@ function busyControls(){const busy=browsing||joining;$('host-search').disabled=b
 const roomRecovery=createRoomRecovery({save:record=>{try{record?UrSketchStore.setItem(recoveryKey,JSON.stringify(record)):UrSketchStore.removeItem(recoveryKey);}catch{}},changed:record=>{savedRoom=record;renderRecovery();}});
 function saveRecovery(record){roomRecovery.set(record);}
 let recoverySub=null,recoveryTarget='';
-function recoveryRecord(title){return {host,id:roomId,title:title||state?.title||roomId,count:state?.players?.length||0,capacity:25};}
+function recoveryRecord(title){return {host,id:roomId,title:title||state?.title||roomId,count:state?.players?.length||0,capacity:state?.capacity||10};}
 function rememberRoom(title){if(roomId)roomRecovery.remember(recoveryRecord(title));}
 function renderRecovery(){if(!savedRoom&&recoverySub!==null){const old=recoverySub;recoverySub=null;recoveryTarget='';void api.unsubscribe(old).catch(()=>{});}if(!state)renderRoomList();}
 function updateRecoveryDial(){const dial=$('recovery-dial');if(!dial)return;const ms=roomRecovery.remaining;dial.style.setProperty('--sweep',`${Math.min(1,ms/120000)*360}deg`);dial.classList.toggle('urgent',ms<=20000);dial.setAttribute('aria-label',`${Math.ceil(ms/1000)} seconds to reconnect`);$('rejoin-room')?.setAttribute('title',`${Math.ceil(ms/1000)} seconds remaining`);}
@@ -231,7 +231,7 @@ function renderRoomList(){
   const rows=new Map();
   for(const room of OFFICIAL_ROOMS){
     const live=knownHosts.get(room.host)?.data?.rooms.find(r=>r.id===room.id);
-    rows.set(`${room.host}/${room.id}`,{...room,...live,unavailable:!live,count:live?.count??0,capacity:live?.capacity||25});
+    rows.set(`${room.host}/${room.id}`,{...room,...live,unavailable:!live,count:live?.count??0,capacity:live?.capacity||room.capacity||10});
   }
   for(const [ship,entry] of knownHosts)for(const room of entry.data?.rooms||[])
     rows.set(`${ship}/${room.id}`,{...room,host:ship});
@@ -372,7 +372,7 @@ async function joinRoom(id,title='',{alreadyMember=false}={}){
       if(data.kind==='removed'||(['state','room'].includes(data.kind)&&Array.isArray(data.players)&&!data.players.some(p=>p.ship===SELF))){if(firstView&&data.kind!=='removed')return false;const kicked=data.messages?.some(m=>m.kind==='kick'&&m.ship===SELF);if(data.kind==='removed'&&savedRoom?.host===host&&savedRoom?.id===id)saveRecovery(null);if(kicked)toast('A room admin removed you. You can join again when you choose.');if(firstView)throw new Error('That room is no longer available.');localLeave();operation('join-status','Your place in that room has ended.');return false;}
       data=roomEvent(data);if(!data)return false;
       if(data.kind!=='room')throw new Error('The host did not return a room.');
-      if(firstView)roomRecovery.entered({host,id,title:data.title||title,count:data.players.length,capacity:25});
+      if(firstView)roomRecovery.entered({host,id,title:data.title||title,count:data.players.length,capacity:data.capacity||10});
       firstView=false;renderRoom(data);return true;
     };
     roomReceiver=receive;roomStream=true;
@@ -518,6 +518,7 @@ function renderRoom(data) {
   $('phase-label').textContent=labels[data.phase];$('game-status').textContent=data.phase;
   $('artist-secret').hidden=!(isArtist()&&data.phase==='drawing');
   $('word').textContent=isArtist()?data.answer:'';$('word-value').textContent=data.artistValue??10;
+  const away=data.players.find(p=>p.ship===SELF)?.away===true;$('away-toggle').setAttribute('aria-pressed',String(away));$('away-toggle').title=away?'Return to the drawing rotation':'Stay in the room and skip your drawing turns';
   $('player-count').textContent=`${data.players.length}/${data.capacity||25}`;
   rosterOrder=rosterOrder.filter(ship=>data.players.some(p=>p.ship===ship));
   for(const p of data.players)if(!rosterOrder.includes(p.ship))rosterOrder.push(p.ship);
@@ -538,7 +539,7 @@ function renderRoom(data) {
         row.onclick=()=>inspectPlayer(row.player);row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectPlayer(row.player);}};
       }
       row.player=p;
-      const classes=[p.ship===SELF?'me':'',data.phase==='drawing'&&p.solved?'solved':''].filter(Boolean).join(' ');
+      const classes=[p.ship===SELF?'me':'',data.phase==='drawing'&&p.solved?'solved':'',p.away?'away':''].filter(Boolean).join(' ');
       if(row.className!==classes)row.className=classes;
       updatePlayerPortrait(row,p);
       const label=row.querySelector('.player-name'),name=p.name||p.ship,nameKey=JSON.stringify([name,p.team||'']);
@@ -674,6 +675,7 @@ const creationKey=`ursketch.pending-create.${SELF}`;
 let pendingCreation=null,creating=false;
 try{const saved=JSON.parse(sessionStorage.getItem(creationKey)||'null');if(saved&&/^room-[a-f0-9]{8}$/.test(saved.id)&&typeof saved.title==='string')pendingCreation=saved;}catch{}
 function saveCreation(value){pendingCreation=value;try{value?sessionStorage.setItem(creationKey,JSON.stringify(value)):sessionStorage.removeItem(creationKey);}catch{}}
+$('away-toggle').onclick=()=>run(async()=>{if(!state||phone?.active||solo?.active)return;const button=$('away-toggle');button.disabled=true;try{await api.poke('set-away',{away:button.getAttribute('aria-pressed')!=='true'});}finally{button.disabled=false;}});
 $('create-open').onclick=()=>{$('create-error').hidden=true;$('create-status').hidden=!pendingCreation;if(pendingCreation){$('title').value=pendingCreation.title;$('create-status').textContent='Retry will check your previous room request on your own ship.';}$('create-dialog').showModal();};$('cancel-create').onclick=()=>$('create-dialog').close();
 $('create-form').onsubmit=event=>{event.preventDefault();run(async()=>{
   if(creating)return;creating=true;

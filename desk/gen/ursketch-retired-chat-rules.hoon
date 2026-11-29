@@ -1,4 +1,4 @@
-/+  *ursketch-types, ursketch-game, ursketch-assets, ursketch-wire, ursketch-media, ursketch-room-extras, ursketch-servers, ursketch-admins, fb=ursketch-feedback, rl=ursketch-room-log, fd=ursketch-free-draw
+/+  *ursketch-types, ursketch-game, ursketch-assets, ursketch-wire, ursketch-media, ursketch-room-extras, ursketch-servers, ursketch-admins, fb=ursketch-feedback, rl=ursketch-room-log, fd=ursketch-free-draw, opts=ursketch-room-options
 |%
 +$  card  card:agent:gall
 +$  state-0  [%0 rooms=(map @t old-room)]
@@ -23,6 +23,7 @@
 +$  state-18  [%18 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p))]
 +$  state-19  [%19 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl]
 +$  state-20  [%20 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl veils=(map @t [token=@ud colors=(list @ud)])]
++$  state-21  [%21 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl veils=(map @t [token=@ud colors=(list @ud)]) options=(map @t options:opts)]
 --
 :-  %say
 |=  [[now=@da eny=@uvJ bek=beak:clay] [[desk=@tas ~] *]]
@@ -36,7 +37,7 @@
   =/  old=state-20  *state-20
   =.  old  old(global-chat ~[[~zod 'Artist' 'Old message' now]], names (~(put by names.old) ~zod 'Artist'), preferences (~(put by preferences.old) 'saved' [%s 'kept']))
   =/  loaded  (on-load:initial !>(old))
-  =/  current=state-20  !<(state-20 on-save:+.loaded)
+  =/  current=state-21  !<(state-21 on-save:+.loaded)
   ?>  ?&(?=(~ global-chat.current) =(names.old names.current) =(preferences.old preferences.current))
   ?>  (lien -.loaded |=(c=card =(c [%give %kick ~[/global-chat] ~])))
   ?>  ?=(~ (mole |.((on-watch:+.loaded /global-chat))))

@@ -3,6 +3,14 @@
     "host": "~habryl-ragdus-dozzod-sarhut",
     "id": "english-easy-1",
     "title": "English US 1",
-    "wordList": "default"
+    "wordList": "default",
+    "capacity": 25
+  },
+  {
+    "host": "~darwer-dozzod-sarhut",
+    "id": "english-us-2",
+    "title": "English US 2",
+    "wordList": "default",
+    "capacity": 10
   }
 ]

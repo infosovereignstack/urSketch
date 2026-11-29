@@ -3,7 +3,14 @@
 ++  configured
   |=  [host=@p rid=@t]
   ^-  ?
-  (lien servers:ursketch-server-catalog |=([ship=@p id=@t title=@t bank=@t] ?&(=(host ship) =(rid id))))
+  (lien servers:ursketch-server-catalog |=([ship=@p id=@t title=@t bank=@t capacity=@ud] ?&(=(host ship) =(rid id))))
+++  capacity
+  |=  [host=@p rid=@t fallback=@ud]
+  ^-  @ud
+  =/  entries=(list server:ursketch-server-catalog)
+    (skim servers:ursketch-server-catalog |=(s=server:ursketch-server-catalog ?&(=(host host.s) =(rid id.s))))
+  ?~  entries  fallback
+  capacity.i.entries
 ++  provision
   |=  [rooms=(map @t room) host=@p]
   ^-  (map @t room)

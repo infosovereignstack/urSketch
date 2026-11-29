@@ -1,0 +1,34 @@
+{
+  "version": "0.50.0",
+  "nativeAgentCompiled": true,
+  "nativeRoomOptions": {
+    "v20MigrationPreservesRoomsScoresHistoryAndNames": true,
+    "awaySkipsDrawingRetainsChat": true,
+    "allAwayPausesAndReturnResumes": true,
+    "artistAwayHoldsCanvasThreeSeconds": true,
+    "roundControlsAuthenticated": true,
+    "roundChangesPreserveAnswerTokenDeadlineAndScores": true,
+    "resetStaysTenAfterSixteenthPlayerJoins": true,
+    "newRoomCapacityTenEnforced": true,
+    "englishUS1Capacity": 25,
+    "englishUS2Capacity": 10,
+    "reloadPreservesOptions": true,
+    "cardsExecuted": false
+  },
+  "nativeRegressions": [
+    "state migrations",
+    "admin authorization",
+    "official room provisioning",
+    "default word bank",
+    "retired global chat",
+    "Unveil compatibility"
+  ],
+  "browserChecks": [
+    "Admin Panel actions and responsive layout",
+    "Away command payloads",
+    "Away name and score gray",
+    "Away control fits Users heading",
+    "header/canvas geometry unchanged"
+  ],
+  "liveRoomsJoinedOrStarted": false
+}

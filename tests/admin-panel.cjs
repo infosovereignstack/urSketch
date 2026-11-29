@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p
  await page.setContent('<style>'+read('web/settings-layout.css')+'</style><button id="settings-open">Settings</button>'+dialog);
  await page.evaluate(()=>{
   window.URSKETCH_SHIP='~sarhut';window.UrSketchStore={ship:'~sarhut',status:'Saved on your ship.',getItem:()=>null,setItem:()=>{},removeItem:()=>{},flush:async()=>{}};window.openGroupsDm=async()=>{};
-  window.actions=[];window.current={gameAdmin:true,phase:'drawing',players:[{ship:'~sarhut',name:'Host'},{ship:'~nec',name:'Guest'},{ship:'~lormun-timfer-tildex-tagtyv--midnyx-racrys-macmyn-wanzod',name:'Comet'}],admin:{seconds:120,enabled:['default'],custom:[],access:[{ship:'~sarhut',name:'Host',protected:true,revoked:false},{ship:'~nec',name:'Guest',protected:false,revoked:false}]}};
+  window.actions=[];window.current={gameAdmin:true,phase:'drawing',rounds:16,turn:2,players:[{ship:'~sarhut',name:'Host'},{ship:'~nec',name:'Guest'},{ship:'~lormun-timfer-tildex-tagtyv--midnyx-racrys-macmyn-wanzod',name:'Comet'}],admin:{seconds:120,enabled:['default'],custom:[],access:[{ship:'~sarhut',name:'Host',protected:true,revoked:false},{ship:'~nec',name:'Guest',protected:false,revoked:false}]}};
  });
  for(const script of ['feedback','settings','admin'])await page.addScriptTag({content:read('web/'+script+'.js')});
  await page.evaluate(()=>{window.settings=createSettings({});window.admin=createRoomAdmin({getState:()=>current,perform:async(action,data)=>actions.push({action,data})});admin.render(current);});
@@ -27,8 +27,10 @@ const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p
  await page.locator('#admin-ship').fill('~bud');await page.locator('#admin-grant').click();await page.waitForFunction(()=>actions.length===4);assert.equal(await page.evaluate(()=>actions[3].data.player),'~bud');
  assert(await page.getByRole('button',{name:'Game admin (permanent)'}).isDisabled());
  await page.getByRole('button',{name:'Revoke room admin',exact:true}).click();await page.waitForFunction(()=>actions.length===5);assert.equal(await page.evaluate(()=>actions[4].data.revoked),true);
+ await page.locator('#admin-round-count').fill('24');await page.locator('#admin-extend-rounds').click();await page.waitForFunction(()=>actions.length===6);assert.deepEqual(await page.evaluate(()=>actions[5]),{action:'round-count',data:{rounds:24,reset:false}});
+ await page.locator('#admin-reset-rounds').click();await page.waitForFunction(()=>actions.length===7);assert.deepEqual(await page.evaluate(()=>actions[6]),{action:'round-count',data:{rounds:10,reset:true}});
  for(const size of [{width:1366,height:768},{width:800,height:600},{width:390,height:844}]){await page.setViewportSize(size);assert(await page.locator('.settings-panels').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Admin panel fits viewport');}
  await page.evaluate(()=>{current={...current,gameAdmin:false};admin.render(current);});assert(await page.locator('#admin-access-section').isHidden());assert(await page.locator('#admin-form').isVisible());
- await page.evaluate(()=>{current=null;admin.render(null);});assert(await page.locator('#admin-controls').isHidden());assert(await page.locator('#admin-unavailable').isVisible());
+ await page.evaluate(()=>{current=null;admin.render(null);});assert(await page.locator('#admin-controls').isHidden());assert(await page.locator('#tab-admin').isHidden());
  assert.deepEqual(errors,[]);await browser.close();console.log('PASS: integrated Admin Panel, disabled banks, no difficulty/shield, timer/list payloads, player/manual/comet grants, protected admins, revocations, permission visibility and responsive layout');
 })().catch(e=>{console.error(e);process.exit(1);});

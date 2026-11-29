@@ -34,12 +34,14 @@ for server in servers:
         raise ValueError('Invalid official room host or ID')
     if not re.fullmatch(r'[A-Za-z0-9 -]{1,48}',server['title']) or server['wordList'] not in ('default',):
         raise ValueError('Invalid official room title or word list')
+    if type(server.get('capacity')) is not int or not 2<=server['capacity']<=25:
+        raise ValueError('Official room capacity must be 2–25')
     key=(server['host'],server['id'])
     if key in seen:raise ValueError('Duplicate official room')
     seen.add(key)
-catalog='\n'.join("    ["+s['host']+" '"+s['id']+"' '"+s['title']+"' '"+s['wordList']+"']" for s in servers)
+catalog='\n'.join("    ["+s['host']+" '"+s['id']+"' '"+s['title']+"' '"+s['wordList']+"' "+str(s['capacity'])+"]" for s in servers)
 atomic_text(ROOT/'desk/lib/ursketch-server-catalog.hoon',
-    '::  Generated from web/servers.json by scripts/build.py.\n|%\n+$  server  [host=@p id=@t title=@t bank=@t]\n++  servers\n  ^-  (list server)\n  :~\n'+catalog+'\n  ==\n--\n')
+    '::  Generated from web/servers.json by scripts/build.py.\n|%\n+$  server  [host=@p id=@t title=@t bank=@t capacity=@ud]\n++  servers\n  ^-  (list server)\n  :~\n'+catalog+'\n  ==\n--\n')
 telephone_servers=json.loads((ROOT/'web/telurphone-servers.json').read_text())
 seen=set()
 for server in telephone_servers:

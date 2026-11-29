@@ -1,8 +1,9 @@
-/+  *ursketch-types, ursketch-game, ursketch-room-extras, fb=ursketch-feedback, rl=ursketch-room-log
+/+  *ursketch-types, ursketch-game, ursketch-room-extras, fb=ursketch-feedback, rl=ursketch-room-log, opts=ursketch-room-options
 |%
 +$  global-message  [who=@p label=@t text=@t at=@da]
 +$  state-19  [%19 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl]
 +$  state-20  [%20 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl veils=(map @t [token=@ud colors=(list @ud)])]
++$  state-21  [%21 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl veils=(map @t [token=@ud colors=(list @ud)]) options=(map @t options:opts)]
 --
 :-  %say
 |=  [[now=@da eny=@uvJ bek=beak:clay] [[desk=@tas ~] *]]
@@ -31,7 +32,7 @@
   =/  guess=json  (need (de:json:html '{"action":"guess","host":"~sarhut","room":"unveil-test","token":1,"text":"cat"}'))
   =/  guest=agent:gall  ~(. host bowl(src ~nec))
   =/  early  (on-poke:guest %json !>(guess))
-  =/  v=state-20  !<(state-20 on-save:+.early)
+  =/  v=state-21  !<(state-21 on-save:+.early)
   =/  before=room  (~(got by rooms.v) 'unveil-test')
   ?>  ?&(=(0 solves.before) =(deadline.before deadline.r))
   =/  watcher  (on-watch:guest /stream/unveil-test/~nec)
@@ -72,7 +73,7 @@
   ?>  =([%b %.y] (~(got by p.prefetched-packet) 'preloaded'))
   =/  still-early=agent:gall  ~(. host bowl(src ~nec, now (add now ~s119)))
   =/  early-again  (on-poke:still-early %json !>(guess))
-  =/  early-state=state-20  !<(state-20 on-save:+.early-again)
+  =/  early-state=state-21  !<(state-21 on-save:+.early-again)
   ?>  =(0 solves:(~(got by rooms.early-state) 'unveil-test'))
   =/  clock-json=json  (need (de:json:html '{"action":"clock","host":"~sarhut","room":"unveil-test","nonce":"test-probe"}'))
   =/  clock-guest=agent:gall  ~(. host bowl(src ~nec, sup subscriptions))
@@ -85,27 +86,27 @@
   =/  other-clock=agent:gall  ~(. host bowl(src ~bud, sup subscriptions))
   =/  private-clock  (on-poke:other-clock %json !>(clock-json))
   ?>  ?=(~ -.private-clock)
-  =/  clock-state=state-20  !<(state-20 on-save:+.clock-reply)
-  =/  host-state=state-20  !<(state-20 on-save:host)
+  =/  clock-state=state-21  !<(state-21 on-save:+.clock-reply)
+  =/  host-state=state-21  !<(state-21 on-save:host)
   ?>  =(rooms.clock-state rooms.host-state)
   =/  reveal-host=agent:gall  ~(. host bowl(now (add now ~s120)))
   =/  opened  (on-arvo:reveal-host /turn/unveil-test/1 [%behn %wake ~])
-  =/  v=state-20  !<(state-20 on-save:+.opened)
+  =/  v=state-21  !<(state-21 on-save:+.opened)
   =/  open-room=room  (~(got by rooms.v) 'unveil-test')
   ?>  ?&(finish-clock.open-room =(deadline.open-room deadline.r))
   =/  after=agent:gall  ~(. +.opened bowl(src ~nec, now (add now ~s125)))
   =/  scored  (on-poke:after %json !>(guess))
-  =/  v=state-20  !<(state-20 on-save:+.scored)
+  =/  v=state-21  !<(state-21 on-save:+.scored)
   =/  scored-room=room  (~(got by rooms.v) 'unveil-test')
   ?>  ?&(=(1 solves.scored-room) =(deadline.scored-room deadline.r) =(10 score:(head players.scored-room)))
   =/  last=agent:gall  ~(. +.scored bowl(src ~bud, now (add now ~s126)))
   =/  all  (on-poke:last %json !>(guess))
-  =/  v=state-20  !<(state-20 on-save:+.all)
+  =/  v=state-21  !<(state-21 on-save:+.all)
   =/  all-room=room  (~(got by rooms.v) 'unveil-test')
   ?>  ?&(?=(%drawing phase.all-room) =(2 solves.all-room) =(deadline.all-room deadline.r))
   =/  end=agent:gall  ~(. +.all bowl(now (add now ~s140)))
   =/  finished  (on-arvo:end /turn/unveil-test/1 [%behn %wake ~])
-  =/  v=state-20  !<(state-20 on-save:+.finished)
+  =/  v=state-21  !<(state-21 on-save:+.finished)
   =/  final=room  (~(got by rooms.v) 'unveil-test')
   ?>  ?&(?=(%reveal phase.final) =(deadline.final (add now ~s143)))
   ::  Selecting any supported length immediately resets the current drawing timer.
@@ -115,7 +116,7 @@
       =/  j=json
         [%o (~(gas by *(map @t json)) ~[['action' s+'unveil-length'] ['host' s+'~sarhut'] ['room' s+'unveil-test'] ['seconds' (numb:enjs:format seconds)]])]
       =/  changed  (on-poke:setter %json !>(j))
-      =/  saved=state-20  !<(state-20 on-save:+.changed)
+      =/  saved=state-21  !<(state-21 on-save:+.changed)
       =/  current=room  (~(got by rooms.saved) 'unveil-test')
       =/  previous=room  (~(got by rooms.host-state) 'unveil-test')
       ?&  =(seconds seconds.settings.current)
@@ -129,20 +130,20 @@
   ::  The older Save room settings route must also apply a changed timer now.
   =/  save=json  (need (de:json:html '{"action":"admin","host":"~sarhut","room":"unveil-test","seconds":30,"enabled":["default"]}'))
   =/  saved  (on-poke:setter %json !>(save))
-  =/  saved-state=state-20  !<(state-20 on-save:+.saved)
+  =/  saved-state=state-21  !<(state-21 on-save:+.saved)
   =/  thirty=room  (~(got by rooms.saved-state) 'unveil-test')
   ?>  ?&(=(30 seconds.settings.thirty) =(deadline.thirty (add now ~s60)))
   ?>  (veiled:ursketch-game thirty (add now ~s39))
   ?>  !(veiled:ursketch-game thirty (add now ~s40))
   =/  thirty-host=agent:gall  ~(. +.saved bowl(now (add now ~s40)))
   =/  thirty-reveal  (on-arvo:thirty-host /turn/unveil-test/1 [%behn %wake ~])
-  =/  thirty-state=state-20  !<(state-20 on-save:+.thirty-reveal)
+  =/  thirty-state=state-21  !<(state-21 on-save:+.thirty-reveal)
   ?>  finish-clock:(~(got by rooms.thirty-state) 'unveil-test')
   =/  forbidden=json  (need (de:json:html '{"action":"unveil-length","host":"~sarhut","room":"unveil-test","seconds":30}'))
   ?>  ?=(~ (mole |.((on-poke:guest %json !>(forbidden)))))
   =/  revealed-owner=agent:gall  ~(. +.opened bowl(src ~zod, now (add now ~s125)))
   =/  restarted  (on-poke:revealed-owner %json !>(forbidden))
-  =/  restarted-state=state-20  !<(state-20 on-save:+.restarted)
+  =/  restarted-state=state-21  !<(state-21 on-save:+.restarted)
   =/  restarted-room=room  (~(got by rooms.restarted-state) 'unveil-test')
   ?>  ?&(!finish-clock.restarted-room =(deadline.restarted-room (add now ~s175)))
   =/  old-timer=agent:gall  ~(. +.restarted bowl(now (add now ~s140)))
