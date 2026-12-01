@@ -7,12 +7,26 @@
 - Lounge chat and shared Gallery: `~sarhut`
 - Legacy Global Chat and comet update bridge: retired
 - Desk and Gall agent: `%ursketch`
-- Version: 0.50.3
+- Version: 0.50.4
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
 - Lobby / direct room route: `/apps/ursketch/play`
 - Source: `https://github.com/infosovereignstack/urSketch`
+
+## Rejoined artwork completion — November 30, 2026
+
+0.50.4 lets a resumed drawing turn replace its earlier partial local save. This
+covers urSketch/shared pre-game Free Draw and Telurphone, preserving the same
+archive ID and all final commands. The two affected browser regressions passed,
+including a leave/rejoin/append/leave sequence. The native backend is unchanged
+from 0.50.3's isolated tests.
+
+0.50.3 was verified on the publisher and all three room-host moons through normal
+distribution. Its first idle traffic samples fell from 150.825 to 0 incoming
+packets/second on English US 1 and from 177.092 to 0.158 on the Telurphone host.
+These were short (100/101-second) post-update observations, not a multiplayer
+latency benchmark. Existing event logs were not truncated or compacted.
 
 ## Artist-local archive traffic fix — November 30, 2026
 

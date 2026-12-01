@@ -1,0 +1,81 @@
+{
+  "method": "Exact event ranges from isolated APFS copies, 120 seconds before upgrade compared with post-upgrade interval excluding first 20 seconds; no keys or message bodies read. Copies removed.",
+  "ships": [
+    {
+      "ship": "~habryl-ragdus-dozzod-sarhut",
+      "upgradeUnixTime": 1796092618,
+      "windows": [
+        {
+          "label": "before",
+          "start": "2026-12-01T02:34:48+00:00",
+          "end": "2026-12-01T02:36:48+00:00",
+          "seconds": 120,
+          "events": 18860,
+          "eventTypes": {
+            "hear": 18099,
+            "wake": 758,
+            "receive": 3
+          },
+          "eventsPerSecond": 157.167,
+          "incomingPacketsPerSecond": 150.825,
+          "serializedRecordBytes": 3829873
+        },
+        {
+          "label": "after",
+          "start": "2026-12-01T02:37:18+00:00",
+          "end": "2026-12-01T02:38:58+00:00",
+          "seconds": 100,
+          "events": 172,
+          "eventTypes": {
+            "wake": 162,
+            "request": 9,
+            "cancel-request": 1
+          },
+          "eventsPerSecond": 1.72,
+          "incomingPacketsPerSecond": 0.0,
+          "serializedRecordBytes": 9514
+        }
+      ],
+      "incomingPacketReductionPercent": 100.0
+    },
+    {
+      "ship": "~picter-dozzod-sarhut",
+      "upgradeUnixTime": 1796092616,
+      "windows": [
+        {
+          "label": "before",
+          "start": "2026-12-01T02:34:46+00:00",
+          "end": "2026-12-01T02:36:46+00:00",
+          "seconds": 120,
+          "events": 21761,
+          "eventTypes": {
+            "hear": 21251,
+            "wake": 507,
+            "receive": 3
+          },
+          "eventsPerSecond": 181.342,
+          "incomingPacketsPerSecond": 177.092,
+          "serializedRecordBytes": 3127671
+        },
+        {
+          "label": "after",
+          "start": "2026-12-01T02:37:16+00:00",
+          "end": "2026-12-01T02:38:57+00:00",
+          "seconds": 101,
+          "events": 161,
+          "eventTypes": {
+            "wake": 135,
+            "hear": 16,
+            "request": 9,
+            "cancel-request": 1
+          },
+          "eventsPerSecond": 1.594,
+          "incomingPacketsPerSecond": 0.158,
+          "serializedRecordBytes": 9962
+        }
+      ],
+      "incomingPacketReductionPercent": 99.91
+    }
+  ],
+  "limits": "Both rooms were empty. Short observation demonstrates background traffic reduction, not live multiplayer guess latency."
+}

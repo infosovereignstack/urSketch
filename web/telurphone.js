@@ -132,6 +132,8 @@ function createTelurphone({self,coordinator=self,servers=[],subscribe,unsubscrib
     if(full&&previous?.task==='draw'&&previous.phase==='playing'&&(packet.phase!=='playing'||packet.token!==previous.token))savePresentation(previous);
     if(revision!==null)latestRevision=revision;
     data={...data,...packet};data.lines=(data.lines||[]).slice();confirmDraws();
+    // Rejoining an unfinished turn must let its final save replace a partial one.
+    if(full&&data.phase==='playing'&&data.task==='draw')archivedTurns.delete(`${target.host}-${target.room}-telephone-${data.token}-${self}`);
     if(full&&changed){
       editKey=closingKey=finishingKey='';
       if(data.phase==='lobby')assets.clear();

@@ -17,7 +17,10 @@ const html=cp.execFileSync('python3',['-c',"import sys,runpy;sys.path.insert(0,'
  if(process.argv.includes('--lobby-preview')){
   await page.screenshot({path:'artifacts/telurphone-lobby-desktop.png'});
   await page.setViewportSize({width:390,height:844});await page.waitForTimeout(50);await page.screenshot({path:'artifacts/telurphone-lobby-mobile.png'});
-  assert(await page.locator('#telephone-normal').isVisible());assert(await page.locator('#telephone-done').isVisible());assert.deepEqual(errors,[]);await browser.close();console.log('PASS: desktop/mobile lobby preview');return;
+  assert(await page.locator('#telephone-normal').isVisible());assert(await page.locator('#telephone-done').isVisible());// Rejoin that same unfinished turn, append ink, and update its existing save.
+ await page.evaluate(async()=>{for(const path of [...handlers.keys()])if(/^\/(?:room|stream)\//.test(path))handlers.delete(path);await phone.open({host:'~zod',room:'phone-abcd1234'});const flush=draw.flushAll;draw.flushAll=async()=>{await flush();const tail=UrSketchWire.pack({kind:'stroke',color:'#000000',width:3,x1:40,y1:40,x2:60,y2:60,id:'rejoin-tail:1'}),from=fixture.lines.length;fixture.lines.push(tail);emit({kind:'telephone-draw',token:100,revision:String(BigInt(fixture.revision)+1n),from,lines:[tail]});};try{await phone.leave();}finally{draw.flushAll=flush;}});
+ const rejoinedSave=await page.evaluate(()=>calls.filter(c=>c.presentation?.action==='local-capture').at(-1).presentation.entry);assert.equal(rejoinedSave.id,leavingSave.id);assert.equal(rejoinedSave.lines.at(-1).at(-1),'rejoin-tail:1','The final save replaces the earlier partial artwork after rejoining');
+ assert.deepEqual(errors,[]);await browser.close();console.log('PASS: desktop/mobile lobby preview');return;
  }
  if(process.argv.includes('--accepted-upload')){
   await page.locator('#telephone-done').click();

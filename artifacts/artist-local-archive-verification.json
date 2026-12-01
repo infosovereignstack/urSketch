@@ -1,7 +1,7 @@
 {
-  "status": "validated-awaiting-publication",
-  "productionChanged": false,
-  "published": false,
+  "status": "validated",
+  "productionChanged": true,
+  "published": true,
   "browserChecks": {
     "sketchbook": "passed",
     "telurphone": "passed: own local commands, full handoff and album sequence, no saving viewed album artwork, and final stroke flushed before Leave save",
@@ -54,7 +54,7 @@
     "telurphone": "only own draw turns archived locally; private handoffs and albums retained",
     "publicGallery": "image upload and Lounge post only on explicit user action"
   },
-  "version": "0.50.3",
+  "version": "0.50.4",
   "nativeResults": [
     {
       "test": "ursketch-local-gallery-rules",
@@ -98,5 +98,8 @@
       "output": "[%.y p='PASS: private access, invitations, guest drawing, author-only undo, duplicate retry, non-destructive prompts, restored vectors, session revocation, expiry, migration and friendship policy; no external cards executed']\n"
     }
   ],
-  "diagnosticRecovery": "User-approved Lens reset completed for publisher, picter and palnet; no ships restarted."
+  "diagnosticRecovery": "User-approved Lens reset completed for publisher, picter and palnet; no ships restarted.",
+  "firstPublishedVersion": "0.50.3",
+  "rejoinFix": "Browser regressions passed for same-turn replacement of partial captures in urSketch and Telurphone; native backend unchanged.",
+  "trafficEvidence": "archive-traffic-0503-verification.json"
 }
