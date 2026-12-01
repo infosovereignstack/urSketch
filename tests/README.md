@@ -795,3 +795,15 @@ device release during the silent finale, suppression of unrelated taps and
 next-game recreation. This runs real Chromium Web Audio under an iPhone user
 agent; it does not reproduce sound on physical iPhone hardware. Desktop
 `room-audio.cjs` and the full `audio-clock.py` regression also pass.
+
+## 0.50.3 artist-local archives
+
+`ursketch-local-gallery-rules`, `ursketch-free-gallery-rules`, and
+`ursketch-gallery-rules` cover compact local saves, generic network noun
+compatibility, migration without delivery/retry resurrection, contributor-only
+Free Draw copies, and explicit PNG sharing. `ursketch-telurphone-actions` asserts
+zero host archive cards while drawing handoffs and albums complete normally.
+`sketchbook.cjs`, `modes-and-solo.cjs`, `free-draw-sharing.cjs`,
+`telurphone-preload.cjs`, and `telurphone.cjs` verify local vector payloads and
+mode behavior with mocked networking, including flushed last strokes on Leave
+and no local save of drawings merely viewed in an album.

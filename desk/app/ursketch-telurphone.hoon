@@ -39,8 +39,7 @@
       ?>  ?&((lte (met 3 request) 150) (lte (met 3 rid) 100))
       =.  s  ?:(=(action 'join') s(joins (~(put by joins.s) request [target rid])) s)
       =/  relay=card:agent:gall  [%pass /command/[request] %agent [target %ursketch-telurphone] %poke %json !>(j)]
-      =/  authorize=card:agent:gall  [%pass /archive-authorize %agent [our.bowl %ursketch-gallery] %poke %json !>((obj:w ~[['action' s+'authorize'] ['host' s+(scot %p target)] ['room' s+rid]]))]
-      [?:(=(action 'join') ~[relay authorize] ~[relay]) this]
+      [~[relay] this]
     =^  cards  s  (poke:cor j)
     =.  cards  ?:((lien `(list @t)`~['create' 'join' 'leave' 'kick' 'settings' 'start' 'new-game'] |=(a=@t =(a action))) (snoc cards advertise:cor) cards)
     [(welp cards ?:(=(src.bowl our.bowl) ~[(ack:cor (text:w j 'request') %.y)] ~)) this]
@@ -294,18 +293,12 @@
   =/  who=@p  (slav %p i.t.t.p)
   ?.  (lien players.r |=(peer=@p =(peer who)))  `[%give %kick ~[p] ~]
   `(room-card p full)
+::  Archives are saved by the artist's client to their own ship. The room
+::  host never captures, stores or delivers Gallery archives for its players.
 ++  transition
   |=  [rid=@t before=room:t after=room:t]
   ^-  (list card:agent:gall)
-  ?.  ?&((playing-draw:t before) !=(token.before token.after))  ~
-  %+  turn  players.before
-  |=  who=@p
-  =/  d=draft:t  (~(gut by drafts.before) who empty-draft:t)
-  =/  p=person:t  (~(got by people.before) who)
-  =/  prompt=(unit entry:t)  (previous:t before who)
-  =/  entry=json
-    (obj:w ~[['id' s+(cat 3 rid (cat 3 '-telephone-' (cat 3 (scot %ud token.before) (cat 3 '-' (scot %p who)))))] ['host' s+(scot %p our.bowl)] ['room' s+rid] ['title' s+title.before] ['at' (numb:w (clock-ms:t now.bowl))] ['round' (numb:w +(round.before))] ['rounds' (numb:w (lent players.before))] ['artist' s+(scot %p who)] ['name' s+name.p] ['answer' s+?~(prompt 'telurphone' text.u.prompt)] ['kind' s+'telurphone'] ['width' (numb:w width.d)] ['height' (numb:w height.d)] ['lines' a+(turn lines.d pack:w)] ['players' a+(turn players.before |=(peer=@p (json-person:t before peer)))] ['guesses' a+~]])
-  [%pass /archive/[rid]/[(scot %p who)] %agent [our.bowl %ursketch-gallery] %poke %json !>((obj:w ~[['action' s+'capture'] ['entry' entry]]))]
+  ~
 ++  streaming
   |=  [rid=@t who=@p]
   ^-  ?

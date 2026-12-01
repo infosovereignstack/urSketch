@@ -7,12 +7,35 @@
 - Lounge chat and shared Gallery: `~sarhut`
 - Legacy Global Chat and comet update bridge: retired
 - Desk and Gall agent: `%ursketch`
-- Version: 0.50.2
+- Version: 0.50.3
 - Runtime: Vere 4.6 / Zuse 408
 - Intro route: `/apps/ursketch`
 - Username route: `/apps/ursketch/connect`
 - Lobby / direct room route: `/apps/ursketch/play`
 - Source: `https://github.com/infosovereignstack/urSketch`
+
+## Artist-local archive traffic fix — November 30, 2026
+
+0.50.3 removes automatic host-to-artist Gallery deliveries in all modes. The
+artist saves their existing vector commands to their own ship. Shared pre-game
+Free Draw captures only for contributors; standalone Free Draw retains explicit
+local Save. Telurphone keeps private drawing handoffs and album presentation,
+and archives only the artist's own turns. Leaving a drawing flushes accepted
+commands before saving it. Unveil shares the regular artist-local capture path.
+
+Gallery reload preserves queued legacy records for recovery, clears the retired
+delivery queue, and ignores late acknowledgments and retry timers. Already-sent
+legacy nouns use runtime validation, fixing the remote `nest-fail` responsible
+for the repeated full-drawing retries. Explicit Lounge PNG sharing is unchanged.
+
+Native checks passed on the suspended `%ursketch-check` desk: compact storage and
+migration, contributor-only saves, explicit sharing, room-state migration,
+Telurphone actions/preloading and studio permissions/recovery. No returned cards
+were executed. Browser checks passed for local round captures, solo/shared Free
+Draw, private preloads and album flow, no capture of viewed artwork, and final
+strokes on Leave. Production verification is recorded separately after import.
+Clients need to refresh to load the new local autosave code; an abrupt browser
+termination before a round-end/Leave save can preempt that capture.
 
 ## Telurphone tool availability — November 29, 2026
 

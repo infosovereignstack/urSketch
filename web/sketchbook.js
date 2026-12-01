@@ -59,16 +59,22 @@ function createSketchbook({self,subscribe,unsubscribe,nativePoke,connectLounge,c
   importButton.onclick=async()=>{if(importButton.disabled)return;importButton.disabled=true;const status=$('my-sketches-status');status.textContent='Importing older drawings from the former archive…';try{let old=[];const sub=await subscribe('/mine/'+self,packet=>{old=packet.entries||[];return packet.kind==='archive-list';},true,'~sarhut','ursketch-gallery');await unsubscribe(sub).catch(()=>{});for(const meta of old){const entry=await load(meta);if(isArtist(entry)&&Array.isArray(entry.lines))await nativePoke('ursketch-gallery','json',{action:'import',entry});}status.textContent='Older drawings copied to your Urbit.';}catch(e){status.textContent='Could not import older drawings: '+e.message;}finally{importButton.disabled=false;}};
   function followRoom(data,host,room){captureSeen(data,host,room);if(mode!=='chat')choose('chat');}
   $('feed-chat').onclick=()=>choose('chat');$('feed-gallery').onclick=()=>choose('gallery');$('my-sketches-refresh').onclick=()=>void refreshMine();choose(mode);
-  // The native room host delivers compact drawing records to each contributor.
-  // No browser screenshot capture or automatic upload is needed at round end.
+  // Save the artist's existing local vector commands to their own ship only.
+  // No archive subscriptions, requests, receipts or transfers involve the host.
   function beforeUpdate(before,after,host,room){
-    if(!before)return;const free=before.freeDraw&&(!after.freeDraw||after.players?.length===0),round=before.phase==='drawing'&&(after.phase!=='drawing'||after.token!==before.token);
-    if(!free&&!round)return;const mine=free?(before.freeDrawArtists||[]).includes(self):before.players?.[0]?.ship===self;if(!mine)return;
-    const id=centralId(host,`${room}-${free?'free-':''}${before.token}`);if(captured.has(id))return;captured.add(id);
-    const canvas=$('canvas'),rect=canvas?.getBoundingClientRect();if(!rect?.width||!rect.height)return;
-    void nativePoke('ursketch-gallery','json',{action:'presentation',id,width:Math.round(rect.width),height:Math.round(rect.height),theme:document.body.dataset.theme||'classic'}).catch(()=>{captured.delete(id);});
+    if(!before||!Array.isArray(before.lines))return;
+    const free=before.freeDraw&&(!after.freeDraw||after.players?.length===0),round=before.phase==='drawing'&&(after.phase!=='drawing'||after.token!==before.token);
+    if(!free&&!round)return;
+    const contributors=before.freeDrawArtists||[],artist=before.artist||before.players?.[0]?.ship;
+    if(free?!contributors.includes(self):artist!==self)return;
+    const id=centralId(host,`${room}-${free?'free-':''}${before.token}`);if(captured.has(id))return;
+    const people=before.players||[],artists=free?contributors.map(ship=>({ship,name:people.find(p=>p.ship===ship)?.name||ship})):null;
+    const canvas=$('canvas'),rect=canvas?.getBoundingClientRect(),messages=after.token===before.token?after.messages||before.messages:before.messages;
+    const entry={id,host:self,room:`${host}-${room}`,roomHost:host,sourceRoom:room,title:before.title||room,token:before.token,round:free?0:(before.turn||0)+1,rounds:before.rounds||10,at:Date.now(),artist:free?artists[0].ship:artist,name:free?artists.map(p=>p.name).join(', '):before.artistName||people.find(p=>p.ship===artist)?.name||artist,answer:free?'Free Draw':before.answer||after.answer||'',...(free?{kind:'free-draw',artists}:{}),players:people.map(p=>({...p})),guesses:(messages||[]).filter(m=>m.kind==='guess').map(m=>({name:m.who,text:m.text})),lines:before.lines.map(l=>UrSketchWire.pack(UrSketchWire.unpack(l))),width:Math.round(rect?.width)||1000,height:Math.round(rect?.height)||700,theme:document.body.dataset.theme||'classic',captureVersion:3};
+    captured.add(id);
+    void nativePoke('ursketch-gallery','json',{action:'local-capture',entry}).catch(()=>{captured.delete(id);notify('Your ship could not save this drawing. Check your connection.');});
   }
-  function beforeLeave(){const current=currentRoom();if(current?.data.freeDraw&&current.data.players?.length===1)beforeUpdate(current.data,{freeDraw:false,players:[]},current.host,current.id);}
+  function beforeLeave(){const current=currentRoom();if(!current)return;beforeUpdate(current.data,{phase:'left',freeDraw:false,players:[]},current.host,current.id);}
   function settings(){
     if(!showPrevious()){
       mineGeneration++;

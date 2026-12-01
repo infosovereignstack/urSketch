@@ -102,9 +102,8 @@
   ++  on-poke
     |=  [=mark =vase]
     =/  before=(map @t room)  rooms
-    =/  before-extras=(map @t extra:ursketch-room-extras)  extras
     =^  cards  state  (poke:cor mark vase)
-    [(welp cards (welp (preload-cards:cor before) (archive-cards:cor before before-extras))) this]
+    [(welp cards (preload-cards:cor before)) this]
   ++  on-watch
     |=  =path
     =^  cards  state  (watch:cor path)
@@ -124,99 +123,14 @@
   ++  on-arvo
     |=  [=wire =sign-arvo]
     =/  before=(map @t room)  rooms
-    =/  before-extras=(map @t extra:ursketch-room-extras)  extras
     =^  cards  state  (arvo:cor wire sign-arvo)
-    [(welp cards (welp (preload-cards:cor before) (archive-cards:cor before before-extras))) this]
+    [(welp cards (preload-cards:cor before)) this]
   ++  on-fail
     |=  [=term =tang]
     ~&  tang
     [~ this]
 --
 |_  =bowl:gall
-++  archive-cards
-  |=  [before=(map @t room) before-extras=(map @t extra:ursketch-room-extras)]
-  ^-  (list card)
-  %-  zing
-  %+  turn  ~(tap by before)
-  |=  [rid=@t old=room]
-  =/  current=(unit room)  (~(get by rooms) rid)
-  ?:  (ended:fd old current)
-    (free-draw-cards rid old (~(gut by before-extras) rid empty:ursketch-room-extras))
-  ?.  ?&(?=(%drawing phase.old) !=(answer.old ''))  ~
-  ?:  ?~(current %.n ?&(?=(%drawing phase.u.current) =(token.old token.u.current)))  ~
-  =/  ended=room  ?~(current old u.current)
-  =/  guesses=(list message)
-    =/  messages=(list message)  chat.ended
-    |-  ^-  (list message)
-    ?~  messages  ~
-    ?:  =(kind.i.messages 'round')  ~
-    ?:  ?&(?=(~ audience.i.messages) =(kind.i.messages 'guess'))
-      [i.messages $(messages t.messages)]
-    $(messages t.messages)
-  =/  participants=(list json)
-    %+  turn  players.old
-    |=  p=player
-    =/  updated=player  (~(gut by absent.ended) who.p p)
-    =.  updated  ?~((find-player players.ended who.p) updated (need (find-player players.ended who.p)))
-    (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['score' (numb score.updated)] ['avatar' (avatar-json who.p)]])
-  =/  entry=json
-    %-  obj
-    :~  ['id' s+(cat 3 rid (cat 3 '-' (scot %ud token.old)))]
-        ['host' s+(scot %p our.bowl)]
-        ['captureVersion' (numb 3)]
-        ['room' s+rid]
-        ['title' s+title.old]
-        ['token' (numb token.old)]
-        ['round' (numb +(turn.old))]
-        ['rounds' (numb rounds.old)]
-        ['at' (numb (milliseconds:rl now.bowl))]
-        ['artist' s+(scot %p artist.old)]
-        ['name' s+(player-name artist.old)]
-        ['answer' s+answer.old]
-        ['lines' a+(turn (flop lines.old) pack:ursketch-wire)]
-        ['players' a+participants]
-        ['guesses' a+(turn (flop guesses) |=(m=message (obj ~[['name' s+who.m] ['text' s+text.m]])))]
-    ==
-  ~[[%pass /archive/[rid]/[(scot %ud token.old)] %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'capture'] ['entry' entry]]))]]
-++  free-draw-cards
-  |=  [rid=@t r=room e=extra:ursketch-room-extras]
-  ^-  (list card)
-  =/  artists=(list @p)  (contributors:fd r e)
-  ?~  artists  ~
-  =/  people=(list json)
-    (turn artists |=(who=@p (obj ~[['ship' s+(scot %p who)] ['name' s+(player-name who)]])))
-  =/  participants=(list json)
-    %+  turn  ~(tap in (silt (welp artists (turn players.r |=(p=player who.p)))))
-    |=  who=@p
-    =/  p=player  (~(gut by absent.r) who [who 0 %.n])
-    =.  p  ?~((find-player players.r who) p (need (find-player players.r who)))
-    (obj ~[['ship' s+(scot %p who)] ['name' s+(player-name who)] ['score' (numb score.p)] ['avatar' (avatar-json who)]])
-  =/  label=@t
-    =/  names=(list @p)  artists
-    |-  ^-  @t
-    ?~  names  ''
-    ?~  t.names  (player-name i.names)
-    (cat 3 (player-name i.names) (cat 3 ', ' $(names t.names)))
-  =/  entry=json
-    %-  obj
-    :~  ['id' s+(cat 3 rid (cat 3 '-free-' (scot %ud token.r)))]
-        ['host' s+(scot %p our.bowl)]
-        ['room' s+rid]
-        ['title' s+title.r]
-        ['token' (numb token.r)]
-        ['round' (numb 0)]
-        ['rounds' (numb rounds.r)]
-        ['at' (numb (milliseconds:rl now.bowl))]
-        ['artist' s+(scot %p i.artists)]
-        ['artists' a+people]
-        ['name' s+label]
-        ['answer' s+'Free Draw']
-        ['kind' s+'free-draw']
-        ['lines' a+(turn (flop lines.r) pack:ursketch-wire)]
-        ['players' a+participants]
-        ['guesses' a+~]
-    ==
-  ~[[%pass /archive-free/[rid]/[(scot %ud token.r)] %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'capture'] ['entry' entry]]))]]
 ++  init
   ^-  (quip card state-21)
   ::  Legacy Global Chat is retired; its slot remains only for state decoding.
@@ -262,13 +176,8 @@
     %+  turn  ~(tap by rooms)
     |=  [rid=@t r=room]
     (publish rid)
-  =/  authorizations=(list card)
-    %+  murn  ~(tap by proxies)
-    |=  [p=path cached=json]
-    ?.  ?=([%proxy @ %stream @ @ ~] p)  ~
-    `[%pass /archive-authorize %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'authorize'] ['host' s+i.t.p] ['room' s+i.t.t.t.p]]))]
   :_  state
-  (welp (welp retired authorizations) (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns (welp (preload-cards *(map @t room)) presence)))))
+  (welp retired (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns (welp (preload-cards *(map @t room)) presence)))))
 ++  poke
   |=  [=mark =vase]
   ^-  (quip card state-21)
@@ -624,9 +533,6 @@
     =/  cards=(list card)
       ?~  cached  ~
       ~[[%give %fact ~[path] %json !>(u.cached)]]
-    =.  cards
-      ?.  ?=([%proxy @ %stream @ @ ~] path)  cards
-      (snoc cards [%pass /archive-authorize %agent [our.bowl %ursketch-gallery] %poke %json !>((obj ~[['action' s+'authorize'] ['host' s+(scot %p target)] ['room' s+i.t.t.t.path]]))])
     ?:  (~(has by wex.bowl) [path target %ursketch])  [cards state]
     [(snoc cards [%pass path %agent [target %ursketch] %watch t.t.path]) state]
   ?:  ?=([%word-feedback @ @ ~] path)

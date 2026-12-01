@@ -36,7 +36,7 @@
 =/  reloaded-agent=agent:gall  +.reloaded
 =/  again=archive-state  !<(archive-state on-save:reloaded-agent)
 ?>  =(packed.data packed.again)
-?>  ?=(~ -.reloaded)
+?>  !(lien -.reloaded |=(c=card:agent:gall ?=([%pass * %agent *] c)))
 ::  v3 local PNGs migrate to compact commands; explicitly published images stay.
 =/  prior=prior-state  [%3 (~(put by *(map @t json)) ident payload) ~ (~(put by *(map @t octs)) 'posted-image' [3 1]) ~ ~ ~ ~ ~]
 =/  migrated  (on-load:initial !>(prior))
@@ -45,47 +45,49 @@
 ?>  (~(has by packed.migrated-state) ident)
 ?>  (~(has by images.migrated-state) 'posted-image')
 ?>  ?&(?=(~ transfers.migrated-state) ?=(~ snapshots.migrated-state))
-::  Host queues delivery to the artist, not to the public image host.
+::  Hosts never store or deliver another artist's new drawing.
 =/  host=agent:gall  ~(. app bowl(our ~nec, src ~nec))
-=/  capture=json  (need (de:json:html '{"action":"capture","entry":{"id":"room-1","host":"~nec","artist":"~zod","room":"room","round":1,"at":1000,"answer":"wire","name":"Artist","players":[{"ship":"~zod"}],"lines":[],"guesses":[]}}'))
-=/  queued  (on-poke:host %json !>(capture))
-=/  sender=agent:gall  +.queued
-=/  outgoing-card=card:agent:gall  (snag 0 -.queued)
-?>  ?=([%pass * %agent * %poke %noun *] outgoing-card)
-=/  outgoing=[%pass wire=wire %agent target=[ship @tas] %poke %noun envelope=vase]  outgoing-card
-?>  =(target.outgoing [~zod %ursketch-gallery])
-=/  receiver=agent:gall  ~(. initial bowl(src ~nec))
-::  Unsolicited foreign archive injection fails.
-?>  ?=(~ (mole |.((on-poke:receiver %noun envelope.outgoing))))
+=/  capture=json  (need (de:json:html '{"action":"capture","entry":{"id":"room-1","host":"~nec","artist":"~zod","room":"room","round":1,"at":1000,"answer":"wire","name":"Artist","players":[],"lines":[],"guesses":[]}}'))
+=/  ignored  (on-poke:host %json !>(capture))
+?>  ?=(~ -.ignored)
+=/  host-state=archive-state  !<(archive-state on-save:+.ignored)
+?>  ?&(?=(~ transfers.host-state) ?=(~ archives.host-state) ?=(~ packed.host-state))
+::  The artist submits commands locally, preserving the original room host.
+=/  own=json  (need (de:json:html '{"action":"local-capture","entry":{"id":"~nec-room-1","host":"~zod","roomHost":"~nec","sourceRoom":"room","artist":"~zod","room":"~nec-room","round":1,"at":1000,"answer":"wire","name":"Artist","players":[],"lines":[],"guesses":[]}}'))
+=/  own-result  (on-poke:initial %json !>(own))
+?>  ?=(~ -.own-result)
+=/  own-agent=agent:gall  +.own-result
+=/  own-state=archive-state  !<(archive-state on-save:own-agent)
+?>  (~(has by packed.own-state) '~nec-room-1')
+?>  ?=(~ transfers.own-state)
+=/  record=[meta=json commands=@]  ;;([meta=json commands=@] (cue (~(got by packed.own-state) '~nec-room-1')))
+?>  =('~nec' (text:aw meta.record 'roomHost'))
+::  Old pending jobs are preserved for recovery, with zero retry/resume cards.
+?>  ?=(%o -.capture)
+=/  entry=json  (need (~(get by p.capture) 'entry'))
+=/  legacy=archive-state  [%4 archives.host-state mine.host-state images.host-state proxies.host-state pending.host-state (~(put by *(map @t json)) 'old-job' entry) snapshots.host-state packed.host-state trusted.host-state views.host-state games.host-state shares.host-state]
+=/  loaded  (on-load:host !>(legacy))
+=/  stopped=agent:gall  +.loaded
+=/  retired=archive-state  !<(archive-state on-save:stopped)
+?>  ?&(?=(~ transfers.retired) (~(has by archives.retired) 'old-job'))
+?>  !(lien -.loaded |=(c=card:agent:gall ?=([%pass * %agent *] c)))
+=/  late  (on-agent:stopped /delivery/old-job [%poke-ack `~])
+?>  ?=(~ -.late)
+=/  wake  (on-arvo:stopped /delivery-retry/old-job [%behn %wake ~])
+?>  ?=(~ -.wake)
+=/  restarted  (on-load:stopped on-save:stopped)
+?>  !(lien -.restarted |=(c=card:agent:gall ?=([%pass * %agent *] c)))
+::  Legacy in-flight network nouns validate raw data, rather than its erased type.
 =/  authorize=json  (need (de:json:html '{"action":"authorize","host":"~nec","room":"room"}'))
 =/  authorized  (on-poke:initial %json !>(authorize))
 =/  recipient=agent:gall  ~(. +.authorized bowl(src ~nec))
-=/  received  (on-poke:recipient %noun envelope.outgoing)
+?>  ?=(%o -.entry)
+=.  entry  [%o (~(gas by p.entry) ~[['id' s+'~nec-old-round'] ['host' s+'~zod'] ['roomHost' s+'~nec'] ['sourceRoom' s+'room']])]
+=/  compact=[meta=json commands=@]  [entry (jam *(list line))]
+=/  raw=*  [%drawing compact]
+=/  received  (on-poke:recipient %noun !>(raw))
 =/  recipient=agent:gall  +.received
-=/  local=archive-state  !<(archive-state on-save:recipient)
-?>  (~(has by packed.local) '~nec-room-1')
-?>  ?=(~ transfers.local)
-::  A rejected delivery is retained and retries directly to the artist.
-=/  failed  (on-agent:sender wire.outgoing [%poke-ack `~])
-?>  ?=(^ -.failed)
-=/  waking  (on-arvo:sender /delivery-retry/[(cat 3 '~zod/' '~nec-room-1')] [%behn %wake ~])
-?>  ?=(^ -.waking)
-=/  restarting  (on-load:sender on-save:sender)
-?>  ?=(^ -.restarting)
-::  Successful delivery clears the host's temporary queue only.
-=/  ack  (on-agent:sender wire.outgoing [%poke-ack ~])
-=/  sender=agent:gall  +.ack
-=/  sent=archive-state  !<(archive-state on-save:sender)
-?>  ?=(~ transfers.sent)
-::  Different artists in successive rounds receive the same game identifier.
-=/  second=json  (need (de:json:html '{"action":"capture","entry":{"id":"room-2","host":"~nec","artist":"~bud","room":"room","round":2,"at":2000,"answer":"cat","name":"Other","players":[],"lines":[],"guesses":[]}}'))
-=/  next  (on-poke:sender %json !>(second))
-=/  next-agent=agent:gall  +.next
-=/  next-state=archive-state  !<(archive-state on-save:next-agent)
-=/  next-entry=json  (~(got by transfers.next-state) '~bud/~nec-room-2')
-?>  =((text:aw next-entry 'game') '~nec-room-1')
-::  Old browser screenshot requests cannot upload to the central host.
-=/  snapshot=json  (need (de:json:html '{"action":"snapshot","id":"legacy"}'))
-=/  ignored  (on-poke:initial %json !>(snapshot))
-?>  ?=(~ -.ignored)
-[%noun 'PASS: compact local vector nouns, exact replay, smaller storage, safe migration, direct artist delivery, source authorization, acknowledgements, and no automatic central uploads']
+=/  accepted=archive-state  !<(archive-state on-save:recipient)
+?>  (~(has by packed.accepted) '~nec-old-round')
+?>  !(lien -.received |=(c=card:agent:gall ?=([%pass * %agent *] c)))
+[%noun 'PASS: artist-only local compact saves, exact commands, retained legacy data, no host archive capture, no retry/reload transfers, and generic network noun compatibility']

@@ -30,9 +30,7 @@
     =/  latest=(unit state-4)  (mole |.(!<(state-4 old)))
     ?^  latest
       =.  state  u.latest
-      ::  Delivery queue resumes only to the artist, never the central host.
-      =/  cards=(list card)  (turn ~(tap by transfers) |=([id=@t entry=json] (transfer-card:cor id entry)))
-      [(welp cards (turn ~(tap by shares) |=([id=@t job=[request=@ta at=@da]] (share-timer:cor id at.job)))) this]
+      on-init
     =/  newest=(unit state-3)  (mole |.(!<(state-3 old)))
     =.  state
       ?^  newest
@@ -89,12 +87,8 @@
           (respond-json:cor request.u.job 200 (obj:cor ~[['url' s+(shared-url:cor our.bowl i.t.wire)]]))
         (respond-json:cor request.u.job 502 (obj:cor ~[['error' s+'The Lounge image host rejected the upload. Make sure your ship has joined the Lounge, then retry.']]))
       [cards this]
-    ?:  ?=([%delivery @ ~] wire)
-      ?.  ?=(%poke-ack -.sign)  [~ this]
-      ?~  p.sign
-        =.  transfers  (~(del by transfers) i.t.wire)
-        [~ this]
-      [~[[%pass /delivery-retry/[i.t.wire] %arvo %b %wait (add now.bowl ~m1)]] this]
+    ::  Ignore late acknowledgments from the retired host delivery queue.
+    ?:  ?=([%delivery @ ~] wire)  [~ this]
     ?.  ?=([%proxy @ *] wire)  [~ this]
     ?+  -.sign  [~ this]
       %fact  [~[[%give %fact ~[wire] %json !>(!<(json q.cage.sign))]] this]
@@ -111,10 +105,8 @@
       =.  shares  (~(del by shares) i.t.wire)
       =^  cards  state  (respond-json:cor request.u.job 504 (obj:cor ~[['error' s+'The Lounge image host has not confirmed this upload yet. Please retry.']]))
       [cards this]
-    ?.  ?&(?=([%delivery-retry @ ~] wire) ?=([%behn %wake *] sign-arvo))  [~ this]
-    =/  entry=(unit json)  (~(get by transfers) i.t.wire)
-    ?~  entry  [~ this]
-    [~[(transfer-card:cor i.t.wire u.entry)] this]
+    ::  Retired retry timers must never restart a full-drawing transfer.
+    [~ this]
   ++  on-fail  |=([term tang] [~ this])
 --
 |_  =bowl:gall
@@ -255,10 +247,6 @@
   ^-  (list card)
   =/  paths=(set path)  (silt (turn ~(tap by sup.bowl) |=([d=duct who=ship p=path] p)))
   (turn (skim ~(tap in paths) |=(p=path ?|(?=([%room @ @ ~] p) ?=([%mine @ ~] p) ?=([%entry @ @ ~] p) ?=([%thumbnail @ @ ~] p) =(p /mine)))) fact)
-++  transfer-card
-  |=  [id=@t entry=json]
-  ^-  card
-  [%pass /delivery/[id] %agent [(slav %p (text entry 'host')) %ursketch-gallery] %poke %noun !>([%drawing (seal entry)])]
 ++  shared-key
   |=  [who=@p id=@t]
   ^-  @t
@@ -310,7 +298,9 @@
   ^-  (quip card state-4)
   ?:  =(mark %noun)
     ?:  ?=([%drawing *] +.vase)
-      =/  incoming=[%drawing meta=json commands=@]  !<([%drawing meta=json commands=@] vase)
+      ::  Compatibility only: accept an already-sent legacy delivery once.
+      ::  Network %noun has type *, so validate the raw value at runtime.
+      =/  incoming=[%drawing meta=json commands=@]  ;;([%drawing meta=json commands=@] +.vase)
       ?>  (lte (met 3 commands.incoming) 8.000.000)
       =/  entry=json  (unseal [meta.incoming commands.incoming])
       =/  origin=@p  (slav %p (text entry 'roomHost'))
@@ -379,10 +369,10 @@
   =/  id=@t  (text entry 'id')
   =/  artist=@p  (slav %p (text entry 'artist'))
   ?:  =(act 'local-capture')
-    ?>  ?&(=(our.bowl src.bowl) =(artist our.bowl) =((text entry 'host') (scot %p our.bowl)))
-    ?>  ?&((valid-local-id id) (lte (met 3 (en:json:html entry)) 8.000.000))
+    ?>  ?&(=(our.bowl src.bowl) (is-artist entry our.bowl) =((text entry 'host') (scot %p our.bowl)))
+    ?>  ?&((gth (met 3 id) 0) (lte (met 3 id) 200) (lte (met 3 (en:json:html entry)) 8.000.000))
     ?>  ?=(%o -.entry)
-    =.  entry  [%o (~(gas by p.entry) ~[['roomHost' s+(scot %p our.bowl)] ['localOnly' b+%.y] ['game' s+id]])]
+    =.  entry  [%o (~(gas by p.entry) ~[['roomHost' (~(gut by p.entry) 'roomHost' s+(scot %p our.bowl))] ['localOnly' b+%.y] ['game' (~(gut by p.entry) 'game' s+id)]])]
     ?:  (~(has by archives) id)  [~ state]
     (store entry)
   ?:  =(act 'import')
@@ -393,6 +383,7 @@
   ::  Legacy remote archive writes and receipts are retired.
   ?>  ?&(=(act 'capture') =(src.bowl our.bowl))
   ?>  =((text entry 'host') (scot %p our.bowl))
+  ?.  (is-artist entry our.bowl)  [~ state]
   =/  original=@t  (scot %p our.bowl)
   =/  nid=@t  (cat 3 original (cat 3 '-' id))
   ?>  ?=(%o -.entry)
@@ -405,23 +396,8 @@
     game.u.prior
   =.  games  (~(put by games) (text entry 'room') [(number entry 'round') game nid])
   =.  entry  [%o (~(put by p.entry) 'game' s+game)]
-  =/  recipients=(set @p)
-    =/  more=(unit json)  (~(get by p.entry) 'artists')
-    ?~  more  (silt ~[artist])
-    ?>  ?=(%a -.u.more)
-    (silt (turn p.u.more |=(person=json (slav %p (text person 'ship')))))
-  =/  people=(list @p)  ~(tap in recipients)
-  =/  cards=(list card)  ~
-  |-  ^-  (quip card state-4)
-  ?~  people  [cards state]
-  =/  who=@p  i.people
-  =/  copy=json  [%o (~(put by p.entry) 'host' s+(scot %p who))]
-  ?:  =(who our.bowl)
-    =^  updates  state  (store copy)
-    $(people t.people, cards (welp cards updates))
-  =/  delivery=@t  (cat 3 (scot %p who) (cat 3 '/' nid))
-  =.  transfers  (~(put by transfers) delivery copy)
-  $(people t.people, cards (snoc cards (transfer-card delivery copy)))
+  ::  Compatibility for old local captures: store locally, never deliver.
+  (store entry)
 
 ++  respond
   |=  [id=@ta code=@ud mime=@t body=octs public=?]

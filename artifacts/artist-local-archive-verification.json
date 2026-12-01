@@ -1,0 +1,102 @@
+{
+  "status": "validated-awaiting-publication",
+  "productionChanged": false,
+  "published": false,
+  "browserChecks": {
+    "sketchbook": "passed",
+    "telurphone": "passed: own local commands, full handoff and album sequence, no saving viewed album artwork, and final stroke flushed before Leave save",
+    "scope": "Browser effects mocked; artist-local full command payloads checked, explicit posting remains functional.",
+    "modes-and-solo": "passed: built-client Free Draw local vector save, recovery/import, mobile and desktop",
+    "free-draw-sharing": "passed: invitations, join permissions, discovery and shared-session behavior",
+    "telurphone-preload": "passed: private preloads, chunk recovery, receipts and stale-update handling"
+  },
+  "nativeGenerators": [
+    "ursketch-local-gallery-rules",
+    "ursketch-free-gallery-rules",
+    "ursketch-gallery-rules"
+  ],
+  "nativeBehavior": "passed on suspended %ursketch-check; no returned cards executed",
+  "nativeSyntax": [
+    {
+      "file": "app/ursketch.hoon",
+      "astBytes": "35.031",
+      "scope": "Native Hoon body syntax only; Ford imports/type prelude omitted. Native compilation and behavior still pending."
+    },
+    {
+      "file": "app/ursketch-gallery.hoon",
+      "astBytes": "12.021",
+      "scope": "Native Hoon body syntax only; Ford imports/type prelude omitted. Native compilation and behavior still pending."
+    },
+    {
+      "file": "app/ursketch-telurphone.hoon",
+      "astBytes": "18.302",
+      "scope": "Native Hoon body syntax only; Ford imports/type prelude omitted. Native compilation and behavior still pending."
+    },
+    {
+      "file": "gen/ursketch-local-gallery-rules.hoon",
+      "astBytes": "4.787",
+      "scope": "Native Hoon body syntax only; Ford imports/type prelude omitted. Native compilation and behavior still pending."
+    },
+    {
+      "file": "gen/ursketch-free-gallery-rules.hoon",
+      "astBytes": "1.310",
+      "scope": "Native Hoon body syntax only; Ford imports/type prelude omitted. Native compilation and behavior still pending."
+    }
+  ],
+  "build": "passed",
+  "migration": "legacy queued records retained; delivery retry/resume removed",
+  "knownLimit": "Local autosave currently requires the artist client to observe the turn transition or use Leave; an abrupt browser termination can preempt saving.",
+  "modePolicy": {
+    "ursketch": "artist-local round capture",
+    "unveil": "same artist-local round capture path as urSketch",
+    "preGameFreeDraw": "local capture only for contributors",
+    "freeDraw": "explicit Save stays on the saving user\u2019s ship; shared canvas gameplay unchanged",
+    "telurphone": "only own draw turns archived locally; private handoffs and albums retained",
+    "publicGallery": "image upload and Lounge post only on explicit user action"
+  },
+  "version": "0.50.3",
+  "nativeResults": [
+    {
+      "test": "ursketch-local-gallery-rules",
+      "passed": true,
+      "output": "artist-only compact saves, preserved failed records, no retry/reload deliveries, erased-type network noun compatibility"
+    },
+    {
+      "test": "ursketch-free-gallery-rules",
+      "passed": true,
+      "seconds": 0.17,
+      "output": "'PASS: contributor-local Free Draw save, no host delivery or spectator archive, compact vectors retained'\n"
+    },
+    {
+      "test": "ursketch-gallery-rules",
+      "passed": true,
+      "seconds": 0.12,
+      "output": "'PASS: explicit PNG sharing, immutable public images, legacy image migration, localhost relay acknowledgement/failure/timeout; no network cards executed'\n"
+    },
+    {
+      "test": "ursketch-state-rules",
+      "passed": true,
+      "seconds": 10.53,
+      "output": "'PASS: real-agent v15/v16/v17/v18-to-v21 migration preserves rooms, profiles, preferences and extras; current-state reload preserves revocations, feedback records and room admin grants'\n"
+    },
+    {
+      "test": "ursketch-telurphone-actions",
+      "passed": true,
+      "seconds": 1.01,
+      "output": "'PASS: actual phone agent creates/joins, enforces host controls, persists state, supports Done/Edit, completes four rounds, never archives or delivers artwork from the host, starts protected timed reveals, and rejects forged/private watches and stale actions; no network cards executed'\n"
+    },
+    {
+      "test": "ursketch-telurphone-preload",
+      "passed": true,
+      "seconds": 0.54,
+      "output": "[['result' 'PASS: authorized hidden delta preload, final-only receipts, bounded versioned repair, reconfirmation, full timer after delayed receipt, small autosaves, paused deadlines and migration; no cards executed'] ['description-autosave-json-bytes' 1.613] ['native-cards-executed' %.n] ~]\n"
+    },
+    {
+      "test": "ursketch-studio-rules",
+      "passed": true,
+      "seconds": 0.13,
+      "output": "[%.y p='PASS: private access, invitations, guest drawing, author-only undo, duplicate retry, non-destructive prompts, restored vectors, session revocation, expiry, migration and friendship policy; no external cards executed']\n"
+    }
+  ],
+  "diagnosticRecovery": "User-approved Lens reset completed for publisher, picter and palnet; no ships restarted."
+}

@@ -9,32 +9,13 @@
 =/  bowl=bowl:gall  *bowl:gall
 =.  bowl  bowl(our ~sarhut, src ~sarhut, now now)
 =/  initial=agent:gall  ~(. app bowl)
-=/  shared-capture=json  (need (de:json:html '{"action":"capture","entry":{"id":"shared-free-0","host":"~sarhut","artist":"~zod","artists":[{"ship":"~zod","name":"First"},{"ship":"~nec","name":"Second"}],"room":"shared","round":0,"at":4000,"answer":"Free Draw","name":"First, Second","players":[{"ship":"~zod"},{"ship":"~nec"},{"ship":"~bud"}],"lines":[],"guesses":[]}}'))
+::  Each contributor saves locally; spectators cannot save someone else's copy.
+=/  shared-capture=json  (need (de:json:html '{"action":"local-capture","entry":{"id":"shared-free-0","host":"~sarhut","roomHost":"~nec","artist":"~zod","artists":[{"ship":"~zod","name":"First"},{"ship":"~sarhut","name":"Second"}],"room":"shared","round":0,"at":4000,"answer":"Free Draw","name":"First, Second","players":[{"ship":"~bud"}],"lines":[],"guesses":[]}}'))
 =/  shared-result  (on-poke:initial %json !>(shared-capture))
-?>  =(2 (lent -.shared-result))
-=/  queued-agent=agent:gall  +.shared-result
-=/  queued=archive-state  !<(archive-state on-save:queued-agent)
-?>  ?=(~ packed.queued)
-?>  =(2 (lent ~(tap by transfers.queued)))
-=/  targets=(list @p)
-  %+  turn  -.shared-result
-  |=  c=card:agent:gall
-  ?>  ?=([%pass * %agent * %poke %noun *] c)
-  =/  outgoing=[%pass wire=wire %agent target=[ship @tas] %poke %noun envelope=vase]  c
-  -.target.outgoing
-?>  =((silt targets) (silt ~[~zod ~nec]))
-::  Both contributors receive their own copy, with no spectator delivery.
-=/  card=card:agent:gall  (snag 0 -.shared-result)
-?>  ?=([%pass * %agent * %poke %noun *] card)
-=/  out=[%pass wire=wire %agent target=[ship @tas] %poke %noun envelope=vase]  card
-=/  local=agent:gall  ~(. app bowl(our -.target.out, src -.target.out))
-=/  authorize=json  (need (de:json:html '{"action":"authorize","host":"~sarhut","room":"shared"}'))
-=/  ready  (on-poke:local %json !>(authorize))
-=/  receiver=agent:gall  ~(. +.ready bowl(our -.target.out, src ~sarhut))
-=/  received  (on-poke:receiver %noun envelope.out)
-=/  receiver=agent:gall  +.received
-=/  data=archive-state  !<(archive-state on-save:receiver)
-?>  (~(has by packed.data) '~sarhut-shared-free-0')
-=/  spectator=agent:gall  ~(. receiver bowl(our ~bud, src ~sarhut))
-?>  ?=(~ (mole |.((on-poke:spectator %noun envelope.out))))
-[%noun 'PASS: Free Draw goes directly to every contributor ship, never spectators or the central archive; forged spectator receipt rejected']
+?>  ?=(~ -.shared-result)
+=/  saved=archive-state  !<(archive-state on-save:+.shared-result)
+?>  (~(has by packed.saved) 'shared-free-0')
+?>  ?=(~ transfers.saved)
+=/  spectator=agent:gall  ~(. app bowl(our ~bud, src ~bud))
+?>  ?=(~ (mole |.((on-poke:spectator %json !>(shared-capture)))))
+[%noun 'PASS: contributor-local Free Draw save, no host delivery or spectator archive, compact vectors retained']

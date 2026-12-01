@@ -100,7 +100,7 @@
   =/  after=room:t  (~(got by rooms.next) 'phone-test')
   ?>  =(+(token.before) token.after)
   ?:  =(1 (mod round 2))
-    ?>  =(4 (lent (skim -.completion |=(card=card:agent:gall ?=([%pass [%archive *] %agent * %poke %json *] card)))))
+    ?>  =(0 (lent (skim -.completion |=(card=card:agent:gall ?=([%pass [%archive *] %agent * %poke %json *] card)))))
     $(active next-agent, round +(round))
   $(active next-agent, round +(round))
 =/  saved=state:t  !<(state:t on-save:active)
@@ -133,4 +133,4 @@
 =/  proxy=agent:gall  +.confirmed
 =/  remembered=state:t  !<(state:t on-save:proxy)
 ?>  =(`[~zod 'phone-test'] last.remembered)
-[%noun 'PASS: actual phone agent creates/joins, enforces host controls, persists state, supports Done/Edit, completes four rounds, archives each artist locally, starts protected timed reveals, and rejects forged/private watches and stale actions; no network cards executed']
+[%noun 'PASS: actual phone agent creates/joins, enforces host controls, persists state, supports Done/Edit, completes four rounds, never archives or delivers artwork from the host, starts protected timed reveals, and rejects forged/private watches and stale actions; no network cards executed']
