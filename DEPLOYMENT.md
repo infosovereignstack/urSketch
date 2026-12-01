@@ -20,7 +20,9 @@
 covers urSketch/shared pre-game Free Draw and Telurphone, preserving the same
 archive ID and all final commands. The two affected browser regressions passed,
 including a leave/rejoin/append/leave sequence. The native backend is unchanged
-from 0.50.3's isolated tests.
+from 0.50.3's isolated tests. Live reads verified Treaty 0.50.4 and exact client
+equality on the publisher and all three room hosts. English US 1/2 and
+Telurphone 1 remained available; no test players, uploads or posts were created.
 
 0.50.3 was verified on the publisher and all three room-host moons through normal
 distribution. Its first idle traffic samples fell from 150.825 to 0 incoming

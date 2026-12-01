@@ -1,5 +1,5 @@
 {
-  "status": "validated",
+  "status": "published-and-live-verified",
   "productionChanged": true,
   "published": true,
   "browserChecks": {
@@ -98,8 +98,9 @@
       "output": "[%.y p='PASS: private access, invitations, guest drawing, author-only undo, duplicate retry, non-destructive prompts, restored vectors, session revocation, expiry, migration and friendship policy; no external cards executed']\n"
     }
   ],
-  "diagnosticRecovery": "User-approved Lens reset completed for publisher, picter and palnet; no ships restarted.",
+  "diagnosticRecovery": "All three user-approved Lens endpoints reset and identity reads confirmed responsive; no ships restarted.",
   "firstPublishedVersion": "0.50.3",
   "rejoinFix": "Browser regressions passed for same-turn replacement of partial captures in urSketch and Telurphone; native backend unchanged.",
-  "trafficEvidence": "archive-traffic-0503-verification.json"
+  "trafficEvidence": "archive-traffic-0503-verification.json",
+  "liveVerification": "release-0504-verification.json"
 }
