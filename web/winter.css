@@ -1,0 +1,23 @@
+body[data-theme=winter]{--theme-pattern:url('THEME_ART_WINTER_PATTERN');--winter-scene:url('THEME_ART_WINTER_SCENE');--winter-snow:url('THEME_ART_WINTER_SNOW')}
+
+/* Winter: static vector scenery, opaque readable panels, transform-only snow. */
+body[data-theme=winter]{--theme-bg:linear-gradient(#b8ccdc,#eff5f8 58%,#d1e1e9);--theme-surface:#e8f0f5;--theme-sheet:#f7fafc;--theme-text:#243e51;--theme-heading:#203a50;--theme-border:#8da6b8;--theme-accent:#216856;--theme-soft:#d2e5ee;--theme-button:linear-gradient(#fff,#e7f0f6 48%,#cadde9 52%,#f5f9fb);--theme-radius:5px;--theme-shadow:inset 0 1px #fff,0 1px 2px #263e5126;--theme-bar:linear-gradient(#f3f8fb,#cfdfeb);--theme-notice:#ac4134}
+body.extra-theme[data-theme=winter] #lobby{background-image:linear-gradient(#f4f8fbc9,#dce8f2d9),var(--winter-scene);background-size:cover,cover;background-position:center,bottom}
+body.extra-theme[data-theme=winter] .browser-masthead{background:linear-gradient(90deg,#edf4f9 25%,#edf4f900 60%),var(--winter-scene) right 56%/auto 270px no-repeat;border-radius:6px}
+body.extra-theme[data-theme=winter] .browser-masthead::after,body.extra-theme.playing[data-theme=winter] header::after{content:none}
+body.extra-theme.playing[data-theme=winter] header{position:relative;background:linear-gradient(90deg,#eaf2f8 40%,#eaf2f8dd 65%,#eaf2f830),var(--winter-scene) right 52%/auto 240px no-repeat}
+body.extra-theme[data-theme=winter] :is(.classic-scroll-shell,dialog){box-shadow:inset 0 1px #fff,0 1px 3px #243e5120}
+body.extra-theme[data-theme=winter] #lobby .browser-columns{background:linear-gradient(#567c96,#35566f);color:#fff}
+body.extra-theme[data-theme=winter] #lobby .browser-courtesy{color:#a43e30}
+body.extra-theme[data-theme=winter] #settings-dialog{background:linear-gradient(#f4f8fb,#e2edf5)}
+.winter-preview{margin:16px 0;overflow:hidden;border:1px solid #8da6b8;border-radius:7px;background:#203a50;color:#fff}
+.winter-preview>div{height:clamp(140px,28vh,270px);background:var(--winter-scene) center/contain no-repeat,#56738e}
+.winter-preview figcaption{padding:9px 12px;font-size:13px;color:#fff}
+.winter-motion-note{font-size:12px;line-height:1.5}
+.winter-snow{position:absolute;inset:0;overflow:hidden;contain:strict;pointer-events:none;z-index:1;border-radius:inherit}
+.winter-snow[hidden]{display:none}
+.winter-snow>span{position:absolute;inset:-240px -40px 0;background:var(--winter-snow) repeat;background-size:360px 240px;opacity:.3;animation:winter-fall 24s linear infinite;pointer-events:none}
+.winter-snow>span+span{opacity:.18;background-position:140px 70px;animation-duration:37s;animation-delay:-17s}
+@keyframes winter-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(25px,240px,0)}}
+@media(prefers-reduced-motion:reduce){.winter-snow{display:none}}
+@media(max-width:680px){body.extra-theme[data-theme=winter] .browser-masthead{background-size:auto,auto 180px}.winter-snow>span+span{display:none}}

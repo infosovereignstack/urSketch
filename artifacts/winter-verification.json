@@ -1,0 +1,9 @@
+{
+  "version": "0.51.0",
+  "checks": "Version spacing; theme geometry; ship preference; bounded snow; reduced motion; background suspension; mobile",
+  "performance": {
+    "layoutDelta": 0,
+    "styleDelta": 0,
+    "scriptSeconds": 0.001699
+  }
+}

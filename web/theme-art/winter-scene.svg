@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#233f60"/><stop offset=".62" stop-color="#7893ac"/><stop offset="1" stop-color="#f4c5a5"/></linearGradient>
+ <linearGradient id="snow" x2=".4" y2="1"><stop stop-color="#f6fbff"/><stop offset="1" stop-color="#a9c3d9"/></linearGradient>
+ <linearGradient id="barn" x2="1" y2="0"><stop stop-color="#6e2e3a"/><stop offset=".5" stop-color="#a64846"/><stop offset="1" stop-color="#642b37"/></linearGradient>
+ <linearGradient id="light" x2="0" y2="1"><stop stop-color="#fff6c3"/><stop offset="1" stop-color="#f4ae5c"/></linearGradient>
+ <g id="pine"><path d="M0-150-38-89h18l-39 57h25L-81 22H81L34-32h25L20-89h18Z" fill="#284d55"/><path d="m0-150-32 52 24-9 8 10 10-6 20 6ZM-23-74-48-36l29-9 17 6 16-8 31 11-23-36-10 8-15-8-10 7ZM-36-17-69 17l33-9 19 5 17-6 20 7 21-6 28 9-30-34-20 10L2-18-17-7Z" fill="#e2edf3"/><path d="M-5 20H5V45H-5" fill="#4c4546"/></g>
+ <g id="bare" fill="none" stroke="#526879" stroke-linecap="round"><path d="M0 0-3-141M-2-70-38-103l-9-44M-21-89-52-90M-3-94 32-122l13-38M18-111 51-112M-3-118-22-143l-1-23M-3-136 10-163" stroke-width="5"/><path d="m-40-116-20-18m14-11 8-18m70 27-8-24m12 28 24-14m-8 32 10-14m-62-15-13-12m7-7 13-9" stroke-width="2"/></g>
+ <g id="star" fill="#ffe7a0"><path d="m0-13 3.8 8 9 .7-6.7 6 2 9L0 6.5l-8 4.2 1.6-9-6.5-6 9-.7Z"/></g>
+ <g id="fence" fill="none" stroke-linejoin="round"><path d="M0 0v55m80-63v55m80-63v55m80-63v55M0 15l240-24M0 39l240-24" stroke="#536b7a" stroke-width="9"/><path d="M0 12l240-24M0 36l240-24" stroke="#f1f7fb" stroke-width="5"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1200v480H0Z"/>
+<g fill="#dfeaf2" opacity=".8"><circle cx="110" cy="52" r="1.5"/><circle cx="249" cy="33" r="1"/><circle cx="477" cy="74" r="1.4"/><circle cx="689" cy="24" r="1.2"/><circle cx="826" cy="67" r="1"/><circle cx="1120" cy="37" r="1.7"/><circle cx="1030" cy="93" r="1"/></g>
+<path d="M0 273q90-34 160-3t164-8 167 10 191-5 165 12 189-9 164-10v145H0Z" fill="#9ab1c4"/>
+<g opacity=".4"><use href="#bare" transform="translate(70 310) scale(1.4)"/><use href="#bare" transform="translate(180 295) scale(.9)"/><use href="#bare" transform="translate(659 300) scale(1.3)"/><use href="#bare" transform="translate(1140 320) scale(1.7)"/></g>
+<g opacity=".6"><use href="#pine" transform="translate(30 315) scale(.58)"/><use href="#pine" transform="translate(620 310) scale(.45)"/><use href="#pine" transform="translate(722 317) scale(.55)"/><use href="#pine" transform="translate(1180 325) scale(.7)"/></g>
+<path d="M0 334q175-50 340-4t340-3 280 2 240-7v158H0Z" fill="url(#snow)"/>
+<path d="M735 328q-100 38-84 64t-114 88h260q-85-47-72-78t67-73Z" fill="#d5e3ed"/>
+<!-- Snow-laden gambrel barn, timber doors and lamplit windows. -->
+<path d="M215 220 258 158 317 120l65 39 43 61v118H215Z" fill="url(#barn)"/>
+<path d="M421 224h159v109H421Z" fill="#73333c"/>
+<g stroke="#d27e6a" stroke-width="2" opacity=".38"><path d="M234 229v98m19-126v126m20-150v149m20-160v162m47-161v158m20-147v150m20-123v122m21-104v104m37-94v93m22-93v93m22-93v93m22-93v93m22-93v93m22-93v93"/></g>
+<path d="m202 223 45-75 70-48 72 49 47 73-16 4-41-68-62-39-60 40-40 68Z" fill="#eaf3fa"/>
+<path d="m436 221-47-72 149 29 54 44Z" fill="#d1e1ed"/>
+<path d="m440 224 150-2" stroke="#748ea6" stroke-width="4"/>
+<path d="M307 90h22v19l-12-8-10 8Z" fill="#40586e"/><path d="m303 91 14-13 17 13Z" fill="#e3edf5"/>
+<path d="M281 267h73v71h-73Z" fill="#4a3540" stroke="#bda899" stroke-width="4"/><path d="M317 268v70m-34-68 69 65m-69 0 69-65" fill="none" stroke="#bda899" stroke-width="3"/>
+<path d="M303 179h28v34h-28Z" fill="url(#light)" stroke="#d4c1a5" stroke-width="4"/><path d="M317 181v30m-12-15h24" stroke="#885e4f" stroke-width="2"/>
+<path d="M243 251h18v26h-18m122-26h18v26h-18m105-24h20v28h-20m48-28h20v28h-20" fill="url(#light)" stroke="#d9b794" stroke-width="2"/>
+<path d="M204 226 247 155l70-47 69 47 46 71 153-1" fill="none" stroke="#e7ac72" stroke-width="2"/>
+<g fill="#fff0b1"><circle cx="212" cy="213" r="2.5"/><circle cx="229" cy="183" r="2.5"/><circle cx="248" cy="155" r="2.5"/><circle cx="273" cy="138" r="2.5"/><circle cx="296" cy="122" r="2.5"/><circle cx="319" cy="109" r="2.5"/><circle cx="345" cy="125" r="2.5"/><circle cx="369" cy="142" r="2.5"/><circle cx="390" cy="162" r="2.5"/><circle cx="408" cy="192" r="2.5"/><circle cx="427" cy="220" r="2.5"/><circle cx="452" cy="225" r="2.5"/><circle cx="478" cy="225" r="2.5"/><circle cx="504" cy="225" r="2.5"/><circle cx="530" cy="225" r="2.5"/><circle cx="556" cy="225" r="2.5"/><circle cx="582" cy="225" r="2.5"/></g>
+<path d="M193 341q55-15 114-4t136-2 156 1" fill="none" stroke="#edf5fa" stroke-width="12" stroke-linecap="round"/>
+<!-- Garland and softly lit evergreen. -->
+<path d="M580 235q130 70 277-13" fill="none" stroke="#425361" stroke-width="2"/>
+<g fill="#ffe3a0"><circle cx="601" cy="244" r="3"/><circle cx="625" cy="251" r="3"/><circle cx="651" cy="255" r="3"/><circle cx="678" cy="256" r="3"/><circle cx="705" cy="254" r="3"/><circle cx="732" cy="249" r="3"/><circle cx="759" cy="242" r="3"/><circle cx="786" cy="233" r="3"/></g>
+<use href="#pine" transform="translate(917 307) scale(1.3)"/>
+<use href="#star" transform="translate(917 102)"/>
+<path d="M897 171q24 12 42 0m-54 28q35 17 68-2m-84 29q51 21 97-1m-118 34q68 25 132 0m-155 36q77 27 167-1" fill="none" stroke="#e5be73" stroke-width="3"/>
+<g fill="#eeb452"><circle cx="899" cy="173" r="3"/><circle cx="934" cy="174" r="3"/><circle cx="884" cy="199" r="3"/><circle cx="918" cy="207" r="3"/><circle cx="948" cy="199" r="3"/><circle cx="872" cy="227" r="3"/><circle cx="899" cy="237" r="3"/><circle cx="938" cy="236" r="3"/><circle cx="962" cy="228" r="3"/><circle cx="850" cy="260" r="3"/><circle cx="886" cy="274" r="3"/><circle cx="922" cy="277" r="3"/><circle cx="955" cy="270" r="3"/><circle cx="980" cy="260" r="3"/><circle cx="828" cy="297" r="3"/><circle cx="867" cy="311" r="3"/><circle cx="913" cy="315" r="3"/><circle cx="959" cy="310" r="3"/><circle cx="1002" cy="297" r="3"/></g>
+<g fill="#b95248"><circle cx="916" cy="182" r="5"/><circle cx="901" cy="215" r="5"/><circle cx="937" cy="219" r="4"/><circle cx="882" cy="246" r="5"/><circle cx="950" cy="250" r="5"/><circle cx="907" cy="284" r="5"/><circle cx="863" cy="286" r="5"/><circle cx="973" cy="287" r="5"/><circle cx="940" cy="307" r="4"/></g>
+<g fill="#e6eff6"><ellipse cx="913" cy="351" rx="109" ry="13"/><ellipse cx="1048" cy="368" rx="36" ry="8"/></g>
+<use href="#fence" transform="translate(-20 390) rotate(7) scale(1.7)"/><use href="#fence" transform="translate(838 398) rotate(-2) scale(1.6)"/>
+<path d="M0 462q152-25 281 10t222 8H0Zm911 18q146-20 289-11v11Z" fill="#eef6fb"/>
+</svg>

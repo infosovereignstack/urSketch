@@ -1,15 +1,15 @@
 /* Ship-backed preferences and the audio output used by game sounds. */
 function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=>{},onNameChange=name=>UrSketchStore.rename(name),onSocialOpen=null}) {
   const $=id=>document.getElementById(id),key='ursketch.settings.v1';
-  const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man'];
-  const defaults={theme:'classic',volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,showLoungeFeed:true,showPreviousDrawings:true,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:3,toolArrangement:'default'};
+  const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man','winter'];
+  const defaults={theme:'classic',winterSnow:true,volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,showLoungeFeed:true,showPreviousDrawings:true,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:3,toolArrangement:'default'};
   function readPrefs(){
     const next={...defaults};
     try{const saved=JSON.parse(UrSketchStore.getItem(key)||'null');if(saved){
       next.theme=['classic','blingee',...extraThemes].includes(saved.theme)?saved.theme:'classic';
       next.volume=Number.isFinite(saved.volume)?Math.max(0,Math.min(100,saved.volume)):70;
       for(const name of ['muted','largeChat','skipConnect','skipIntro'])next[name]=saved[name]===true;
-      next.showLoungeFeed=saved.showLoungeFeed!==false;next.showPreviousDrawings=saved.showPreviousDrawings!==false;
+      next.winterSnow=saved.winterSnow!==false;next.showLoungeFeed=saved.showLoungeFeed!==false;next.showPreviousDrawings=saved.showPreviousDrawings!==false;
       next.disableFireworks=(saved.disableFireworks??saved.reduceMotion)===true;next.resetTurnTools=saved.resetTurnTools!==false;
       for(const name of ['eventsVolume','fireworksVolume','socialVolume','themeVolume'])next[name]=Number.isFinite(saved[name])?Math.max(0,Math.min(100,saved[name])):name==='themeVolume'?(saved.themeDisabled?0:saved.themeQuiet?25:100):100;
       next.layout=['auto','desktop','mobile'].includes(saved.layout)?saved.layout:'auto';
@@ -25,6 +25,13 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   let prefs=readPrefs();
   const audio=new Audio();audio.preload='auto';
   let toneUrl=null;
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  function syncSnow(){
+    const active=prefs.theme==='winter'&&prefs.winterSnow&&!document.hidden&&!reducedMotion.matches;
+    for(const layer of document.querySelectorAll('.winter-snow'))layer.hidden=!active;
+  }
+  document.addEventListener('visibilitychange',syncSnow);
+  reducedMotion.addEventListener('change',syncSnow);
   function apply(){
     document.body.dataset.theme=prefs.theme;document.body.dataset.layout='classic';document.body.classList.toggle('extra-theme',extraThemes.includes(prefs.theme));
     document.body.classList.remove('reduce-motion');
@@ -39,6 +46,13 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
     for(const button of document.querySelectorAll('[data-arrangement]')){button.setAttribute('aria-pressed',String(button.dataset.arrangement===prefs.toolArrangement));button.disabled=button.dataset.arrangement==='custom';}
     audio.volume=prefs.volume/100;audio.muted=prefs.muted;
     if($('spider-man-preview'))$('spider-man-preview').hidden=prefs.theme!=='spider-man'||!$('lobby');
+    if($('winter-options')){$('winter-options').hidden=prefs.theme!=='winter';$('winter-snow').checked=prefs.winterSnow;}
+    // Two compositor-animated tiles per header; no frame loop or per-flake nodes.
+    if(prefs.theme==='winter')for(const target of document.querySelectorAll('header,.browser-masthead'))if(!target.querySelector('.winter-snow')){
+      const layer=document.createElement('div');layer.className='winter-snow';layer.setAttribute('aria-hidden','true');
+      layer.append(document.createElement('span'),document.createElement('span'));target.append(layer);
+    }
+    syncSnow();
     $('theme-select').value=prefs.theme;$('sound-volume').value=Math.round(prefs.volume/10)*10;$('sound-volume-custom').value=prefs.volume;$('volume-value').value=prefs.volume+'%';
     $('sound-muted').checked=prefs.muted;$('reduce-motion').checked=prefs.disableFireworks;$('large-chat').checked=prefs.largeChat;
     for(const [id,name] of [['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']]){$(id+'-volume').value=Math.round(prefs[name]/10)*10;$(id+'-volume-custom').value=prefs[name];$(id+'-volume-value').value=prefs[name]+'%';}
@@ -102,7 +116,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   $('mobile-layout').onchange=e=>{prefs.layout=e.target.value;save();};
   $('theme-select').onchange=e=>{prefs.theme=e.target.value;save();};
   $('sound-volume').oninput=e=>{prefs.volume=Number(e.target.value);save();};
-  for(const [id,name] of [['sound-muted','muted'],['reduce-motion','disableFireworks'],['large-chat','largeChat'],['skip-connect','skipConnect'],['skip-intro','skipIntro'],['show-lounge-feed','showLoungeFeed'],['show-previous-drawings','showPreviousDrawings']])$(id).onchange=e=>{prefs[name]=e.target.checked;save();};
+  for(const [id,name] of [['winter-snow','winterSnow'],['sound-muted','muted'],['reduce-motion','disableFireworks'],['large-chat','largeChat'],['skip-connect','skipConnect'],['skip-intro','skipIntro'],['show-lounge-feed','showLoungeFeed'],['show-previous-drawings','showPreviousDrawings']])$(id).onchange=e=>{prefs[name]=e.target.checked;save();};
   $('audio-output').onchange=e=>{const id=e.target.value;setOutput(id).catch(()=>{$('audio-output').value=prefs.output;message('Could not switch to that output. Choose another device or system default.');});};
   $('choose-output').onclick=async()=>{
     try{

@@ -70,7 +70,10 @@ for name in ('tools', 'hint', 'done'):
 for name in ('metal', 'metal-small'):
     uri = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / f'web/classic-assets/{name}.svg').read_bytes()).decode()
     classic = classic.replace('CLASSIC_'+name.upper().replace('-', '_')+'_IMAGE', uri)
-theme_css=(ROOT/'web/theme-art.css').read_text()+'\n'+(ROOT/'web/themes.css').read_text()
+winter_css=(ROOT/'web/winter.css').read_text()
+for path in sorted((ROOT/'web/theme-art').glob('winter-*.svg')):
+    winter_css=winter_css.replace('THEME_ART_'+path.stem.upper().replace('-','_'),'data:image/svg+xml;base64,'+base64.b64encode(path.read_bytes()).decode())
+theme_css=(ROOT/'web/theme-art.css').read_text()+'\n'+(ROOT/'web/themes.css').read_text()+'\n'+winter_css
 for path in sorted((ROOT/'web/theme-art').glob('*.svg')):
     theme_css=theme_css.replace('THEME_ART_'+path.stem.upper().replace('-','_'),'data:image/svg+xml;base64,'+base64.b64encode(path.read_bytes()).decode())
 for name in ('swing','peter','goblin'):
@@ -108,7 +111,7 @@ intro = (ROOT/'web/intro.html').read_text().replace('URSKETCH_FAVICON_URL', FAVI
 settings_dialog = re.search(r'<dialog id="settings-dialog".*?</dialog>', html, re.DOTALL).group()
 intro = intro.replace('<!-- URSKETCH_SETTINGS_DIALOG -->', settings_dialog).replace('/* URSKETCH_SETTINGS */', (ROOT/'web/settings.js').read_text())
 intro = intro.replace('/* URSKETCH_GROUPS_DM */',(ROOT/'web/groups-dm.js').read_text()).replace('/* URSKETCH_FEEDBACK */',(ROOT/'web/feedback.js').read_text().replace('URSKETCH_FEEDBACK_VERSION',VERSION))
-intro = intro.replace('/* URSKETCH_INTRO_CSS */', (ROOT/'web/intro.css').read_text()+'\n'+(ROOT/'web/settings-layout.css').read_text())
+intro = intro.replace('/* URSKETCH_INTRO_CSS */', (ROOT/'web/intro.css').read_text()+'\n'+winter_css+'\n'+(ROOT/'web/settings-layout.css').read_text())
 intro = intro.replace('/* URSKETCH_STORE */',(ROOT/'web/ship-store.js').read_text())
 intro = intro.replace('/* URSKETCH_INTRO_JS */', (ROOT/'web/intro.js').read_text())
 intro = intro.replace('URSKETCH_INTRO_MOTION', (ROOT/'web/intro-motion.json').read_text().strip())
