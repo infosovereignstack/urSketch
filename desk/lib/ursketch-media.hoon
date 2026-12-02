@@ -119,6 +119,10 @@
     `['image/png' '"ba61150ad03c94e2be5a9b03d065fa18bc29738c4105dbad7470cafea34e4574"' /['media']/['themes']/['spider-man']/['peter']/['png']]
   ?:  =(url '/apps/ursketch/media/f54656f6290ca880/themes/spider-man/swing.png')
     `['image/png' '"f54656f6290ca88067dd6f2b2abcdc17fa0740cde694837a43d05766030b4838"' /['media']/['themes']/['spider-man']/['swing']/['png']]
+  ?:  =(url '/apps/ursketch/media/55bf0d888085d0d4/themes/winter/frost.jpg')
+    `['image/jpeg' '"55bf0d888085d0d4c0bc899bef0dd47d71ac3ff6ecd43b01f0b50d917e02e103"' /['media']/['themes']/['winter']/['frost']/['jpg']]
+  ?:  =(url '/apps/ursketch/media/c4918a52d0c969ba/themes/winter/igloo.png')
+    `['image/png' '"c4918a52d0c969ba581ffc975ca15f757ee315dd54f0a2b0ee193ba0a5cd1ade"' /['media']/['themes']/['winter']/['igloo']/['png']]
   ?:  =(url '/apps/ursketch/media/03b6bde870e95c7c/video/intro.mp4')
     `['video/mp4' '"03b6bde870e95c7c19774f632d14fde6bb650ee33155b5fb08209c41a7979e9a"' /['media']/['video']/['intro']/['mp4']]
   ~

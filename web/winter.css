@@ -1,18 +1,39 @@
-body[data-theme=winter]{--theme-pattern:url('THEME_ART_WINTER_PATTERN');--winter-scene:url('THEME_ART_WINTER_SCENE');--winter-snow:url('THEME_ART_WINTER_SNOW')}
-
-/* Winter: static vector scenery, opaque readable panels, transform-only snow. */
-body[data-theme=winter]{--theme-bg:linear-gradient(#b8ccdc,#eff5f8 58%,#d1e1e9);--theme-surface:#e8f0f5;--theme-sheet:#f7fafc;--theme-text:#243e51;--theme-heading:#203a50;--theme-border:#8da6b8;--theme-accent:#216856;--theme-soft:#d2e5ee;--theme-button:linear-gradient(#fff,#e7f0f6 48%,#cadde9 52%,#f5f9fb);--theme-radius:5px;--theme-shadow:inset 0 1px #fff,0 1px 2px #263e5126;--theme-bar:linear-gradient(#f3f8fb,#cfdfeb);--theme-notice:#ac4134}
-body.extra-theme[data-theme=winter] #lobby{background-image:linear-gradient(#f4f8fbc9,#dce8f2d9),var(--winter-scene);background-size:cover,cover;background-position:center,bottom}
-body.extra-theme[data-theme=winter] .browser-masthead{background:linear-gradient(90deg,#edf4f9 25%,#edf4f900 60%),var(--winter-scene) right 56%/auto 270px no-repeat;border-radius:6px}
+/* Reference-matched ice: cached static artwork, vector caps, transform-only snow. */
+body[data-theme=winter]{--theme-pattern:none;--winter-frost:url('WINTER_FROST_IMAGE');--winter-igloo:url('WINTER_IGLOO_IMAGE');--winter-cap:url('THEME_ART_WINTER_CAP');--winter-snowflake:url('THEME_ART_WINTER_SNOWFLAKE');--winter-snow:url('THEME_ART_WINTER_SNOW');--theme-bg:#bee6ef;--theme-surface:#e7f5fb;--theme-sheet:#e7f5fb;--theme-text:#244455;--theme-heading:#173f52;--theme-border:#9fcbdc;--theme-accent:#39839c;--theme-soft:#c9e8f7;--theme-button:linear-gradient(#fff,#e9f5fb 47%,#c4e1ef 52%,#f2faff);--theme-radius:2px;--theme-shadow:inset 0 1px #fff;--theme-bar:linear-gradient(#f6fcff,#c7e8f7);--theme-notice:#ac4134}
+body.extra-theme:is(.browsing,.playing)[data-theme=winter],.connect-route body.extra-theme[data-theme=winter]{background:var(--winter-frost) center top/cover no-repeat fixed;color:var(--theme-text)}
+body.extra-theme[data-theme=winter] #lobby{background:transparent;border-color:#b3dbe6}
+body.extra-theme[data-theme=winter] .browser-masthead,body.extra-theme.playing[data-theme=winter] header{background:transparent;box-shadow:none;border:0;position:relative}
 body.extra-theme[data-theme=winter] .browser-masthead::after,body.extra-theme.playing[data-theme=winter] header::after{content:none}
-body.extra-theme.playing[data-theme=winter] header{position:relative;background:linear-gradient(90deg,#eaf2f8 40%,#eaf2f8dd 65%,#eaf2f830),var(--winter-scene) right 52%/auto 240px no-repeat}
-body.extra-theme[data-theme=winter] :is(.classic-scroll-shell,dialog){box-shadow:inset 0 1px #fff,0 1px 3px #243e5120}
-body.extra-theme[data-theme=winter] #lobby .browser-columns{background:linear-gradient(#567c96,#35566f);color:#fff}
-body.extra-theme[data-theme=winter] #lobby .browser-courtesy{color:#a43e30}
-body.extra-theme[data-theme=winter] #settings-dialog{background:linear-gradient(#f4f8fb,#e2edf5)}
-.winter-preview{margin:16px 0;overflow:hidden;border:1px solid #8da6b8;border-radius:7px;background:#203a50;color:#fff}
-.winter-preview>div{height:clamp(140px,28vh,270px);background:var(--winter-scene) center/contain no-repeat,#56738e}
-.winter-preview figcaption{padding:9px 12px;font-size:13px;color:#fff}
+body.extra-theme[data-theme=winter] :is(.classic-scroll-shell,dialog){box-shadow:none;border-color:#badce9}
+body.extra-theme[data-theme=winter] :is(#settings-dialog,#friends-dialog,#player-profile-dialog){background:#e7f5fb}
+body.extra-theme[data-theme=winter] #lobby .browser-columns{background:linear-gradient(#c4e7f8,#abd5e9);color:#244455}
+body.extra-theme[data-theme=winter] #lobby .browser-courtesy{color:#ac4134}
+body.extra-theme.playing[data-theme=winter][data-layout=classic]{--winter-cap-height:clamp(42px,9vh,108px)}
+body.extra-theme.playing[data-theme=winter][data-layout=classic]:not(.solo):not(.telephone):not([data-mobile=true]){--game-header-height:clamp(78px,10.5vh,126px)}
+body.extra-theme.playing[data-theme=winter][data-layout=classic]:not(.solo):not(.telephone):not([data-mobile=true]) main{padding:0 clamp(6px,.75vw,16px) clamp(18px,4vh,48px)}
+body.extra-theme.playing[data-theme=winter][data-layout=classic]:not(.solo):not(.telephone):not([data-mobile=true]) .game-grid{grid-template-rows:54% clamp(52px,7vh,84px) minmax(0,1fr);gap:8px clamp(8px,1vw,20px)}
+body.extra-theme.playing[data-theme=winter][data-layout=classic]:not(.solo):not(.telephone):not([data-mobile=true]) .left-top{gap:clamp(10px,1.6vw,34px)}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] :is(.players,.game-log) .classic-scroll-shell{padding-top:var(--winter-cap-height);background:#e7f5fb;border:0;border-radius:2px}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] :is(.players,.game-log) .classic-scroll-shell::before{content:'';position:absolute;top:-2px;left:0;right:0;height:var(--winter-cap-height);background:var(--winter-cap) left top/clamp(360px,29vw,600px) 100% repeat-x;pointer-events:none;z-index:2}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] :is(#players,.message-log){background:#e7f5fb;color:#000}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] :is(.game-log,.chat):not(.chat-selected) .message-log{background:#f6fcff}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] .chat{position:relative}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] .chat .classic-scroll-shell{border:0;background:#e7f5fb}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] .chat .message-log{padding-bottom:clamp(38px,6vh,70px)}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] .chat::after{content:'';position:absolute;bottom:clamp(-42px,-3.5vh,-16px);left:-12px;width:clamp(100px,9.5vw,195px);height:clamp(75px,7vw,145px);background:var(--winter-igloo) left bottom/contain no-repeat;pointer-events:none;z-index:3}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] .chat::before{content:'';position:absolute;right:100px;top:calc(-1 * clamp(48px,6vh,72px));width:clamp(36px,5vw,84px);height:clamp(42px,5.5vh,66px);background:var(--winter-snowflake) center/contain no-repeat;pointer-events:none}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] :is(.studio,.canvas-wrap,#canvas){border:0;box-shadow:none;border-radius:0;background:#fff;filter:none}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] #guess{background:#e7f5fb;border:1px solid #aed5e7}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] .palette-panel{background:linear-gradient(#f6fcff,#cce7f4);border-color:#c7e9f7;box-shadow:1px 2px 2px #528ba655}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] #tool-grid button{background:linear-gradient(#f7fcff,#d5eaf4);border-color:#a3c9db;color:#315970}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] #tool-grid button[aria-pressed=true]{background:#9bcbe4;border-color:#508da9;box-shadow:inset 0 0 0 1px #508da9}
+body.extra-theme.playing[data-theme=winter][data-layout=classic] .palette-grip{background-color:#c3e6f7}
+@media(min-width:1100px){body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .drawing-panel:not(.classic-positioned){left:auto;right:420px;top:6px;flex-direction:row;width:max-content}body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .drawing-panel:not(.classic-positioned) .tool-grid{grid-template-columns:repeat(6,21px);grid-template-rows:repeat(2,22px);grid-auto-flow:column}}
+@media(max-width:760px){body.extra-theme.playing[data-theme=winter][data-layout=classic]{--winter-cap-height:30px}
+body.extra-theme.playing[data-theme=winter][data-layout=classic]:not(.solo):not(.telephone):not([data-mobile=true]){--game-header-height:108px}body.extra-theme.playing[data-theme=winter][data-layout=classic]:not(.solo):not(.telephone):not([data-mobile=true]) .game-grid{gap:6px}body.extra-theme.playing[data-theme=winter][data-layout=classic]:not(.solo):not(.telephone):not([data-mobile=true]) .left-top{gap:8px}body.extra-theme.playing[data-theme=winter][data-layout=classic] .chat::after{width:95px;height:70px}body.extra-theme.playing[data-theme=winter][data-mobile=true] .game-grid{grid-template-rows:minmax(115px,29%) minmax(0,1fr) 42px}}
+.winter-preview{margin:16px 0;overflow:hidden;border:1px solid #8da6b8;border-radius:7px;background:#c9e8f6;color:#244455}
+.winter-preview>div{height:clamp(140px,28vh,270px);background:var(--winter-igloo) left bottom/auto 52% no-repeat,var(--winter-frost) center/cover no-repeat}
+.winter-preview figcaption{padding:9px 12px;font-size:13px;color:#244455}
 .winter-motion-note{font-size:12px;line-height:1.5}
 .winter-snow{position:absolute;inset:0;overflow:hidden;contain:strict;pointer-events:none;z-index:1;border-radius:inherit}
 .winter-snow[hidden]{display:none}
@@ -20,4 +41,24 @@ body.extra-theme[data-theme=winter] #settings-dialog{background:linear-gradient(
 .winter-snow>span+span{opacity:.18;background-position:140px 70px;animation-duration:37s;animation-delay:-17s}
 @keyframes winter-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(25px,240px,0)}}
 @media(prefers-reduced-motion:reduce){.winter-snow{display:none}}
-@media(max-width:680px){body.extra-theme[data-theme=winter] .browser-masthead{background-size:auto,auto 180px}.winter-snow>span+span{display:none}}
+@media(max-width:680px){.winter-snow>span+span{display:none}}
+
+body.extra-theme.playing[data-theme=winter].is-guesser .chat::before{right:0}
+body.extra-theme[data-theme=winter] #settings-dialog fieldset{background:#e7f5fbed}
+@media(min-width:1100px){body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .drawing-panel:not(.classic-positioned) #tool-grid button{grid-area:auto}body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .drawing-panel:not(.classic-positioned) #tool-grid{grid-auto-flow:row}body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .drawing-panel:not(.classic-positioned) #tool-grid #undo{grid-area:1/6}body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .drawing-panel:not(.classic-positioned) #tool-grid #reset-tools{grid-area:2/6}}
+/* Match the mockup's roomy header at large desktop sizes, without scaling
+   custom palette positions or changing any other theme's control geometry. */
+@media(min-width:1100px){
+ body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .drawing-panel:not(.classic-positioned) .palette-grip{width:8px;height:45px;flex:none}
+ body.extra-theme.playing.is-artist[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo):not(.telephone) .room-heading{right:590px!important}
+}
+@media(min-width:1800px){
+ body.extra-theme.playing[data-theme=winter][data-layout=classic]:not(.solo):not(.telephone){--nav-left:290px;--nav-width:190px;--info-left:720px}
+ body.extra-theme.playing[data-theme=winter][data-layout=classic]:not(.solo):not(.telephone) .header-actions{top:12px!important;grid-template-rows:38px 38px;row-gap:12px;column-gap:18px;width:398px;height:88px!important}
+ body.extra-theme.playing[data-theme=winter][data-layout=classic]:not(.solo):not(.telephone) .header-actions :is(#leave,#help,#settings-open,#friends-open){height:38px;font-size:16px;line-height:24px}
+ body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .palette-panel:not(.classic-positioned){transform:scale(1.6);transform-origin:top right;top:14px}
+ body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .drawing-panel:not(.classic-positioned){right:700px;top:14px}
+ body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .stroke-panel:not(.classic-positioned){right:464px;top:14px}
+ body.extra-theme.playing[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo) .color-panel:not(.classic-positioned){right:130px;top:14px}
+ body.extra-theme.playing.is-artist[data-theme=winter][data-layout=classic][data-tool-arrangement=default]:not(.solo):not(.telephone) .room-heading{right:960px!important}
+}

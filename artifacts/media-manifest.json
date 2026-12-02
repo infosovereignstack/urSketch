@@ -347,6 +347,18 @@
     "bytes": 220169,
     "sha256": "f54656f6290ca88067dd6f2b2abcdc17fa0740cde694837a43d05766030b4838"
   },
+  "themes/winter/frost.jpg": {
+    "url": "/apps/ursketch/media/55bf0d888085d0d4/themes/winter/frost.jpg",
+    "mime": "image/jpeg",
+    "bytes": 192246,
+    "sha256": "55bf0d888085d0d4c0bc899bef0dd47d71ac3ff6ecd43b01f0b50d917e02e103"
+  },
+  "themes/winter/igloo.png": {
+    "url": "/apps/ursketch/media/c4918a52d0c969ba/themes/winter/igloo.png",
+    "mime": "image/png",
+    "bytes": 85783,
+    "sha256": "c4918a52d0c969ba581ffc975ca15f757ee315dd54f0a2b0ee193ba0a5cd1ade"
+  },
   "video/intro.mp4": {
     "url": "/apps/ursketch/media/03b6bde870e95c7c/video/intro.mp4",
     "mime": "video/mp4",

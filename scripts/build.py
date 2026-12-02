@@ -72,7 +72,9 @@ for name in ('metal', 'metal-small'):
     classic = classic.replace('CLASSIC_'+name.upper().replace('-', '_')+'_IMAGE', uri)
 winter_css=(ROOT/'web/winter.css').read_text()
 for path in sorted((ROOT/'web/theme-art').glob('winter-*.svg')):
-    winter_css=winter_css.replace('THEME_ART_'+path.stem.upper().replace('-','_'),'data:image/svg+xml;base64,'+base64.b64encode(path.read_bytes()).decode())
+    winter_css=winter_css.replace('THEME_ART_'+path.stem.upper().replace('-','_')+"'",'data:image/svg+xml;base64,'+base64.b64encode(path.read_bytes()).decode()+"'")
+for name in ('frost','igloo'):
+    winter_css=winter_css.replace('WINTER_'+name.upper()+'_IMAGE',assets['themes/winter/'+name+('.jpg' if name=='frost' else '.png')]['url'])
 theme_css=(ROOT/'web/theme-art.css').read_text()+'\n'+(ROOT/'web/themes.css').read_text()+'\n'+winter_css
 for path in sorted((ROOT/'web/theme-art').glob('*.svg')):
     theme_css=theme_css.replace('THEME_ART_'+path.stem.upper().replace('-','_'),'data:image/svg+xml;base64,'+base64.b64encode(path.read_bytes()).decode())
