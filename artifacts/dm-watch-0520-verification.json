@@ -1,0 +1,14 @@
+{
+  "readOnly": true,
+  "noMessagesSentOrMarkedRead": true,
+  "ships": [
+    {
+      "ship": "~dister-dozzod-sarhut",
+      "localChatV4Accepted": true
+    },
+    {
+      "ship": "~habryl-ragdus-dozzod-sarhut",
+      "localChatV4Accepted": true
+    }
+  ]
+}

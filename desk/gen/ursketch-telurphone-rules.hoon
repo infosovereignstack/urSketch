@@ -17,7 +17,7 @@
 |-
 ?:  (lth stage 4)
   ?>  =(stage round.r)
-  ?>  =(?:(=(stage 0) 60 ?:(=(1 (mod stage 2)) 150 40)) (duration:t r))
+  ?>  =(?:(=(stage 0) 60 ?:(=(1 (mod stage 2)) 150 60)) (duration:t r))
   =/  assigned=(list @p)  (turn players |=(who=@p (assigned:t r who)))
   ?>  =(4 (lent ~(tap in (silt assigned))))
   ?.  ?|(=(stage 0) (levy players |=(who=@p !=(who (assigned:t r who)))))  !!
@@ -64,4 +64,4 @@
 ?>  =(1 (lent (exhibition:t once)))
 =/  reversed=room:t  r(reverse %.y, shown 1)
 ?>  =(kind:(snag 0 (exhibition:t reversed)) %drawing)
-[%noun 'PASS: shuffled unique handoffs, one turn per player, alternating tasks, 60/150/40-second defaults, unfinished drafts, private views, persistent seats, host transfer, and controlled forward/reverse album reveals']
+[%noun 'PASS: shuffled unique handoffs, one turn per player, alternating tasks, 60/150/60-second defaults, unfinished drafts, private views, persistent seats, host transfer, and controlled forward/reverse album reveals']

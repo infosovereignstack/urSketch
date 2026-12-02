@@ -1,0 +1,24 @@
+{
+  "version": "0.52.0",
+  "nativeValidationDesk": "%ursketch-check on ~dister-dozzod-sarhut (suspended)",
+  "nativeCardsExecuted": false,
+  "nativePassed": [
+    "telurphone-rules",
+    "telurphone-actions",
+    "telurphone-draft-rules",
+    "telurphone-preload",
+    "telurphone-cleanup",
+    "telurphone-directory"
+  ],
+  "browserPassed": [
+    "continuous text autosave and expiry without Done",
+    "delayed ACK echo confirmation",
+    "drawing timing and edit",
+    "preloaded handoff and paused timer",
+    "tagged-pal notifications, DM thread replies and deduplication",
+    "existing Pals friendship/presence workflow",
+    "Drawings tab placement and ship-backed settings",
+    "complete-client modes and Free Draw"
+  ],
+  "liveMessagesOrTestRoomsCreated": false
+}

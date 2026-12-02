@@ -14,7 +14,14 @@ const root=path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(roo
  ${read('settings.js')}
  const settings=createSettings({notify:()=>{}});
  `});
- await page.locator('#settings-open').click();await page.locator('#tab-social').click();
+ await page.locator('#settings-open').click();
+ const tabNames=await page.locator('.settings-tabs [role=tab]').evaluateAll(es=>es.filter(e=>!e.hidden).map(e=>e.textContent));assert.deepEqual(tabNames.slice(0,4),['General','Drawing Tools','Drawings','Sound']);
+ await page.locator('#tab-social').click();assert(await page.locator('#show-lounge-feed').isVisible());assert(await page.locator('#show-previous-drawings').isHidden());
+ assert(!(await page.locator('#notify-friend-start').isChecked()));assert(!(await page.locator('#notify-friend-dm').isChecked()));
+ await page.locator('#notify-friend-start').check();await page.locator('#notify-friend-dm').check();await page.evaluate(()=>settings.refresh());
+ assert(await page.locator('#notify-friend-start').isChecked());assert(await page.locator('#notify-friend-dm').isChecked());
+ const notificationFields=await page.locator('#settings-social fieldset').evaluateAll(es=>es.map(e=>e.querySelector('legend').textContent));assert.deepEqual(notificationFields,['Friends and DMs notifications','Server browser']);
+ await page.locator('#tab-drawings').click();
  assert(await page.locator('#show-previous-drawings').isChecked());assert(await page.locator('#previous-drawings-library').isVisible());
  await page.locator('#show-previous-drawings').uncheck();assert(!await page.locator('#previous-drawings-library').isVisible());
  assert.equal(await page.evaluate(()=>JSON.parse(cache.get('ursketch.settings.v1')).showPreviousDrawings),false);

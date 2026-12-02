@@ -90,18 +90,18 @@
 =/  recipient=agent:gall  +.confirming
 =/  started=state:t  !<(state:t on-save:recipient)
 =/  current=room:t  (~(got by rooms.started) 'phone-test')
-?>  =(deadline.current (add now ~s70))
+?>  =(deadline.current (add now ~s90))
 =/  status-json=json  (head (facts -.confirming 'telephone-status'))
 ?>  ?=(%o -.status-json)
 ?>  !(bo:dejs:format (need (~(get by p.status-json) 'loading')))
 ::  Saving a description sends small metadata, never the predecessor's commands.
 =/  text  (send recipient ~zod 'text' 3 ~[['text' s+'An astronaut cat']])
-=/  text-json=json  (head (facts -.text 'telephone-status'))
+=/  text-json=json  (head (facts -.text 'telephone-text'))
 ?>  ?=(%o -.text-json)
 ?>  (lth (met 3 (en:json:html text-json)) 5.000)
-=/  prompt=json  (need (~(get by p.text-json) 'prompt'))
-?>  ?=(%o -.prompt)
-?>  =(0 (lent (array:w prompt 'lines')))
+?>  =('An astronaut cat' (text:w text-json 'text'))
+?>  !(~(has by p.text-json) 'prompt')
+?>  !(~(has by p.text-json) 'lines')
 ::  Without the receipt, a deadline wake holds the task instead of advancing it.
 =.  state  state(rooms (~(put by rooms.state) 'phone-test' next), delivered ~)
 =/  blocked  (on-load:initial !>(state))
@@ -112,6 +112,7 @@
 =/  delayed-state=state:t  !<(state:t on-save:delayed-agent)
 =/  held=room:t  (~(got by rooms.delayed-state) 'phone-test')
 ?>  ?&(=(3 token.held) =(2 round.held) (gth deadline.held deadline.next))
+?>  !(~(has in closing.delayed-state) ['phone-test' 3])
 ::  Expired drawing input closes, but accepted late uploads drain before archiving.
 =/  upload-state=state:t  state(rooms (~(put by rooms.state) 'phone-test' r), delivered ~, closing ~)
 =/  upload-loaded  (on-load:initial !>(upload-state))

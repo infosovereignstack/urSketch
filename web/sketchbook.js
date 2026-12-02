@@ -80,9 +80,9 @@ function createSketchbook({self,subscribe,unsubscribe,nativePoke,connectLounge,c
       mineGeneration++;
       if(mineSub!==null)void unsubscribe(mineSub).catch(()=>{});mineSub=null;
       $('my-sketches').replaceChildren();mineCards.clear();thumbQueue.length=0;thumbObserver?.disconnect();
-    }else if($('settings-dialog')?.open&&!$('settings-social').hidden)void refreshMine();
+    }else if($('settings-dialog')?.open&&!$('settings-drawings').hidden)void refreshMine();
   }
   window.addEventListener('pagehide',()=>choose('chat'));
   const timer=setInterval(()=>{if(!stopped&&mode==='gallery'&&!document.hidden&&!currentRoom()&&document.body.classList.contains('hide-lounge-feed')===false)void refreshGallery().catch(e=>galleryStatus(e.message));if(currentPost&&dialog.open)void get(galleryBase+'post/'+encodeURIComponent(formatId(currentPost.id))+'.json').then(raw=>{if(currentPost&&String(raw.seal?.id)===currentPost.id){currentPost=post(currentPost.id,raw);renderReplies(currentPost);}}).catch(()=>{});},15000);
-  return{beforeUpdate,beforeLeave,settings,refreshMine,refreshGallery,followRoom,openArchive,reconnect(){mineSub=null;const current=currentRoom();if(current)followRoom(current.data,current.host,current.id);if($('settings-dialog')?.open&&!$('settings-social').hidden)void refreshMine();},get mode(){return mode;},leaveRoom(){choose('chat');},stop(){stopped=true;mineGeneration++;clearInterval(timer);if(mineSub!==null)void unsubscribe(mineSub).catch(()=>{});thumbObserver?.disconnect();closeViewer();}};
+  return{beforeUpdate,beforeLeave,settings,refreshMine,refreshGallery,followRoom,openArchive,reconnect(){mineSub=null;const current=currentRoom();if(current)followRoom(current.data,current.host,current.id);if($('settings-dialog')?.open&&!$('settings-drawings').hidden)void refreshMine();},get mode(){return mode;},leaveRoom(){choose('chat');},stop(){stopped=true;mineGeneration++;clearInterval(timer);if(mineSub!==null)void unsubscribe(mineSub).catch(()=>{});thumbObserver?.disconnect();closeViewer();}};
 }

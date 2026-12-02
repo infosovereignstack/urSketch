@@ -16,12 +16,18 @@
     =/  current=(unit state:t)  (mole |.(!<(state:t old)))
     =.  s
       ?^  current  u.current
-      =/  prior=(unit prior-state:t)  (mole |.(!<(prior-state:t old)))
-      ?^  prior
-        =/  v=prior-state:t  u.prior
-        [%2 rooms.v leases.v last.v joins.v delivered.v closing.v proxies.v ~]
-      =/  prior=old-state:t  !<(old-state:t old)
-      [%2 rooms.prior leases.prior last.prior joins.prior ~ ~ ~ ~]
+      =/  v=state-2:t
+        =/  previous=(unit state-2:t)  (mole |.(!<(state-2:t old)))
+        ?^  previous  u.previous
+        =/  prior=(unit prior-state:t)  (mole |.(!<(prior-state:t old)))
+        ?^  prior
+          =/  v=prior-state:t  u.prior
+          [%2 rooms.v leases.v last.v joins.v delivered.v closing.v proxies.v ~]
+        =/  prior=old-state:t  !<(old-state:t old)
+        [%2 rooms.prior leases.prior last.prior joins.prior ~ ~ ~ ~]
+      =/  upgraded=state:t  [%3 +.v]
+      ::  One-time default migration. Subsequent custom 40-second settings stay.
+      upgraded(rooms (~(run by rooms.upgraded) |=(r=room:t ?:(=(describing.r 40) r(describing 60) r))))
     on-init
   ++  on-poke
     |=  [=mark =vase]
@@ -131,7 +137,7 @@
     ?~  found  [~ this]
     =/  r=room:t  u.found
     ?.  ?&(=((slav %ud i.t.t.wire) token.r) =((slav %da i.t.t.t.wire) deadline.r) (gte now.bowl deadline.r))  [~ this]
-    ?:  ?&((playing-draw:t r) ?=(^ (unfinished:cor rid r)))
+    ?:  ?&(?=(%playing phase.r) ?=(~ (waiting:cor rid r)) ?=(^ (unfinished:cor rid r)))
       =.  r  r(deadline (add now.bowl ~s3))
       =.  s  s(rooms (~(put by rooms.s) rid r), closing (~(put in closing.s) [rid token.r]))
       [(snoc (publish:cor rid %.n) (alarm:cor rid r)) this]
@@ -493,7 +499,7 @@
     ?>  ?=(~ (waiting rid r))
     ?>  ?|(!=(action 'edit') !(~(has in closing.s) [rid token.r]))
     ?>  =((number:w j 'token') token.r)
-    ?>  ?|((gth deadline.r now.bowl) ?&((playing-draw:t r) (~(has in closing.s) [rid token.r]) ?|(=(action 'draw') =(action 'done'))))
+    ?>  ?|((gth deadline.r now.bowl) ?&((~(has in closing.s) [rid token.r]) ?|(=(action 'draw') =(action 'text') =(action 'done'))))
     =/  d=draft:t  (~(gut by drafts.r) src.bowl empty-draft:t)
     =/  before=@ud  (lent lines.d)
     =.  d
@@ -544,6 +550,8 @@
     ?:  =(action 'draw')
       =/  update=json  (obj:w ~[['kind' s+'telephone-draw'] ['revision' s+(scot %ud now.bowl)] ['token' (numb:w token.r)] ['from' (numb:w before)] ['lines' a+(turn (slag before lines.d) pack:w)]])
       [(welp ~[(draft-card rid src.bowl update)] (preload-cards rid old r src.bowl %.y before)) s]
+    ?:  ?&((streaming rid src.bowl) =(action 'text'))
+      [~[(draft-card rid src.bowl (obj:w ~[['kind' s+'telephone-text'] ['token' (numb:w token.r)] ['text' s+text.d]]))] s]
     ?:  ?|(=(action 'undo') =(action 'redo') =(action 'text'))
       [(welp ~[(room-card ?:((streaming rid src.bowl) /stream/[rid]/[(scot %p src.bowl)] /room/[rid]/[(scot %p src.bowl)]) ?|(!=(action 'text') !(streaming rid src.bowl)))] ?:(=(action 'text') ~ (preload-cards rid old r src.bowl %.n before))) s]
     [(publish rid %.n) s]

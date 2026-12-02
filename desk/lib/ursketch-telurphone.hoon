@@ -7,12 +7,13 @@
 +$  room  [title=@t owner=@p players=(list @p) people=(map @p person) phase=?(%lobby %playing %exhibit) round=@ud token=@ud deadline=@da capacity=@ud writing=@ud drawing=@ud describing=@ud offsets=(list @ud) albums=(map @p (list entry)) drafts=(map @p draft) album=@ud shown=@ud automatic=? voice=? reverse=? running=?]
 +$  old-state  [%0 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t])]
 +$  prior-state  [%1 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t]) delivered=(set [room=@t album=@p step=@ud hash=@ud viewer=@p]) closing=(set [room=@t token=@ud]) proxies=(map path json)]
-+$  state  [%2 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t]) delivered=(set [room=@t album=@p step=@ud hash=@ud viewer=@p]) closing=(set [room=@t token=@ud]) proxies=(map path json) directory=(map @p [until=@da rooms=(list json)])]
++$  state-2  [%2 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t]) delivered=(set [room=@t album=@p step=@ud hash=@ud viewer=@p]) closing=(set [room=@t token=@ud]) proxies=(map path json) directory=(map @p [until=@da rooms=(list json)])]
++$  state  [%3 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t]) delivered=(set [room=@t album=@p step=@ud hash=@ud viewer=@p]) closing=(set [room=@t token=@ud]) proxies=(map path json) directory=(map @p [until=@da rooms=(list json)])]
 ++  empty-draft  ^-  draft  ['' ~ ~ %.n 1.000 700]
 ++  fresh
   |=  [title=@t owner=@p who=person]
   ^-  room
-  [title owner ~[owner] (~(put by *(map @p person)) owner who) %lobby 0 0 ~2000.1.1 14 60 150 40 ~ ~ ~ 0 0 %.y %.n %.n %.n]
+  [title owner ~[owner] (~(put by *(map @p person)) owner who) %lobby 0 0 ~2000.1.1 14 60 150 60 ~ ~ ~ 0 0 %.y %.n %.n %.n]
 ++  playing-draw
   |=  r=room
   ^-  ?

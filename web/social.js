@@ -20,9 +20,38 @@ async function openGroupsLounge(join){
   if(tab.closed)throw new Error('The Groups tab was closed. Open the Lounge again.');
   tab.location.replace(URSKETCH_LOUNGE_ROUTE);return tab;
 }
-function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify,join,onFriendsChange=()=>{},studio=()=>null,currentRoom=()=>null,joinLounge=async()=>{throw new Error('Lounge joining is unavailable.');}}){
+function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify,join,getPrefs=()=>({}),watchDms=null,onFriendsChange=()=>{},studio=()=>null,currentRoom=()=>null,joinLounge=async()=>{throw new Error('Lounge joining is unavailable.');}}){
   const $=id=>document.getElementById(id);
   let data={peers:[]},sub=null,opening=null,inspected=null,signature='',presenceAt=0,presenceKey='';
+  const alertKey='ursketch.social-alerts.v1';
+  let alerts=[],seenDms=[],presenceBaseline=false,dmSub=null,dmOpening=null,dmEpoch=0,dmRetry=null,dmRetryAt=0;
+  function loadAlerts(){try{const saved=JSON.parse(UrSketchStore.getItem(alertKey)||'null');alerts=(saved?.alerts||[]).filter(a=>a&&['start','dm'].includes(a.kind)&&typeof a.ship==='string').slice(-50);seenDms=(saved?.seen||[]).filter(x=>typeof x==='string').slice(-128);}catch{alerts=[];seenDms=[];}}
+  function saveAlerts(){try{UrSketchStore.setItem(alertKey,JSON.stringify({alerts,seen:seenDms}));}catch{}}
+  function tagged(p){return p?.stage==='friend'&&p.tags?.includes('urSketch');}
+  function enabled(kind){return getPrefs()[kind==='start'?'notifyFriendStart':'notifyFriendDm']===true;}
+  function visibleAlerts(){return alerts.filter(a=>enabled(a.kind)&&tagged(peer(a.ship)));}
+  function addAlert(kind,p){
+    if(!enabled(kind)||!tagged(p))return;
+    alerts=alerts.filter(a=>a.kind!==kind||a.ship!==p.ship);alerts.push({kind,ship:p.ship,name:p.name||p.ship,at:Date.now(),unread:!$('friends-dialog').open});alerts=alerts.slice(-50);saveAlerts();
+  }
+  function receiveDm(packet){
+    const p=peer(packet?.whom),reply=packet?.response?.reply,add=packet?.response?.add||reply?.delta?.add,essay=add?.essay||add?.['reply-essay'],author=typeof essay?.author==='string'?essay.author:essay?.author?.ship;
+    if(!enabled('dm')||!tagged(p)||author!==p.ship||packet.id==null||!add)return;
+    const id=p.ship+'/'+String(packet.id).replaceAll('.','')+(reply?.id!=null?'/'+String(reply.id).replaceAll('.',''):'');if(seenDms.includes(id))return;
+    seenDms.push(id);seenDms=seenDms.slice(-128);addAlert('dm',p);render();
+  }
+  function syncDmWatch(){
+    const wanted=!!watchDms&&enabled('dm')&&data.peers.some(tagged);
+    if(!wanted){dmEpoch++;clearTimeout(dmRetry);dmRetry=null;dmRetryAt=0;if(dmSub!==null)void unsubscribe(dmSub).catch(()=>{});dmSub=null;if($('social-notification-status'))$('social-notification-status').textContent='';return;}
+    if(dmSub!==null||dmOpening||Date.now()<dmRetryAt)return;
+    const generation=dmEpoch;dmOpening=Promise.resolve().then(()=>watchDms(receiveDm,id=>{if(generation!==dmEpoch)return;dmEpoch++;void unsubscribe(id).catch(()=>{});retryDm();})).then(id=>{if(generation!==dmEpoch){void unsubscribe(id).catch(()=>{});return;}dmSub=id;if($('social-notification-status'))$('social-notification-status').textContent='';}).catch(()=>{if(generation===dmEpoch)retryDm();}).finally(()=>{dmOpening=null;if(generation!==dmEpoch)syncDmWatch();});
+  }
+  function retryDm(){
+    dmSub=null;dmRetryAt=Date.now()+60000;clearTimeout(dmRetry);dmRetry=setTimeout(()=>{dmRetry=null;syncDmWatch();},60000);
+    if($('social-notification-status'))$('social-notification-status').textContent='DM notifications are unavailable. Open Groups on your ship; urSketch will retry quietly.';
+  }
+  loadAlerts();
+  window.addEventListener('ursketch:ship-sync',()=>{loadAlerts();render();});
   const busy=p=>['checking','installing','pals','delivering','confirming'].includes(p?.stage);
   const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
   const peer=ship=>data.peers.find(p=>p.ship===ship);
@@ -72,9 +101,12 @@ function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify
     renderProfile();renderAddFriend();const pending=data.peers.filter(p=>p.incoming&&p.stage!=='friend'&&p.stage!=='denied');
     for(const link of document.querySelectorAll('.pals-open'))link.parentElement.hidden=data.palsReady!==true;
     for(const note of document.querySelectorAll('.pals-install-note'))note.hidden=data.palsReady===true;
-    for(const dot of document.querySelectorAll('.friend-dot'))dot.hidden=!pending.length;
-    for(const id of ['friends-open','browser-friends'])$(id).setAttribute('aria-label',pending.length?`Friends and DMs — ${pending.length} friend requests`:'Friends and DMs');
+    const unseen=visibleAlerts().filter(a=>a.unread);
+    for(const dot of document.querySelectorAll('.friend-dot'))dot.hidden=!pending.length&&!unseen.length;
+    for(const id of ['friends-open','browser-friends'])$(id).setAttribute('aria-label',pending.length||unseen.length?`Friends and DMs — ${pending.length} friend requests, ${unseen.length} new notifications`:'Friends and DMs');
     if(!$('friends-dialog').open)return;
+    const noticeList=$('friend-alerts');if(noticeList){const notices=visibleAlerts();$('friend-alerts-section').hidden=!notices.length;noticeList.replaceChildren();for(const a of notices.slice().reverse()){const row=node('div','friend-alert'),p=peer(a.ship);row.append(node('span','',`${p.name||a.name} ${a.kind==='start'?'opened urSketch.':'sent you a DM.'}`));if(a.kind==='dm')row.append(dmButton(p));noticeList.append(row);}}
+
     const next=JSON.stringify([friendsFilter,studio()?.canInvite,studio()?.room?.session,data.peers.map(p=>({...p,presence:undefined}))]);if(signature!==next){
       signature=next;$('incoming-section').hidden=!pending.length;const requests=$('friend-requests');requests.replaceChildren();
       for(const p of pending){const row=node('div','friend-request');row.append(profileButton(p));const controls=node('div','friend-request-actions');controls.append(actionButton(busy(p)?'Friendship…':'Become Friends','accept',p),actionButton('Deny Friendship','deny',p));row.append(controls);if(p.error)row.append(node('p','friend-error',p.error));requests.append(row);}
@@ -103,15 +135,18 @@ function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify
     friendsFilter=filter;for(const [id,value] of [['friends-ursketch','ursketch'],['friends-all','all']])$(id).setAttribute('aria-pressed',String(filter===value));render();
   };
   async function receive(next){
-    if(next.kind!=='friends')return;data={...next,peers:next.peers||[]};onFriendsChange(data.peers);render();
+    if(next.kind!=='friends')return;
+    const before=new Map(data.peers.map(p=>[p.ship,p]));data={...next,peers:next.peers||[]};
+    if(presenceBaseline)for(const p of data.peers){const old=before.get(p.ship)?.presence;if(tagged(p)&&p.presence?.expires>Date.now()&&!(old?.expires>Date.now()))addAlert('start',p);}
+    presenceBaseline=true;syncDmWatch();onFriendsChange(data.peers);render();
 
   }
   async function start(){
     if(sub!==null)return;if(opening)return opening;
     opening=(async()=>{try{sub=await subscribe(next=>{void receive(next);});$('friends-status').textContent='';await perform('profile',profile());}catch(error){$('friends-status').textContent='Friends are unavailable. Close and reopen this menu to retry.';throw error;}finally{opening=null;}})();return opening;
   }
-  async function reconnect(){const old=sub;sub=null;if(old!==null)void unsubscribe(old).catch(()=>{});try{await start();}catch{}}
-  async function open(){signature='';$('friends-dialog').showModal();render();try{await start();}catch{}}
+  async function reconnect(){dmEpoch++;if(dmSub!==null)void unsubscribe(dmSub).catch(()=>{});dmSub=null;dmRetryAt=0;presenceBaseline=false;const old=sub;sub=null;if(old!==null)void unsubscribe(old).catch(()=>{});try{await start();}catch{}}
+  async function open(){signature='';$('friends-dialog').showModal();for(const a of alerts)a.unread=false;saveAlerts();render();try{await start();}catch{}}
   for(const id of ['friends-open','browser-friends'])$(id).onclick=open;
   let loungeOpening=false;
   $('ursketch-lounge').onclick=async event=>{
@@ -121,5 +156,5 @@ function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify
   $('friends-close').onclick=()=>$('friends-dialog').close();
 
   setInterval(()=>{if($('friends-dialog').open)render();},10000);
-  return{start:()=>start().catch(()=>{}),reconnect,inspect:p=>{inspected=p;renderProfile();},presence:async room=>{render();const key=JSON.stringify([room,profile()]);if(key===presenceKey&&Date.now()-presenceAt<30000)return;presenceKey=key;presenceAt=Date.now();try{await perform('presence',{...profile(),...(room||{title:'Playing urSketch, not in a room.',room:'',host:self})});}catch{presenceAt=0;}},get state(){return data;}};
+  return{settings(){syncDmWatch();render();},subscriptionLost(id){if(id===dmSub){dmSub=null;retryDm();}},start:()=>start().catch(()=>{}),reconnect,inspect:p=>{inspected=p;renderProfile();},presence:async room=>{render();const key=JSON.stringify([room,profile()]);if(key===presenceKey&&Date.now()-presenceAt<30000)return;presenceKey=key;presenceAt=Date.now();try{await perform('presence',{...profile(),...(room||{title:'Playing urSketch, not in a room.',room:'',host:self})});}catch{presenceAt=0;}},get state(){return data;}};
 }
