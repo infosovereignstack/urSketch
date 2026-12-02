@@ -8,7 +8,8 @@
 +$  old-state  [%0 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t])]
 +$  prior-state  [%1 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t]) delivered=(set [room=@t album=@p step=@ud hash=@ud viewer=@p]) closing=(set [room=@t token=@ud]) proxies=(map path json)]
 +$  state-2  [%2 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t]) delivered=(set [room=@t album=@p step=@ud hash=@ud viewer=@p]) closing=(set [room=@t token=@ud]) proxies=(map path json) directory=(map @p [until=@da rooms=(list json)])]
-+$  state  [%3 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t]) delivered=(set [room=@t album=@p step=@ud hash=@ud viewer=@p]) closing=(set [room=@t token=@ud]) proxies=(map path json) directory=(map @p [until=@da rooms=(list json)])]
++$  state-3  [%3 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t]) delivered=(set [room=@t album=@p step=@ud hash=@ud viewer=@p]) closing=(set [room=@t token=@ud]) proxies=(map path json) directory=(map @p [until=@da rooms=(list json)])]
++$  state  [%4 rooms=(map @t room) leases=(map [@t @p] @da) last=(unit [host=@p room=@t]) joins=(map @t [host=@p room=@t]) delivered=(set [room=@t album=@p step=@ud hash=@ud viewer=@p]) closing=(set [room=@t token=@ud]) proxies=(map path json) directory=(map @p [until=@da rooms=(list json)]) text-clients=(set [room=@t who=@p])]
 ++  empty-draft  ^-  draft  ['' ~ ~ %.n 1.000 700]
 ++  fresh
   |=  [title=@t owner=@p who=person]

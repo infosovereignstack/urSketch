@@ -16,6 +16,10 @@
     =/  current=(unit state:t)  (mole |.(!<(state:t old)))
     =.  s
       ?^  current  u.current
+      =/  recent=(unit state-3:t)  (mole |.(!<(state-3:t old)))
+      ?^  recent
+        =/  v=state-3:t  u.recent
+        [%4 rooms.v leases.v last.v joins.v delivered.v closing.v proxies.v directory.v ~]
       =/  v=state-2:t
         =/  previous=(unit state-2:t)  (mole |.(!<(state-2:t old)))
         ?^  previous  u.previous
@@ -25,7 +29,7 @@
           [%2 rooms.v leases.v last.v joins.v delivered.v closing.v proxies.v ~]
         =/  prior=old-state:t  !<(old-state:t old)
         [%2 rooms.prior leases.prior last.prior joins.prior ~ ~ ~ ~]
-      =/  upgraded=state:t  [%3 +.v]
+      =/  upgraded=state:t  [%4 rooms.v leases.v last.v joins.v delivered.v closing.v proxies.v directory.v ~]
       ::  One-time default migration. Subsequent custom 40-second settings stay.
       upgraded(rooms (~(run by rooms.upgraded) |=(r=room:t ?:(=(describing.r 40) r(describing 60) r))))
     on-init
@@ -33,6 +37,7 @@
     |=  [=mark =vase]
     ?>  =(mark %json)
     =/  j=json  !<(json vase)
+    ?>  ?=(%o -.j)
     =/  action=@t  (text:w j 'action')
     ?:  =(action 'advertise')
       =^  cards  s  (register:cor j)
@@ -47,6 +52,12 @@
       =/  relay=card:agent:gall  [%pass /command/[request] %agent [target %ursketch-telurphone] %poke %json !>(j)]
       [~[relay] this]
     =^  cards  s  (poke:cor j)
+    ::  Text finalization is opt-in, so an older open browser never stalls a turn.
+    =.  s
+      ?.  ?|(=(action 'join') =(action 'heartbeat') =(action 'leave'))  s
+      =/  key=[room=@t who=@p]  [(text:w j 'room') src.bowl]
+      =/  capable=?  ?&(!=(action 'leave') (bo:dejs:format (~(gut by p.j) 'textFlush' b+%.n)))
+      s(text-clients ?:(capable (~(put in text-clients.s) key) (~(del in text-clients.s) key)))
     =.  cards  ?:((lien `(list @t)`~['create' 'join' 'leave' 'kick' 'settings' 'start' 'new-game'] |=(a=@t =(a action))) (snoc cards advertise:cor) cards)
     [(welp cards ?:(=(src.bowl our.bowl) ~[(ack:cor (text:w j 'request') %.y)] ~)) this]
   ++  on-watch
@@ -172,6 +183,7 @@
       leases  (~(gas by *(map [@t @p] @da)) (skip ~(tap by leases.s) |=([key=[room=@t who=@p] at=@da] =(room.key rid))))
       delivered  (silt (skip ~(tap in delivered.s) |=(key=receipt:d =(room.key rid))))
       closing  (silt (skip ~(tap in closing.s) |=(key=[room=@t token=@ud] =(room.key rid))))
+      text-clients  (silt (skip ~(tap in text-clients.s) |=(key=[room=@t who=@p] =(room.key rid))))
       last  ?~(last.s ~ ?:(?&(=(host.u.last.s our.bowl) =(room.u.last.s rid)) ~ last.s))
     ==
   [(welp cards ~[lobby-card last-card]) s]
@@ -332,7 +344,7 @@
   ^-  (list @p)
   %+  skim  (present:t r)
   |=  who=@p
-  ?&((streaming rid who) !done:(~(gut by drafts.r) who empty-draft:t))
+  ?&((streaming rid who) ?|((playing-draw:t r) (~(has in text-clients.s) [rid who])) !done:(~(gut by drafts.r) who empty-draft:t))
 ++  after-depart
   |=  [rid=@t r=room:t before=(list @p)]
   ^-  room:t

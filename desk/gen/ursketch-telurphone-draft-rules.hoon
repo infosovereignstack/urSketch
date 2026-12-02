@@ -21,10 +21,24 @@
 =/  restored-agent=agent:gall  +.restored
 =/  kept=state:t  !<(state:t on-save:restored-agent)
 ?>  =(40 describing:(~(got by rooms.kept) 'phone-test'))
+::  The already-published v3 state upgrades without reapplying default migration.
+=/  v3=state-3:t  [%3 rooms.kept leases.kept last.kept joins.kept delivered.kept closing.kept proxies.kept directory.kept]
+=/  v3-loaded  (on-load:initial !>(v3))
+=/  v3-agent=agent:gall  +.v3-loaded
+=/  v4=state:t  !<(state:t on-save:v3-agent)
+?>  =(rooms.kept rooms.v4)
+?>  ?=(~ text-clients.v4)
+
 =/  r=room:t  (start:t r now 42)
 =.  s  s(rooms (~(put by rooms.s) 'phone-test' r))
 =/  loaded  (on-load:initial !>(s))
 =/  active=agent:gall  +.loaded
+=/  hello=json  (obj:w ~[['action' s+'join'] ['host' s+'~zod'] ['room' s+'phone-test'] ['request' s+'client-capability'] ['name' s+'Artist'] ['avatar' (avatar-json:t avatar.person)] ['textFlush' b+%.y]])
+=/  joined  (on-poke:active %json !>(hello))
+=/  active=agent:gall  +.joined
+=/  capable=state:t  !<(state:t on-save:active)
+?>  (~(has in text-clients.capable) ['phone-test' ~zod])
+
 =/  clock=agent:gall  ~(. active bowl(now deadline.r))
 =/  expired  (on-arvo:clock /turn/phone-test/[(scot %ud token.r)]/[(scot %da deadline.r)] [%behn %wake ~])
 =/  closed=agent:gall  +.expired
@@ -48,6 +62,14 @@
 =/  next=room:t  (~(got by rooms.saved) 'phone-test')
 ?>  =(1 round.next)
 ?>  =(partial text:(head (~(got by albums.next) (assigned:t r ~zod))))
+::  Older streaming clients do not implement final text flush: never wait on them.
+=/  legacy=state:t  s(text-clients ~)
+=/  old-loaded  (on-load:initial !>(legacy))
+=/  old-clock=agent:gall  ~(. +.old-loaded bowl(now deadline.r))
+=/  old-expired  (on-arvo:old-clock /turn/phone-test/[(scot %ud token.r)]/[(scot %da deadline.r)] [%behn %wake ~])
+=/  old-agent=agent:gall  +.old-expired
+=/  old-saved=state:t  !<(state:t on-save:old-agent)
+?>  =(1 round:(~(got by rooms.old-saved) 'phone-test'))
 ::  Non-streaming clients still pass unfinished nonblank drafts on timeout.
 =/  draft=draft:t  empty-draft:t
 =/  direct=room:t  r(drafts (~(put by drafts.r) ~zod draft(text partial)))

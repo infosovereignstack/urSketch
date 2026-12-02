@@ -23,6 +23,7 @@ const html=cp.execFileSync('python3',['-c',"import sys,runpy;sys.path.insert(0,'
  assert.deepEqual(errors,[]);await browser.close();console.log('PASS: desktop/mobile lobby preview');return;
  }
  if(process.argv.includes('--text-expiry')){
+  assert.equal(await page.evaluate(()=>calls.find(c=>c.action==='join').textFlush),true,'Client opts into final-text handshake');
   await page.locator('#telephone-done').click();await page.evaluate(()=>{holdTextAck=true;});
   await page.locator('#telephone-text').pressSequentially('A fuzzy kitten with a',{delay:40});
   await page.waitForFunction(()=>calls.filter(c=>c.action==='text').length>=2);
