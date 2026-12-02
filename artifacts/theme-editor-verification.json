@@ -1,0 +1,12 @@
+{
+  "version": "0.54.0",
+  "draftIsolation": true,
+  "shipPersistence": true,
+  "exportImport": true,
+  "invalidImportsRejected": true,
+  "duplicateDelete": true,
+  "builtInRestoration": true,
+  "mobileFit": true,
+  "introEditor": true,
+  "liveRoomsOrMessagesCreated": false
+}

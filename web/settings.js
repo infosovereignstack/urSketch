@@ -1,12 +1,14 @@
 /* Ship-backed preferences and the audio output used by game sounds. */
 function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=>{},onNameChange=name=>UrSketchStore.rename(name),onSocialOpen=null}) {
   const $=id=>document.getElementById(id),key='ursketch.settings.v1';
-  const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man','winter'];
-  const defaults={theme:'classic',winterSnow:true,notifyFriendStart:false,notifyFriendDm:false,volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,showLoungeFeed:true,showPreviousDrawings:true,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:3,toolArrangement:'default'};
+  const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man','winter','custom'];
+  const defaults={theme:'classic',customThemeId:'',winterSnow:true,notifyFriendStart:false,notifyFriendDm:false,volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,showLoungeFeed:true,showPreviousDrawings:true,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:3,toolArrangement:'default'};
   function readPrefs(){
     const next={...defaults};
     try{const saved=JSON.parse(UrSketchStore.getItem(key)||'null');if(saved){
       next.theme=['classic','blingee',...extraThemes].includes(saved.theme)?saved.theme:'classic';
+      next.customThemeId=typeof saved.customThemeId==='string'?saved.customThemeId:'';
+      if(next.theme==='custom'&&!window.UrSketchThemes?.read().some(t=>t.id===next.customThemeId)){next.theme='classic';next.customThemeId='';}
       next.volume=Number.isFinite(saved.volume)?Math.max(0,Math.min(100,saved.volume)):70;
       for(const name of ['muted','largeChat','skipConnect','skipIntro','notifyFriendStart','notifyFriendDm'])next[name]=saved[name]===true;
       next.winterSnow=saved.winterSnow!==false;next.showLoungeFeed=saved.showLoungeFeed!==false;next.showPreviousDrawings=saved.showPreviousDrawings!==false;
@@ -34,6 +36,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   reducedMotion.addEventListener('change',syncSnow);
   function apply(){
     document.body.dataset.theme=prefs.theme;document.body.dataset.layout='classic';document.body.classList.toggle('extra-theme',extraThemes.includes(prefs.theme));
+    window.UrSketchThemes?.apply(prefs.theme==='custom'?prefs.customThemeId:null);
     document.body.classList.remove('reduce-motion');
     document.body.classList.toggle('large-chat',prefs.largeChat);
     document.body.classList.toggle('hide-lounge-feed',!prefs.showLoungeFeed);$('show-lounge-feed').checked=prefs.showLoungeFeed;
@@ -54,7 +57,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
       layer.append(document.createElement('span'),document.createElement('span'));target.append(layer);
     }
     syncSnow();
-    $('theme-select').value=prefs.theme;$('sound-volume').value=Math.round(prefs.volume/10)*10;$('sound-volume-custom').value=prefs.volume;$('volume-value').value=prefs.volume+'%';
+    window.UrSketchThemes?.options($('theme-select'));$('theme-select').value=prefs.theme==='custom'?'custom/'+prefs.customThemeId:prefs.theme;$('sound-volume').value=Math.round(prefs.volume/10)*10;$('sound-volume-custom').value=prefs.volume;$('volume-value').value=prefs.volume+'%';
     $('sound-muted').checked=prefs.muted;$('reduce-motion').checked=prefs.disableFireworks;$('large-chat').checked=prefs.largeChat;
     for(const [id,name] of [['events','eventsVolume'],['fireworks','fireworksVolume'],['social','socialVolume'],['theme','themeVolume']]){$(id+'-volume').value=Math.round(prefs[name]/10)*10;$(id+'-volume-custom').value=prefs[name];$(id+'-volume-value').value=prefs[name]+'%';}
     onChange?.({...prefs});
@@ -93,7 +96,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
     // Changes already update ship-backed preferences; closing also forces a flush.
     try{await UrSketchStore.flush();}catch{notify?.('Settings will retry saving to your ship.');}
   }
-  dialog.addEventListener('close',()=>{void flushOnClose();});
+  dialog.addEventListener('close',()=>{themeEditor?.close();void flushOnClose();});
   const savedMessage='All settings saved on your Urbit. Settings synced across browsers automatically.';
   function saveStatus(text){$('settings-save-status').textContent=text==='Saved on your ship.'?savedMessage:text;}
   window.addEventListener('ursketch:save-status',e=>saveStatus(e.detail));
@@ -115,7 +118,7 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
   for(const button of document.querySelectorAll('[data-arrangement]'))button.onclick=()=>{if(button.dataset.arrangement==='custom')return;prefs.toolArrangement=button.dataset.arrangement;save();};
   $('settings-close').onclick=()=>$('settings-dialog').close();
   $('mobile-layout').onchange=e=>{prefs.layout=e.target.value;save();};
-  $('theme-select').onchange=e=>{prefs.theme=e.target.value;save();};
+  $('theme-select').onchange=e=>{if(e.target.value.startsWith('custom/')){prefs.theme='custom';prefs.customThemeId=e.target.value.slice(7);}else{prefs.theme=e.target.value;prefs.customThemeId='';}save();};
   $('sound-volume').oninput=e=>{prefs.volume=Number(e.target.value);save();};
   for(const [id,name] of [['notify-friend-start','notifyFriendStart'],['notify-friend-dm','notifyFriendDm'],['winter-snow','winterSnow'],['sound-muted','muted'],['reduce-motion','disableFireworks'],['large-chat','largeChat'],['skip-connect','skipConnect'],['skip-intro','skipIntro'],['show-lounge-feed','showLoungeFeed'],['show-previous-drawings','showPreviousDrawings']])$(id).onchange=e=>{prefs[name]=e.target.checked;save();};
   $('audio-output').onchange=e=>{const id=e.target.value;setOutput(id).catch(()=>{$('audio-output').value=prefs.output;message('Could not switch to that output. Choose another device or system default.');});};
@@ -138,9 +141,10 @@ function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=
     audio.src=url;await audio.play();
   }
   $('test-sound').onclick=()=>{if(prefs.muted||prefs.volume===0){message('Unmute and raise the volume to hear the test sound.');return;}play(tone()).catch(()=>message('Sound could not play. Check your browser audio permissions.'));};
-  $('settings-reset').onclick=()=>{prefs={...defaults,toolsRevision:Date.now()};save();onResetDrawing();void setOutput('').catch(()=>{});void outputs();};
+  $('settings-reset').onclick=()=>{themeEditor?.close();prefs={...defaults,toolsRevision:Date.now()};save();onResetDrawing();void setOutput('').catch(()=>{});void outputs();};
   navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if($('settings-dialog').open)void outputs();});
 
+  const themeEditor=window.UrSketchThemes?.mount({current:()=>prefs.theme==='custom'?prefs.customThemeId:'',commit:id=>{prefs.theme='custom';prefs.customThemeId=id;save();},removed:id=>{if(prefs.customThemeId===id){prefs.theme='classic';prefs.customThemeId='';}save();}});
   apply();
   return {play,setToolArrangement(value){if(!['default','top','bottom','custom'].includes(value)||prefs.toolArrangement===value)return;prefs.toolArrangement=value;save();},refresh(){prefs=readPrefs();apply();},get values(){return {...prefs};},get audio(){return audio;}};
 }
