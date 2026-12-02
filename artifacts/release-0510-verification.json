@@ -1,0 +1,84 @@
+{
+  "version": "0.51.0",
+  "readOnlyVerification": true,
+  "roomsCreated": false,
+  "uploadsOrPostsCreated": false,
+  "ships": [
+    {
+      "ship": "~dister-dozzod-sarhut",
+      "version": "0.51.0",
+      "exactClient": true,
+      "at": "2026-12-02T02:20:19.994451+00:00",
+      "roomStates": [],
+      "localArchiveReady": true,
+      "localDrawings": 0,
+      "treaty": {
+        "title": "urSketch",
+        "version": "0.51.0",
+        "href": {
+          "site": "/apps/ursketch"
+        }
+      },
+      "publicFreeDrawDirectoryReady": true,
+      "telurphoneDirectoryReady": true
+    },
+    {
+      "ship": "~habryl-ragdus-dozzod-sarhut",
+      "version": "0.51.0",
+      "exactClient": true,
+      "at": "2026-12-02T02:20:25.402338+00:00",
+      "roomStates": [
+        {
+          "id": "english-easy-1",
+          "title": "English US 1",
+          "mode": "ursketch",
+          "count": 1,
+          "phase": "waiting",
+          "round": 1,
+          "rounds": 10,
+          "capacity": 25
+        }
+      ],
+      "localArchiveReady": true,
+      "localDrawings": 0
+    },
+    {
+      "ship": "~picter-dozzod-sarhut",
+      "version": "0.51.0",
+      "exactClient": true,
+      "at": "2026-12-02T02:20:25.535847+00:00",
+      "roomStates": [],
+      "localArchiveReady": true,
+      "localDrawings": 0,
+      "telurphoneRooms": [
+        {
+          "id": "phone-00000001",
+          "title": "Telurphone 1",
+          "count": 0,
+          "phase": "lobby",
+          "capacity": 14
+        }
+      ]
+    },
+    {
+      "ship": "~darwer-dozzod-sarhut",
+      "version": "0.51.0",
+      "exactClient": true,
+      "at": "2026-12-02T02:20:25.669357+00:00",
+      "roomStates": [
+        {
+          "id": "english-us-2",
+          "title": "English US 2",
+          "mode": "ursketch",
+          "count": 0,
+          "phase": "waiting",
+          "round": 1,
+          "rounds": 10,
+          "capacity": 10
+        }
+      ],
+      "localArchiveReady": true,
+      "localDrawings": 0
+    }
+  ]
+}
