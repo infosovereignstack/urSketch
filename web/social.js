@@ -91,6 +91,7 @@ function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify
     shipInput.value=ship;void act('request',p||{ship,name:ship});
   };
   function renderProfile(){
+    const dm=$('player-profile-dm');dm.replaceChildren();if(inspected&&inspected.ship!==self)dm.append(dmButton(inspected));
     const b=$('request-friendship');b.hidden=!inspected||inspected.ship===self;if(b.hidden)return;
     const p=peer(inspected.ship);b.disabled=busy(p)||p?.stage==='pending'||p?.stage==='friend';
     b.classList.toggle('friend-pulse',busy(p));b.setAttribute('aria-busy',String(busy(p)));
@@ -154,6 +155,7 @@ function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify
     try{await openGroupsLounge(joinLounge);}catch(error){notify(error.message);}finally{loungeOpening=false;b.replaceChildren(...content);b.removeAttribute('aria-busy');b.removeAttribute('aria-disabled');b.classList.remove('friend-pulse');}
   };
   $('friends-close').onclick=()=>$('friends-dialog').close();
+  $('player-profile-close').onclick=()=>$('player-profile-dialog').close();
 
   setInterval(()=>{if($('friends-dialog').open)render();},10000);
   return{settings(){syncDmWatch();render();},subscriptionLost(id){if(id===dmSub){dmSub=null;retryDm();}},start:()=>start().catch(()=>{}),reconnect,inspect:p=>{inspected=p;renderProfile();},presence:async room=>{render();const key=JSON.stringify([room,profile()]);if(key===presenceKey&&Date.now()-presenceAt<30000)return;presenceKey=key;presenceAt=Date.now();try{await perform('presence',{...profile(),...(room||{title:'Playing urSketch, not in a room.',room:'',host:self})});}catch{presenceAt=0;}},get state(){return data;}};

@@ -83,7 +83,7 @@ with sync_playwright() as p:
  expect(page.locator('#profile-copy-status')).to_be_visible();page.screenshot(path=str(ROOT/'artifacts/profile-copy-feedback.png'))
  page.evaluate("navigator.clipboard.writeText=async()=>{throw new Error('Denied')};document.execCommand=()=>false")
  page.locator('#copy-player-ship').click();expect(page.locator('#profile-copy-status')).to_contain_text('Could not copy the Urbit ID')
- page.locator('#player-profile-dialog form button').click()
+ page.locator('#player-profile-close').click()
  page.evaluate("state=null;roomId='';UrSketchStore.removeItem(recoveryKey)")
  if installed:
   page.evaluate("drawing.select('brush');drawing.setColor('#ff0000');drawing.setWidth(17)")

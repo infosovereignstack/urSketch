@@ -33,7 +33,7 @@ with sync_playwright() as p:
  assert q.locator('#players li.me image').evaluate_all("es=>es.map(e=>e.dataset.partId)")==['pink','arlene','daisy']
  assert q.evaluate("state.players[1].avatar.body==='white'&&state.players[1].avatar.hat==='wizard-hat'")
  expect(q.locator('#players li.me .player-team')).to_have_text('Silly People')
- q.evaluate("inspectPlayer(state.players[1])");assert q.locator('#player-profile-avatar image').evaluate_all("es=>es.map(e=>e.dataset.partId)")==['orange','garfield'];q.locator('#player-profile-dialog form button').click()
+ q.evaluate("inspectPlayer(state.players[1])");assert q.locator('#player-profile-avatar image').evaluate_all("es=>es.map(e=>e.dataset.partId)")==['orange','garfield'];q.locator('#player-profile-close').click()
  q.locator('#settings-open').click();q.locator('#tab-themes').click();q.locator('#theme-select').select_option('classic');q.locator('#tab-general').click();q.locator('#reduce-motion').check();expect(q.locator('label').filter(has=q.locator('#reduce-motion'))).to_contain_text('Turn off fireworks animation')
  q.locator('#tab-sound').click();assert q.locator('#settings-sound input[type=range]').count()==5
  for id,value,key in [('sound-volume',50,'volume'),('events-volume',30,'eventsVolume'),('fireworks-volume',20,'fireworksVolume'),('social-volume',40,'socialVolume'),('theme-volume',25,'themeVolume')]:

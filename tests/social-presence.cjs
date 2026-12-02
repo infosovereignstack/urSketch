@@ -8,5 +8,16 @@ await page.evaluate(()=>feed({kind:'friends',palsReady:true,peers:[{ship:'~nec',
 await page.evaluate(()=>feed({kind:'friends',palsReady:true,peers:[{ship:'~nec',name:'Friend',stage:'error',error:'Ship is offline'}]}));assert(await page.locator('#friend-add-submit').isEnabled());assert.equal(await page.locator('#friend-add-status').innerText(),'Ship is offline');
 await page.locator('#friend-add-ship').fill('~dister-dozzod-sarhut');await page.locator('#friend-add-submit').click();assert.equal(await page.evaluate(()=>calls.at(-1).data.ship),'~dister-dozzod-sarhut','Moon IDs are accepted');
 await page.locator('#friend-add-ship').fill('~lormun-timfer-tildex-tagtyv--midnyx-racrys-macmyn-wanzod');await page.locator('#friend-add-submit').click();assert.equal(await page.evaluate(()=>calls.at(-1).data.ship),'~lormun-timfer-tildex-tagtyv--midnyx-racrys-macmyn-wanzod','Full comet IDs fit the field');
+// Player profiles share the friend-list DM route, including when not yet pals.
+await page.locator('#friends-close').click();
+await page.evaluate(()=>{window.openGroupsDm=async ship=>{window.dmTarget=ship;};social.inspect({ship:'~bud',name:'Other artist'});document.getElementById('player-profile-dialog').showModal();});
+assert.equal(await page.locator('#player-profile-dialog .pals-explainer').count(),0);
+assert.equal(await page.locator('#player-profile-dm button').getAttribute('aria-label'),'DM Other artist in Groups');
+assert(await page.locator('#player-profile-dm .external-arrow svg').isVisible());
+await page.locator('#player-profile-dm button').click();assert.equal(await page.evaluate(()=>dmTarget),'~bud');
+const close=await page.locator('#player-profile-close').boundingBox(),dialog=await page.locator('#player-profile-dialog').boundingBox();assert(close.x>dialog.x+dialog.width/2&&close.y<dialog.y+80,'Profile X is in the top right');
+await page.locator('#player-profile-close').click();assert.equal(await page.locator('#player-profile-dialog').evaluate(e=>e.open),false);
+await page.evaluate(()=>{social.inspect({ship:'~zod',name:'Me'});document.getElementById('player-profile-dialog').showModal();});assert.equal(await page.locator('#player-profile-dm button').count(),0,'No self DM');await page.locator('#player-profile-close').click();
+await page.locator('#friends-open').click();
 await page.setViewportSize({width:390,height:844});assert(await page.locator('#friend-add-submit').evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;}),'Request controls fit on mobile');
 assert.deepEqual(errors,[]);await browser.close();console.log('PASS: open-app friend presence, Status heading, no join link outside rooms, room join and expiry, direct ship requests, self/format validation, pending/error feedback and mobile fit; no live friend messages');})().catch(e=>{console.error(e);process.exit(1);});

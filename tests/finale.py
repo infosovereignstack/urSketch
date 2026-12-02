@@ -32,7 +32,7 @@ with sync_playwright() as p:
  rid=h.evaluate('roomId');g.evaluate("async room=>{await browse('~zod');await joinRoom(room)}",arg=rid);expect(g.locator('#game')).to_be_visible(timeout=30000)
  h.wait_for_function('state.players.length===2')
  # Removing players is owner-only; the removed client must stay out until it chooses to join.
- g.locator('#players .player-name').filter(has_text='Alice').click();expect(g.locator('#remove-player')).to_be_hidden();g.locator('#player-profile-dialog form button').click()
+ g.locator('#players .player-name').filter(has_text='Alice').click();expect(g.locator('#remove-player')).to_be_hidden();g.locator('#player-profile-close').click()
  assert g.evaluate("api.poke('kick',{player:'~zod'}).then(()=>false,()=>true)")
  h.locator('#players .player-name').filter(has_text='Zoe').click();expect(h.locator('#remove-player')).to_be_visible();h.locator('#remove-player').click()
  expect(g.locator('#lobby')).to_be_visible();h.wait_for_function('state.players.length===1');g.wait_for_timeout(1500);assert h.evaluate('state.players.length===1')

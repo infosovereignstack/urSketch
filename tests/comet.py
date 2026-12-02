@@ -246,7 +246,7 @@ with sync_playwright() as p:
     page.locator('#players .player-name').first.click()
     expect(page.locator('#player-profile-name')).to_have_text(initial_name)
     expect(page.locator('#player-profile-ship')).to_have_text(page.evaluate('SELF'))
-    page.locator('#player-profile-dialog form button').click()
+    page.locator('#player-profile-close').click()
     page.screenshot(path=str(artifacts / 'comet-room.png'), full_page=True)
     # Browser-only artist fixture: real pointer strokes must reach the panel's
     # former letterbox areas. Draw commands stay in this browser and never poke

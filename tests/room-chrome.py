@@ -43,7 +43,7 @@ with sync_playwright() as p:
     assert all(result.values()),(theme,width,height,role,result);checks+=1
    page.evaluate("inspectPlayer({ship:SELF,name:'Comet player',avatar:null})");page.wait_for_timeout(45)
    assert page.locator('#player-profile-ship').evaluate('e=>{const r=document.createRange();r.selectNodeContents(e);const box=r.getBoundingClientRect();return getComputedStyle(e).whiteSpace==="nowrap"&&box.width<=e.clientWidth&&box.right<=document.getElementById("copy-player-ship").getBoundingClientRect().left;}'),(theme,width,'ID does not fit')
-   page.locator('#copy-player-ship').click();assert page.evaluate('copiedId')==ship;page.locator('#player-profile-dialog form button').click()
+   page.locator('#copy-player-ship').click();assert page.evaluate('copiedId')==ship;page.locator('#player-profile-close').click()
  page.set_viewport_size({'width':1280,'height':720});page.locator('#theme-select').evaluate('e=>{e.value="classic";e.dispatchEvent(new Event("change"));}');page.locator('#mobile-layout').evaluate('e=>{e.value="desktop";e.dispatchEvent(new Event("change"));}');page.evaluate('renderRoom({...view,token:++view.token,phase:"drawing",started:true,answer:"lighthouse"})');page.screenshot(path=str(ROOT/'artifacts/room-header-0.31.0.png'))
  page.evaluate("inspectPlayer({ship:SELF,name:'Comet player',avatar:null})");page.screenshot(path=str(ROOT/'artifacts/profile-comet-id.png'))
  page.evaluate("state=null;roomId='';UrSketchStore.removeItem(recoveryKey)");assert not errors,errors

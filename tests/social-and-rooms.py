@@ -50,7 +50,7 @@ with sync_playwright() as p:
  expect(n.locator('#player-count')).to_have_text('2/25');expect(n.locator('#start')).to_be_enabled()
  # Avatar and name are one keyboard-accessible player inspection target.
  z.locator('#players .player-avatar').first.click();expect(z.locator('#player-profile-dialog')).to_be_visible()
- expect(z.locator('#request-friendship')).to_be_visible();z.locator('#player-profile-dialog form button').click()
+ expect(z.locator('#request-friendship')).to_be_visible();z.locator('#player-profile-close').click()
  # Header order and laptop/phone geometry.
  for page in pages:
   assert page.locator('.header-actions').evaluate("e=>[...e.children].map(x=>x.id)")==['leave','help','settings-open','friends-open','timer-dial']
