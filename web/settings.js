@@ -1,12 +1,12 @@
 /* Ship-backed preferences and the audio output used by game sounds. */
 function createSettings({notify,onChange,onResetDrawing=()=>{},onStrokeWidth=()=>{},onNameChange=name=>UrSketchStore.rename(name),onSocialOpen=null}) {
   const $=id=>document.getElementById(id),key='ursketch.settings.v1';
-  const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man','winter','custom'];
+  const extraThemes=['aero','milady','terminal','dark-souls','kitty-cat','pikachu','garfield','snoopy-woodstock','mountain-dew','m1a1-abrams','spider-man','winter'];
   const defaults={theme:'classic',customThemeId:'',winterSnow:true,notifyFriendStart:false,notifyFriendDm:false,volume:70,muted:false,output:'',disableFireworks:false,largeChat:false,showLoungeFeed:true,showPreviousDrawings:true,eventsVolume:100,fireworksVolume:100,socialVolume:100,themeVolume:100,resetTurnTools:true,layout:'auto',skipConnect:false,skipIntro:false,rememberTools:true,toolsRevision:0,defaultWidth:3,toolArrangement:'default'};
   function readPrefs(){
     const next={...defaults};
     try{const saved=JSON.parse(UrSketchStore.getItem(key)||'null');if(saved){
-      next.theme=['classic','blingee',...extraThemes].includes(saved.theme)?saved.theme:'classic';
+      next.theme=['classic','blingee','custom',...extraThemes].includes(saved.theme)?saved.theme:'classic';
       next.customThemeId=typeof saved.customThemeId==='string'?saved.customThemeId:'';
       if(next.theme==='custom'&&!window.UrSketchThemes?.read().some(t=>t.id===next.customThemeId)){next.theme='classic';next.customThemeId='';}
       next.volume=Number.isFinite(saved.volume)?Math.max(0,Math.min(100,saved.volume)):70;

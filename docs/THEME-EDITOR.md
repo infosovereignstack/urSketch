@@ -4,10 +4,13 @@ Open Settings → Themes → Open theme editor (experimental). The editor runs
 inside settings, available from the server browser, game room and intro.
 It does not leave a live room or open a new tab.
 
-Start with the current theme's palette or Classic silver, Winter ice, Terminal
-or Warm paper. Edit the name, interface colors, selected/unselected chat colors,
+Every new theme starts from Classic, regardless of the theme currently in use.
+Classic supplies the metal background, silver controls, square inset panels,
+Verdana text and yellow selected chat. Optional color presets (Classic silver,
+Winter ice, Terminal and Warm paper) change colors while keeping Classic as the
+base. Edit the name, interface colors, selected/unselected chat colors,
 background, font, button treatment, border width and rounded corners. Static
-background options include solid, gradient, dots, grid and the existing Winter
+background options include Classic metal, solid, gradient, dots, grid and the existing Winter
 frost image. Frost strength and gradient direction are adjustable.
 
 Changes initially affect only the small game preview. Save & use theme adds or
@@ -23,7 +26,7 @@ custom theme ID lives in `ursketch.settings.v1`. They do not use browser storage
 as their source of truth. There are at most 12 themes; the complete collection
 is limited to 24 KB, below the existing 32 KB per-preference limit.
 
-Version 1 files use `format: "ursketch-theme"` and `version: 1`, with a name,
+Version 1 files use `format: "ursketch-theme"` and `version: 1`, with `base: "classic"`, a name,
 whitelisted six-digit hex colors, background/font/button enums and bounded
 numeric controls. Export omits the ship-local ID; importing creates a new theme
 only after Save. Import reads at most 24 KB and rejects malformed JSON, other

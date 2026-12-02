@@ -80,7 +80,7 @@ for path in sorted((ROOT/'web/theme-art').glob('*.svg')):
     theme_css=theme_css.replace('THEME_ART_'+path.stem.upper().replace('-','_'),'data:image/svg+xml;base64,'+base64.b64encode(path.read_bytes()).decode())
 for name in ('swing','peter','goblin'):
     theme_css=theme_css.replace('SPIDER_MAN_'+name.upper()+'_IMAGE',assets['themes/spider-man/'+name+'.png']['url'])
-editor_css=(ROOT/'web/theme-editor.css').read_text().replace('THEME_EDITOR_FROST_IMAGE',assets['themes/winter/frost.jpg']['url'])
+editor_css=(ROOT/'web/theme-editor.css').read_text().replace('THEME_EDITOR_FROST_IMAGE',assets['themes/winter/frost.jpg']['url']).replace('THEME_EDITOR_CLASSIC_METAL_IMAGE','data:image/svg+xml;base64,'+base64.b64encode((ROOT/'web/classic-assets/metal.svg').read_bytes()).decode()).replace('THEME_EDITOR_LOGO_IMAGE',assets['images/ursketch-logo.png']['url'])
 html = html.replace('/* URSKETCH_CSS */', (ROOT / 'web/style.css').read_text().replace('/* URSKETCH_CLASSIC */', classic).replace('/* URSKETCH_CONNECT */', (ROOT/'web/connect.css').read_text()).replace('/* URSKETCH_BROWSER */', (ROOT/'web/browser.css').read_text()+'\n'+(ROOT/'web/gallery.css').read_text()).replace('/* URSKETCH_BLINGEE */', (ROOT/'web/blingee.css').read_text()).replace('/* URSKETCH_THEMES */',theme_css))
 html=html.replace('</style>',(ROOT/'web/settings-layout.css').read_text()+(ROOT/'web/social.css').read_text()+(ROOT/'web/chrome.css').read_text()+(ROOT/'web/solo.css').read_text()+(ROOT/'web/telurphone.css').read_text()+editor_css+'</style>',1)
 for name in ('skip', 'done'):

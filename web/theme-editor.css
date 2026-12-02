@@ -1,5 +1,5 @@
 /* Shared by play, Connect and intro settings. No arbitrary user CSS is applied. */
-:root{--editor-frost:url('THEME_EDITOR_FROST_IMAGE')}
+:root{--editor-classic-metal:url('THEME_EDITOR_CLASSIC_METAL_IMAGE');--editor-logo:url('THEME_EDITOR_LOGO_IMAGE');--editor-frost:url('THEME_EDITOR_FROST_IMAGE')}
 .theme-editor-launch{display:flex;align-items:center;gap:8px;margin-top:18px}.theme-editor-launch small{font-size:12px}
 #theme-editor[hidden],#theme-picker[hidden]{display:none!important}
 #settings-dialog #theme-editor{color:#253c4c;background:#f4f7fa;padding:16px;border:1px solid #b6c7d4;border-radius:6px;font:13px/1.5 Verdana,Arial,sans-serif}
@@ -21,7 +21,7 @@
 #theme-editor-status{min-height:20px;font-size:12px;overflow-wrap:anywhere}.theme-editor-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid #bccbd5;margin-top:20px;padding-top:14px}.theme-editor-import{display:flex!important;align-items:center;flex-wrap:wrap;gap:8px;margin:0!important;font-size:12px}
 #theme-editor-preview{padding:9px;background:var(--theme-bg);border:1px solid var(--theme-border);border-radius:var(--theme-radius);font:11px/1.4 var(--theme-font);color:var(--theme-text);overflow:hidden}
 .te-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;color:var(--theme-heading)}.te-header strong{font-size:19px}.te-header small{flex-basis:100%;font-size:9px}.te-header>div{display:flex;gap:5px}
-.te-button{display:inline-block;background:var(--theme-button);color:var(--custom-button-text);border:var(--custom-border-width) solid var(--theme-border);border-radius:var(--theme-radius);box-shadow:var(--theme-shadow);padding:4px 7px;white-space:nowrap}
+.te-button{display:inline-block;background:var(--theme-button);color:var(--custom-button-text);border:var(--custom-border-width) solid var(--theme-border);border-radius:var(--custom-button-radius);box-shadow:var(--theme-shadow);padding:4px 7px;white-space:nowrap}
 .te-game{display:grid;grid-template-columns:52% minmax(0,1fr);gap:6px;min-height:270px}.te-left{display:grid;grid-template-rows:minmax(0,1fr) 24px 86px;gap:6px;min-width:0}.te-top{display:grid;grid-template-columns:40% minmax(0,1fr);gap:5px}
 .te-roster,.te-log,.te-chat,.te-input{padding:7px;border:var(--custom-border-width) solid var(--theme-border);border-radius:var(--theme-radius);overflow:hidden}
 .te-roster{background:#fff;color:#000}.te-roster p{font:10px var(--theme-font);color:#000!important;margin:12px 0!important}.te-roster p span{float:right}.te-roster .te-self{color:#008000!important}
@@ -31,29 +31,46 @@
 .te-tools{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:8px}.te-tools i{width:13px;height:13px;display:inline-block;border:1px solid #777}
 /* Only the selected custom theme changes the game. Game canvas, swatches,
    player colors and geometry are left to the normal game controls. */
-body.extra-theme[data-theme=custom]:is(.browsing,.playing),.connect-route body.extra-theme[data-theme=custom]{background:var(--theme-bg);font-family:var(--theme-font)}
-body.extra-theme[data-theme=custom] #lobby{background:var(--theme-bg)}
-body.extra-theme[data-theme=custom] :is(.browser-guide,#room-browser,dialog){background:var(--theme-surface);color:var(--theme-text)}
-body.extra-theme[data-theme=custom] :is(.browser-guide,.browser-room-controls,.room-details,.classic-scroll-shell,dialog){border-color:var(--theme-border);border-width:var(--custom-border-width);border-radius:var(--theme-radius)}
-body.extra-theme[data-theme=custom] :is(.browser-guide,.browser-guide p,.room-name,.room-players,.room-details,dialog label,dialog p){color:var(--theme-text)}
-body.extra-theme[data-theme=custom] :is(.browser-guide,.message-log,.round-meta,.panel-label,.room-name,.room-players,dialog){font-family:var(--theme-font)}
-body.extra-theme[data-theme=custom] .browser-masthead::after,body.extra-theme[data-theme=custom] header::after{content:none}
+body[data-theme=custom]:is(.browsing,.playing),.connect-route body[data-theme=custom]{background:var(--theme-bg);font-family:var(--theme-font)}
+body[data-theme=custom] #lobby{background:var(--theme-bg)}
+body[data-theme=custom] :is(.browser-guide,#room-browser,dialog){background:var(--theme-surface);color:var(--theme-text)}
+body[data-theme=custom] :is(.browser-guide,.browser-room-controls,.room-details,.classic-scroll-shell,dialog){border-color:var(--theme-border);border-width:var(--custom-border-width);border-radius:var(--theme-radius)}
+body[data-theme=custom] :is(.browser-guide,.browser-guide p,.room-name,.room-players,.room-details,dialog label,dialog p){color:var(--theme-text)}
+body[data-theme=custom] :is(.browser-guide,.message-log,.round-meta,.panel-label,.room-name,.room-players,dialog){font-family:var(--theme-font)}
+body[data-theme=custom] .browser-masthead::after,body[data-theme=custom] header::after{content:none}
 body.extra-theme.playing[data-theme=custom] header{background:var(--theme-bar)}
-body.extra-theme[data-theme=custom] :is(.game-log,.game-grid>.chat):not(.chat-selected) .message-log{background:var(--custom-log);color:var(--custom-log-text)}
-body.extra-theme[data-theme=custom] :is(.game-log,.game-grid>.chat).chat-selected .message-log{background:var(--custom-selected);color:var(--custom-log-text)}
-body.extra-theme[data-theme=custom] .palette-panel{background:var(--theme-surface);border-color:var(--theme-border);box-shadow:var(--theme-shadow)}
-body.extra-theme[data-theme=custom] #tool-grid button{background:var(--theme-button);color:var(--custom-button-text);border-color:var(--theme-border)}
-body.extra-theme[data-theme=custom] #tool-grid button[aria-pressed=true]{background:var(--theme-soft);box-shadow:inset 0 0 0 1px var(--theme-accent)}
-html:not(.connect-route) body.extra-theme[data-theme=custom]:is(.browsing,.playing) :is(button,a.friend-dm):not(:where(#theme-editor *,#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name,.room-name)) {background:var(--theme-button)!important;color:var(--custom-button-text)!important;border-color:var(--theme-border)!important;border-radius:var(--theme-radius)!important;box-shadow:var(--theme-shadow)!important;text-shadow:none!important}
+body[data-theme=custom] :is(.game-log,.game-grid>.chat):not(.chat-selected) .message-log{background:var(--custom-log);color:var(--custom-log-text)}
+body[data-theme=custom] :is(.game-log,.game-grid>.chat).chat-selected .message-log{background:var(--custom-selected);color:var(--custom-log-text)}
+body[data-theme=custom] .palette-panel{background:var(--theme-surface);border-color:var(--theme-border);box-shadow:var(--theme-shadow)}
+body[data-theme=custom] #tool-grid button{background:var(--custom-tool-button);color:var(--custom-button-text);border-color:var(--theme-border)}
+body[data-theme=custom] #tool-grid button[aria-pressed=true]{background:var(--theme-soft);box-shadow:inset 0 0 0 1px var(--theme-accent)}
+html:not(.connect-route) body[data-theme=custom]:is(.browsing,.playing) :is(button,a.friend-dm):not(:where(#theme-editor *,#drawing-palettes *,#tool-grid *,#round-controls *,.palette-grip,.classic-scrollbar *,.panel-label *,#start,#admin-open,.global-chat-name,.room-name)) {background:var(--theme-button)!important;color:var(--custom-button-text)!important;border-color:var(--custom-button-border)!important;border-radius:var(--custom-button-radius)!important;box-shadow:var(--theme-shadow)!important;text-shadow:none!important}
 @media(max-width:900px){.theme-editor-grid{grid-template-columns:minmax(0,1fr)}.theme-editor-preview-column{position:static;grid-row:1}.te-game{min-height:240px}.theme-editor-heading{flex-wrap:wrap}.theme-editor-colors{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#settings-dialog #theme-editor{padding:10px}.theme-editor-colors{grid-template-columns:minmax(0,1fr)}.theme-editor-library button{flex:1;font-size:11px}.te-game{grid-template-columns:55% minmax(0,1fr)}.te-top{grid-template-columns:38% minmax(0,1fr)}.te-roster,.te-log,.te-chat{padding:4px}.te-game{min-height:255px}}
 
-body.extra-theme[data-theme=custom]:is(.browsing,.playing) :is(.message-log p,.message-log .message,.message-name,.player-name,.player-score,.global-message,.browser-guide p,.panel-label button,.round-meta,button,input,select,textarea){font-family:var(--theme-font)!important}
+body[data-theme=custom]:is(.browsing,.playing) :is(.message-log p,.message-log .message,.message-name,.player-name,.player-score,.global-message,.browser-guide p,.panel-label button,.round-meta,button,input,select,textarea){font-family:var(--theme-font)!important}
 
 #theme-editor-preview .te-roster p{color:#000!important}#theme-editor-preview .te-roster p.te-self{color:#008000!important}#theme-editor-preview .te-log p.te-notice{color:#d00000!important}
 #theme-editor .theme-editor-actions{position:sticky;top:-2px;z-index:3;background:#f4f7fa;border-top:0;border-bottom:1px solid #bccbd5;margin:0 0 16px;padding:9px 0 8px}
 #theme-editor .theme-editor-actions #theme-editor-status{flex-basis:100%;margin:0;min-height:18px}
 #theme-editor .theme-editor-preview-column{top:115px}
 @media(max-width:900px){#theme-editor .theme-editor-preview-column{top:auto}}
-body.extra-theme[data-theme=custom] :is(#settings-save-status,#audio-status,#friends-status){color:var(--theme-text)}
-body.extra-theme[data-theme=custom] #lobby .global-chat-name{color:var(--theme-accent)}
+body[data-theme=custom] :is(#settings-save-status,#audio-status,#friends-status){color:var(--theme-text)}
+body[data-theme=custom] #lobby .global-chat-name{color:var(--theme-accent)}
+
+body[data-theme=custom]{--ink:var(--theme-text);--muted:var(--theme-text);--line:var(--theme-border);--white:var(--theme-surface);--soft:var(--theme-soft);--green:#008000;color:var(--theme-text)}
+body[data-theme=custom] :is(.panel-label,.round-meta){color:var(--theme-heading)}
+body[data-theme=custom] #players{background:#fff;color:#000}
+body[data-theme=custom] #tool-grid button[aria-pressed=true]{background:#aebfd1;box-shadow:inset 0 0 0 1px var(--theme-accent)}
+.te-header{display:grid;grid-template-columns:80px 112px minmax(0,1fr) 23px;gap:6px;align-items:start;min-height:43px}
+.te-logo{display:block;width:100%;height:35px;background:var(--editor-logo) center/contain no-repeat}
+.te-header>div{display:grid;grid-template-columns:1fr 1fr;gap:3px}.te-header .te-button{font:700 7px/10px Verdana,Arial,sans-serif;padding:1px 2px;text-align:center;white-space:nowrap}
+.te-header small{font-size:8px;line-height:1.4;overflow:hidden}.te-header small b{color:#d00000}.te-dial{width:23px;height:23px;border:1px solid #999;border-radius:50%;background:conic-gradient(#aaa 0deg 80deg,#eee 80deg 360deg)}
+.te-canvas{position:relative}.te-classic-tools{position:absolute;left:2px;top:3px;display:grid;grid-template-columns:repeat(2,14px);gap:1px;padding:2px;background:var(--theme-surface);border:1px outset var(--theme-border)}
+.te-tool-icon{display:grid;place-items:center;width:14px;height:14px;border:1px outset var(--theme-border);box-sizing:border-box;font:8px/1 Verdana,Arial,sans-serif;color:#333;background:var(--custom-tool-button);overflow:hidden}
+.te-tool-icon svg{width:11px;height:11px;stroke:#495860;pointer-events:none}.te-button{border-color:var(--custom-button-border)}
+@media(max-width:600px){.te-header{grid-template-columns:58px 94px minmax(0,1fr);gap:4px}.te-header .te-button{font-size:6px}.te-header small{font-size:7px}.te-dial{display:none}}
+
+body[data-theme=custom]:is(.browsing,.playing){background-attachment:fixed}
+body[data-theme=custom] :is(#canvas,.canvas-wrap){background:#fff;filter:none}
+.te-header>div{grid-template-columns:repeat(2,minmax(0,1fr))}.te-header .te-button{font-size:6px;border-width:1px;overflow:hidden;text-overflow:ellipsis}.te-tool-reset{font:4px/5px Verdana,Arial,sans-serif}
