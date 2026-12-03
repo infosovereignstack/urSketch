@@ -10,6 +10,7 @@ import sys
 import urllib.request
 from pathlib import Path
 from release import VERSION_PARTS, ICON_DATA_URL, TILE_COLOR_HOON
+from lens_endpoint import endpoint_for, expected_ship, verify_ship
 
 ROOT = Path(__file__).resolve().parents[1] / 'desk'
 DESK = os.environ.get('URSKETCH_DESK','ursketch')
@@ -58,7 +59,7 @@ def send(names):
         combined = f'(furl:space:userlib {item} {combined})'
     command = f'+hood/pass [%c %info {combined}]'
     payload = {'source': {'dojo': command}, 'sink': {'app': 'hood'}}
-    request = urllib.request.Request(os.environ.get('URSKETCH_LENS_URL','http://127.0.0.1:12321'),
+    request = urllib.request.Request(endpoint_for(expected_ship()),
         data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'})
     with urllib.request.urlopen(request, timeout=int(os.environ.get('URSKETCH_IMPORT_TIMEOUT','300'))) as response:
         result = json.load(response)
@@ -72,16 +73,7 @@ if __name__ == '__main__':
     names = [name for name in arguments if name != '--batch']
     if not names:
         raise SystemExit('Specify urSketch desk source files to import.')
-    expected = os.environ.get('URSKETCH_EXPECT_SHIP')
-    if expected:
-        endpoint = os.environ.get('URSKETCH_LENS_URL','http://127.0.0.1:12321')
-        request = urllib.request.Request(endpoint,
-            data=json.dumps({'source':{'dojo':'our'},'sink':{'stdout':None}}).encode(),
-            headers={'Content-Type':'application/json'})
-        with urllib.request.urlopen(request,timeout=30) as response:
-            actual = json.load(response).strip()
-        if actual != expected:
-            raise SystemExit(f'Refusing import: expected {expected}, connected to {actual}')
+    verify_ship(endpoint_for(expected_ship()), expected_ship())
     if batch:
         send(names)
     else:

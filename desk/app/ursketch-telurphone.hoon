@@ -434,7 +434,7 @@
       =/  hash=@ud  (fingerprint:d item)
       =.  start  ?:(!=((optional-number:w j 'hash' hash) hash) 0 start)
       ?>  (lte start (lent lines.value.item))
-      =/  lines=(list line)  (scag 256 (slag start lines.value.item))
+      =/  lines=(list line)  (scag 1.024 (slag start lines.value.item))
       =/  packet=json  (obj:w ~[['kind' s+'telephone-asset'] ['revision' s+(scot %ud now.bowl)] ['asset' (descriptor:d r item)] ['from' (numb:w start)] ['snapshot' b+%.y] ['lines' a+(turn lines pack:w)]])
       [~[(asset-card rid src.bowl packet)] s]
     ?>  ?&((sealed:d r item) =((number:w j 'hash') (fingerprint:d item)) =((number:w j 'count') (lent lines.value.item)))
@@ -508,10 +508,11 @@
     [(snoc (publish rid %.y) lobby-card) s]
   ?:  ?=(%playing phase.r)
     =/  r=room:t  r
-    ?>  ?=(~ (waiting rid r))
+    ::  A player whose own drawing is ready may compose while other ships load.
+    ?>  ?|(?=(~ (waiting rid r)) ?&(!(playing-draw:t r) =(action 'text')))
     ?>  ?|(!=(action 'edit') !(~(has in closing.s) [rid token.r]))
     ?>  =((number:w j 'token') token.r)
-    ?>  ?|((gth deadline.r now.bowl) ?&((~(has in closing.s) [rid token.r]) ?|(=(action 'draw') =(action 'text') =(action 'done'))))
+    ?>  ?|((gth deadline.r now.bowl) ?&(!(playing-draw:t r) =(action 'text') ?=(^ (waiting rid r))) ?&((~(has in closing.s) [rid token.r]) ?|(=(action 'draw') =(action 'text') =(action 'done'))))
     =/  d=draft:t  (~(gut by drafts.r) src.bowl empty-draft:t)
     =/  before=@ud  (lent lines.d)
     =.  d

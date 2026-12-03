@@ -1,0 +1,63 @@
+# Friends, Tlon chat and Trunk audio
+
+Friends and DMs is a portrait panel in the active urSketch theme. Its header
+shows the local character, last-selected name and current room/status. The
+pencil on the character opens name/character editing in another tab so the
+current game stays connected. Friends are sorted into In rooms, Online friends
+(urSketch open without a room), and Offline friends. Room subtitles show mode
+and room; online state is urSketch presence, with its existing two-minute lease.
+The urSketch-tag filter, All Friends, Pals installation/requests, and Lounge
+link remain. Right-click a row or use its ellipsis for DM, voice, profile, or
+room invitation. Direct DM and Join game shortcuts remain available.
+
+## Tlon-backed windows
+
+The implementation was checked against nisfeb/talon at local revision 5cd4f69:
+
+- [TlonChatRepo.kt](https://github.com/nisfeb/talon/blob/master/composeApp/src/commonMain/kotlin/io/nisfeb/talon/urbit/TlonChatRepo.kt)
+- [WireShapes.kt](https://github.com/nisfeb/talon/blob/master/composeApp/src/commonMain/kotlin/io/nisfeb/talon/urbit/WireShapes.kt)
+- [ActivityParser.kt](https://github.com/nisfeb/talon/blob/master/composeApp/src/commonMain/kotlin/io/nisfeb/talon/urbit/ActivityParser.kt)
+- [TrunkWire.kt](https://github.com/nisfeb/talon/blob/master/core/src/commonMain/kotlin/io/nisfeb/talon/call/TrunkWire.kt)
+
+urSketch uses its authenticated local Eyre connection directly. Messages do not
+pass through a room host or the publisher. History is loaded from %chat v4/v3
+DM writ scries, 30 at a time; deleted entries are skipped. A single existing
+%chat /v4 subscription supplies message events. /dm/invited supplies first-DM
+requests, accepted or declined with chat-dm-rsvp. Sending uses
+chat-dm-action-2, a dotted ~author/@da ID and essay content with explicit kind,
+meta and blob fields. Retries retain the original message ID. The composer
+clears immediately, with Sending / Not sent / Retry feedback in the transcript.
+Read markers use shallow %activity reads bounded to the messages shown, never
+marking reply threads read. Message bodies are plain text with safe HTTP links;
+attachments are indicated as such. This first embedded version does not offer
+Tlon's attachment upload or thread editor.
+
+Multiple movable windows can remain open; minimized chats stay in a bottom
+dock. Incoming chats from friends start minimized without stealing focus.
+History does not inflate unread counts. At most eight windows and 300 cached
+messages per window are retained. History remains on %chat; draft text uses
+the existing ship preference store, bounded to 12 drafts / 24 KB. There are no
+message polling loops or browser-storage source of truth. Reconnect reloads
+open conversations and reestablishes the request subscription. Feedback DMs to
+~sarhut share this flow; the animation page retains the external Groups fallback.
+
+Regular room invitations are explicit DM messages with a Join room link that
+urSketch recognizes on the receiving ship. Private Free Draw invitations use
+the existing authenticated invitation system.
+
+## Voice
+
+The audio implementation also references ../telurphone/web/phone.js. It uses
+local %trunk /version and /ice scries, /calls, and trunk-action ring/offer/
+accept/reject/hangup envelopes. Audio goes over WebRTC; SDP fingerprints are
+verified, ICE gathering is bounded, and microphone tracks are stopped on end,
+rejection, failure, tab exit and reconnection. Incoming calls require Answer
+before requesting microphone access. Mute microphone and End call are explicit.
+The game output-device selection is honored when supported. HTTPS or localhost
+and microphone permission are required. If %trunk is missing, the call panel
+shows its installation command rather than silently installing an application.
+No voicemail, multi-party mixing, recording or transcripts are implemented here.
+
+Testing uses fake microphones/peer connections and mocked Tlon/Trunk traffic;
+no real DMs, invitations or calls were sent as part of development validation.
+A two-player call should be checked during the next live play test.

@@ -1,0 +1,36 @@
+{
+  "version": "0.55.0",
+  "at": "2026-12-03T04:12:19.098577+00:00",
+  "realMessagesSent": false,
+  "realCallsPlaced": false,
+  "realPostsCreated": false,
+  "browserEngine": "Chromium",
+  "browserTests": [
+    "social-presence",
+    "social-notifications",
+    "social-panel-chat",
+    "sketchbook",
+    "telurphone --preload-handoff",
+    "telurphone --text-expiry",
+    "modes-and-solo",
+    "theme-editor"
+  ],
+  "nativeDesk": "ursketch-check",
+  "nativeTests": [
+    "ursketch-server-rules",
+    "ursketch-rules",
+    "ursketch-telurphone-rules",
+    "ursketch-telurphone-actions",
+    "ursketch-telurphone-preload",
+    "ursketch-free-draw-rules",
+    "ursketch-free-gallery-rules"
+  ],
+  "nativeNetworkCardsExecuted": false,
+  "twoPersonAudioLiveTested": false,
+  "deploymentHelperTests": [
+    "current Orraah mapping",
+    "stopped ship refusal",
+    "explicit override identity check"
+  ],
+  "incomingVoiceAndFingerprintRejectionMocked": true
+}

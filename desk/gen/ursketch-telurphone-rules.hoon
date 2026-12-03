@@ -12,6 +12,9 @@
 ?>  =(4 (lent offsets.r))
 ?>  =(4 (lent ~(tap in (silt offsets.r))))
 ?>  =(60 (duration:t r))
+=/  another=room:t  (start:t base(offsets offsets.r) now 42)
+?>  !=((snag 1 offsets.r) (snag 1 offsets.another))
+?>  =(4 (lent ~(tap in (silt offsets.another))))
 ::  Each album sees all four authors exactly once, despite shuffled handoffs.
 =/  stage=@ud  0
 |-

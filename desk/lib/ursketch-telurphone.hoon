@@ -63,6 +63,11 @@
   ?>  (gte (lent seats) 2)
   =/  offsets=(list @ud)
     (sort (gulf 1 (dec (lent seats))) |=([a=@ud b=@ud] ?:(=((mug [entropy a]) (mug [entropy b])) (lth a b) (lth (mug [entropy a]) (mug [entropy b])))))
+  ::  Keep the first handoff fresh across games when at least two alternatives exist.
+  =.  offsets
+    ?:  ?&((gth (lent offsets) 1) (gth (lent offsets.r) 1) =((head offsets) (snag 1 offsets.r)))
+      (welp (slag 1 offsets) (scag 1 offsets))
+    offsets
   =.  r  r(players seats, phase %playing, round 0, token +(token.r), offsets [0 offsets], albums ~, drafts ~, album 0, shown 0, running %.n)
   r(deadline (add now (mul writing.r ~s1)))
 ++  ready

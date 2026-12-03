@@ -72,7 +72,7 @@ function createSketchbook({self,subscribe,unsubscribe,nativePoke,connectLounge,c
     try{const sub=await subscribe('/mine',packet=>{if(packet.kind!=='archive-list'||!showPrevious()||generation!==mineGeneration)return;
       const list=packet.entries.filter(m=>m.host===self).sort((a,b)=>b.at-a.at),holder=$('my-sketches');
       const keys=new Set(list.map(key));for(const [id,card] of mineCards)if(!keys.has(id)){thumbObserver?.unobserve(card);card.remove();mineCards.delete(id);}
-      for(const meta of list){const id=key(meta),signature=JSON.stringify([meta.width,meta.height,meta.theme,meta.captureVersion]),old=mineCards.get(id);if(old&&old.archiveSignature!==signature){thumbObserver?.unobserve(old);old.remove();mineCards.delete(id);entries.delete(id);svgCache.delete(id);}if(!mineCards.has(id)){const card=archiveCard(meta);card.archiveSignature=signature;mineCards.set(id,card);}holder.append(mineCards.get(id));}
+      for(const meta of list){const id=key(meta),signature=JSON.stringify([meta.width,meta.height,meta.theme,meta.captureVersion,meta.localRevision]),old=mineCards.get(id);if(old&&old.archiveSignature!==signature){thumbObserver?.unobserve(old);old.remove();mineCards.delete(id);entries.delete(id);svgCache.delete(id);}if(!mineCards.has(id)){const card=archiveCard(meta);card.archiveSignature=signature;mineCards.set(id,card);}holder.append(mineCards.get(id));}
       status.textContent=list.length?`${list.length} drawing${list.length===1?'':'s'} saved on your Urbit. Select one to view, download, or share.`:'Save a Free Draw or finish a drawing round to see your artwork here.';
     },true,self,'ursketch-gallery');if(generation!==mineGeneration||!showPrevious())void unsubscribe(sub).catch(()=>{});else mineSub=sub;
     }catch{status.textContent='Your drawings are unavailable. Retry when your ship is connected.';}
@@ -89,12 +89,12 @@ function createSketchbook({self,subscribe,unsubscribe,nativePoke,connectLounge,c
     if(!before||!Array.isArray(before.lines))return;
     const free=before.freeDraw&&(!after.freeDraw||after.players?.length===0),round=before.phase==='drawing'&&(after.phase!=='drawing'||after.token!==before.token);
     if(!free&&!round)return;
-    const contributors=before.freeDrawArtists||[],artist=before.artist||before.players?.[0]?.ship;
+    const contributors=before.freeDrawArtists||[];if(free&&(!contributors.length||!before.lines.some(l=>UrSketchWire.unpack(l).kind!=='clear')))return;const artist=before.artist||before.players?.[0]?.ship;
     if(free?!contributors.includes(self):artist!==self)return;
     const id=centralId(host,`${room}-${free?'free-':''}${before.token}`);if(captured.has(id))return;
     const people=before.players||[],artists=free?contributors.map(ship=>({ship,name:people.find(p=>p.ship===ship)?.name||ship})):null;
     const canvas=$('canvas'),rect=canvas?.getBoundingClientRect(),messages=after.token===before.token?after.messages||before.messages:before.messages;
-    const entry={id,host:self,room:`${host}-${room}`,roomHost:host,sourceRoom:room,title:before.title||room,token:before.token,round:free?0:(before.turn||0)+1,rounds:before.rounds||10,at:Date.now(),artist:free?artists[0].ship:artist,name:free?artists.map(p=>p.name).join(', '):before.artistName||people.find(p=>p.ship===artist)?.name||artist,answer:free?'Free Draw':before.answer||after.answer||'',...(free?{kind:'free-draw',artists}:{}),players:people.map(p=>({...p})),guesses:(messages||[]).filter(m=>m.kind==='guess').map(m=>({name:m.who,text:m.text})),lines:before.lines.map(l=>UrSketchWire.pack(UrSketchWire.unpack(l))),width:Math.round(rect?.width)||1000,height:Math.round(rect?.height)||700,theme:document.body.dataset.theme||'classic',captureVersion:3};
+    const entry={id,host:self,room:`${host}-${room}`,roomHost:host,sourceRoom:room,title:before.title||room,token:before.token,round:free?0:(before.turn||0)+1,rounds:before.rounds||10,at:Date.now(),localRevision:Date.now(),artist:free?artists[0].ship:artist,name:free?artists.map(p=>p.name).join(', '):before.artistName||people.find(p=>p.ship===artist)?.name||artist,answer:free?'Free Draw':before.answer||after.answer||'',...(free?{kind:'free-draw',artists}:{}),players:people.map(p=>({...p})),guesses:(messages||[]).filter(m=>m.kind==='guess').map(m=>({name:m.who,text:m.text})),lines:before.lines.map(l=>UrSketchWire.pack(UrSketchWire.unpack(l))),width:Math.round(rect?.width)||1000,height:Math.round(rect?.height)||700,theme:document.body.dataset.theme||'classic',captureVersion:3};
     captured.add(id);
     void nativePoke('ursketch-gallery','json',{action:'local-capture',entry}).catch(()=>{captured.delete(id);notify('Your ship could not save this drawing. Check your connection.');});
   }

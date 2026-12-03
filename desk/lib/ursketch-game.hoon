@@ -51,6 +51,7 @@
   ?>  !(full r)
   =/  saved=(unit player)  (~(get by absent.r) who)
   =/  restored=player  ?~(saved [who 0 %.n] u.saved)
+  =.  restored  ?:(?&(?=(%waiting phase.r) !started.r) restored(score 0, solved %.n) restored)
   =/  people=(list player)  (snoc players.r restored)
   =/  order=(list @p)  ?:((lien order.r |=(ship=@p =(ship who))) order.r (snoc order.r who))
   r(players (murn order |=(ship=@p (seat people ship))), order order, absent (~(del by absent.r) who), rounds ?:(?=(%finished phase.r) rounds.r (max rounds.r (lent people))))
@@ -191,7 +192,7 @@
   =/  artist=?  ?&(?=(^ players.r) =(who who.i.players.r))
   =/  remaining=(list player)  (skip players.r |=(p=player =(who who.p)))
   ?~  remaining
-    r(players ~, phase %waiting, deadline ~2000.1.1, token +(token.r), lines ~, answer '', choices ~, hints 0, revealed ~, solves 0)
+    r(players ~, absent ~, order ~, phase %waiting, started %.n, turn 0, rounds 10, deadline ~2000.1.1, token +(token.r), lines ~, answer '', choices ~, hints 0, revealed ~, solves 0, solvers ~, outcome ~, finish-clock %.n)
   =.  r  r(players remaining, owner ?:(=(who owner.r) who.i.remaining owner.r))
   ?:  ?|(?=(%finished phase.r) ?=(%reveal phase.r))  r
   ?:  (lth (lent remaining) 2)

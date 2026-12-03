@@ -1,5 +1,6 @@
 /* Shared Groups composer flow for friends and support. */
 async function openGroupsDm(ship){
+  if(window.UrSketchChat)return window.UrSketchChat.open({ship});
   if(!/^~[a-z-]+$/.test(ship))throw new Error('This player does not have a valid Urbit ID.');
   const path='/apps/groups/dm/'+encodeURIComponent(ship),tab=window.open('/apps/groups/','_blank');
   if(!tab)throw new Error('Allow pop-ups for your ship to open a Groups DM.');

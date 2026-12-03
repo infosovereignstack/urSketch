@@ -60,10 +60,10 @@
 =/  r=room:t  (~(got by rooms.state) 'phone-test')
 =/  item=source:d  (need (preview:d r ~zod))
 =/  hash=@ud  (fingerprint:d item)
-::  Repair is bounded to 256 commands and resumes from the requested offset.
+::  Repair is bounded to 1024 commands and resumes from the requested offset.
 =/  first  (send active ~zod 'asset' 2 ~[['album' s+'~bud'] ['step' n+'1'] ['hash' (numb:w hash)] ['from' n+'0']])
 =/  first-json=json  (head (facts -.first 'telephone-asset'))
-?>  =(256 (lent (array:w first-json 'lines')))
+?>  =(601 (lent (array:w first-json 'lines')))
 =/  reset  (send active ~zod 'asset' 2 ~[['album' s+'~bud'] ['step' n+'1'] ['hash' n+'0'] ['from' n+'512']])
 ?>  =(0 (number:w (head (facts -.reset 'telephone-asset')) 'from'))
 =/  last  (send active ~zod 'asset' 2 ~[['album' s+'~bud'] ['step' n+'1'] ['hash' (numb:w hash)] ['from' n+'512']])
@@ -84,6 +84,10 @@
 ::  A new watch invalidates the previous browser receipt and asks for reconfirmation.
 ?>  (bo:dejs:format (need (~(get by p.full-json) 'loading')))
 =/  recipient=agent:gall  +.full
+::  Composition is accepted while the global receipt barrier is still closed.
+=/  early-text  (send recipient ~zod 'text' 3 ~[['text' s+'I can type while other ships load']])
+?>  =('I can type while other ships load' (text:w (head (facts -.early-text 'telephone-text')) 'text'))
+=/  recipient=agent:gall  +.early-text
 =/  late=agent:gall  ~(. recipient bowl(now (add now ~s30)))
 =/  confirmation=json  (obj:w ~[['action' s+'asset-ready'] ['host' s+'~zod'] ['room' s+'phone-test'] ['request' s+'late-receipt'] ['token' n+'3'] ['album' s+'~bud'] ['step' n+'1'] ['hash' (numb:w hash)] ['count' n+'601']])
 =/  confirming  (on-poke:late %json !>(confirmation))
