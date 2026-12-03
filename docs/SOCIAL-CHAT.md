@@ -1,6 +1,6 @@
 # Friends, Tlon chat and Trunk audio
 
-Friends and DMs is a portrait panel in the active urSketch theme. Its header
+Friends is a portrait panel in the active urSketch theme. Its header
 shows the local character, last-selected name and current room/status. The
 pencil on the character opens name/character editing in another tab so the
 current game stays connected. Friends are sorted into In rooms, Online friends
@@ -53,11 +53,9 @@ accept/reject/hangup envelopes. Audio goes over WebRTC; SDP fingerprints are
 verified, ICE gathering is bounded, and microphone tracks are stopped on end,
 rejection, failure, tab exit and reconnection. Incoming calls require Answer
 before requesting microphone access. Mute microphone and End call are explicit.
-The game output-device selection is honored when supported. HTTPS or localhost
+A microphone selector and explicit retry handle missing/default input devices. Incoming call controls stay interactive over open modals. The game output-device selection is honored when supported. HTTPS or localhost
 and microphone permission are required. If %trunk is missing, the call panel
 shows its installation command rather than silently installing an application.
 No voicemail, multi-party mixing, recording or transcripts are implemented here.
 
-Testing uses fake microphones/peer connections and mocked Tlon/Trunk traffic;
-no real DMs, invitations or calls were sent as part of development validation.
-A two-player call should be checked during the next live play test.
+Unit testing uses fake microphones/peer connections and mocked Tlon/Trunk traffic. A separate real two-context Chromium WebRTC test now verifies bidirectional audio playback with synthetic microphones and an open Friends modal. No production DMs, invitations or calls were sent, and no real microphones were accessed. Cross-network calls between actual users still need a live play test.

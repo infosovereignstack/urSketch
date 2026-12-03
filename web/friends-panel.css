@@ -1,5 +1,5 @@
 /* Portrait social panel; the active urSketch theme supplies its surfaces. */
-#friends-dialog{box-sizing:border-box;width:min(430px,calc(100vw - 20px));height:min(820px,92dvh);max-height:92dvh;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#friends-dialog{box-sizing:border-box;width:min(430px,calc(100vw - 20px));height:min(820px,92dvh);max-height:92dvh;padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 #friends-dialog:not([open]){display:none}
 #friends-dialog .settings-heading h2{font-size:17px}#friends-dialog .settings-heading{flex:none}
 .friends-self{display:flex;align-items:center;gap:12px;padding:8px 0 14px;border-bottom:1px solid var(--line);flex:none}
@@ -7,7 +7,7 @@
 #friends-self-avatar .friend-avatar{display:block;width:100%;height:100%}.friends-edit-hint{position:absolute;right:-3px;bottom:-3px;background:var(--soft,#eee);border:1px solid var(--line);border-radius:4px;padding:1px 4px;font:13px Arial}
 #friends-self-name{display:block;overflow-wrap:anywhere;font-size:15px}#friends-self-status{font-size:12px;line-height:1.4;margin:5px 0 0}.friends-self>div{min-width:0}
 #friends-dialog .friend-filters{gap:6px;margin:0 0 12px}#friends-dialog .friend-filters button{flex:1;font-size:11px}
-#friends-dialog .friends-roster{flex:1;min-height:100px}#friends-dialog #friend-list{display:block}
+#friends-dialog .friends-roster{min-height:0}#friends-dialog #friend-list{display:block}
 #friends-dialog .friend-group-heading{margin:14px 0 5px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px}
 #friends-dialog .friend-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:4px;padding:7px 0;border:0;min-height:50px}
 #friends-dialog .friend-person{min-width:0;position:relative;padding-left:46px}
@@ -15,7 +15,7 @@
 #friends-dialog .friend-name .friend-avatar{position:absolute;left:0;top:0;width:38px;height:38px}
 #friends-dialog .friend-display-name{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:bold}
 #friends-dialog .friend-presence{display:block;font:10px/15px Verdana,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#friends-dialog [data-presence=offline]{opacity:.65}#friends-dialog [data-presence=room] .friend-presence{color:#16702c}
+#friends-dialog [data-presence=offline] :is(.friend-name,.friend-presence){opacity:.65}#friends-dialog [data-presence=room] .friend-presence{color:#16702c}
 #friends-dialog .friend-row :is(.friend-join,.friend-invite,.friend-dm){grid-column:auto;font:10px/16px Verdana,Arial,sans-serif;min-width:0;padding:2px 4px;white-space:nowrap}
 #friends-dialog .friend-row .friend-invite{display:none}#friends-dialog .friend-row [hidden]{display:none!important}
 #friends-dialog .friend-more{padding:0 4px;min-width:24px;font-size:16px;grid-column:5}#friends-dialog #friend-add-form{margin:0}#friends-dialog #friend-add-form summary{cursor:pointer;font-size:12px;margin:4px 0 9px}#friends-dialog .friend-add-controls{flex-wrap:wrap}#friends-dialog .friend-add-controls input{flex-basis:100%}#friends-dialog .friend-add-controls button{width:100%;min-width:0}
@@ -31,3 +31,14 @@
 .voice-panel{position:fixed;z-index:1400;right:16px;bottom:52px;padding:14px;background:var(--soft,#ddd);color:var(--ink,#000);border:2px outset #eee;width:min(330px,calc(100vw - 40px));box-shadow:2px 3px 10px #0005;font:12px/1.5 Verdana,Arial,sans-serif}.voice-panel[hidden]{display:none}.voice-panel button{margin:5px 6px 0 0}.voice-panel p{overflow-wrap:anywhere}.voice-panel code{display:block;white-space:normal}
 
 .social-chat header{cursor:move;touch-action:none}.social-chat header button{cursor:pointer}
+
+#friends-dialog .friends-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px}
+#friends-dialog .friends-footer{color:inherit;display:flex;flex:none;flex-direction:column;gap:4px;width:100%;max-width:none;margin:0;padding:6px 0 0;border-top:1px solid var(--line)}
+#friends-dialog .friend-name,#friends-dialog .friend-name:is(:hover,:focus,:active){filter:none!important;transform:none!important;box-shadow:none!important}
+.friend-heading{display:flex;align-items:center;gap:5px;min-width:0}.friend-heading .friend-name{min-width:0;flex:1}
+#friends-dialog .friend-unread{flex:none;min-width:19px;min-height:19px;border-radius:999px!important;padding:0 4px;font:bold 10px/17px Verdana,Arial,sans-serif;color:#000;background:#ffffdc!important;opacity:1}
+#friends-dialog .friend-unread[hidden]{display:none!important}
+
+.voice-panel label{display:block;font-size:11px;margin-top:8px}.voice-panel select{display:block;width:100%;margin:4px 0 7px;padding:5px;font-size:12px}
+
+#friends-dialog .friends-footer .pals-explainer{max-height:25dvh;overflow:auto;margin:0}

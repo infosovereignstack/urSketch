@@ -1,0 +1,32 @@
+{
+  "version": "0.55.1",
+  "at": "2026-12-03T04:46:57.973310+00:00",
+  "browserTests": [
+    "social-panel-chat",
+    "social-notifications",
+    "social-presence",
+    "voice-loopback"
+  ],
+  "longFriendsAdded": 60,
+  "viewports": [
+    [
+      390,
+      844
+    ],
+    [
+      1280,
+      800
+    ]
+  ],
+  "syntheticMicrophonesOnly": true,
+  "liveMessagesSent": false,
+  "liveCallsPlaced": false,
+  "remoteCrossNetworkCallVerified": false,
+  "userConfirmedInitialError": "Mac Mini has no microphone",
+  "otherUserCallFailure": "exact error not yet available",
+  "localTrunkIceReadOnly": {
+    "publisherStunServers": 0,
+    "publisherTurnServers": 0,
+    "settingsChanged": false
+  }
+}

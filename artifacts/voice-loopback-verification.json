@@ -1,0 +1,45 @@
+{
+  "localOnly": true,
+  "syntheticMicrophones": true,
+  "liveShipsContacted": false,
+  "iceServers": 0,
+  "signals": [
+    {
+      "from": "~zod",
+      "to": "~nec",
+      "kind": "ring"
+    },
+    {
+      "from": "~zod",
+      "to": "~nec",
+      "kind": "offer"
+    },
+    {
+      "from": "~nec",
+      "to": "~zod",
+      "kind": "accept"
+    },
+    {
+      "from": "~zod",
+      "to": "~nec",
+      "kind": "hangup"
+    }
+  ],
+  "peers": [
+    {
+      "connection": "connected",
+      "inboundPackets": 10,
+      "inboundBytes": 346,
+      "outboundPackets": 11,
+      "playing": true
+    },
+    {
+      "connection": "connected",
+      "inboundPackets": 11,
+      "inboundBytes": 381,
+      "outboundPackets": 10,
+      "playing": true
+    }
+  ],
+  "passed": true
+}
