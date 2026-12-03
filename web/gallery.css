@@ -26,7 +26,8 @@
 #lobby .feed-tabs .feed-segment>button[aria-pressed=true]{color:#111!important}
 #lobby .feed-tabs .feed-segment>button:focus-visible{outline-offset:-2px}
 .feed-info{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:inline-grid;place-items:center;width:14px;height:14px;border:1px solid currentColor;border-radius:50%;font:italic bold 11px Georgia,serif;cursor:help;z-index:2}
-.feed-info>span{display:none;position:absolute;z-index:100;top:22px;left:-100px;width:250px;padding:10px;border:1px solid #555;border-radius:5px;background:#ffffdf;color:#111;font:12px/1.5 Verdana,Arial,sans-serif;white-space:normal;box-shadow:2px 2px 4px #0005}
-.feed-info:is(:hover,:focus)>span{display:block}
+ .feed-info>span{display:none!important}
+.feed-tooltip{position:fixed;inset:auto;margin:0;z-index:2147483647;box-sizing:border-box;width:272px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:10px;border:1px solid #555;border-radius:5px;background:#ffffdf;color:#111;font:12px/1.5 Verdana,Arial,sans-serif;white-space:normal;box-shadow:2px 2px 4px #0005;pointer-events:none}
+.feed-tooltip[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.feed-indicator{transition:none}}
-@media(max-width:680px){#gallery-posts{gap:5px}#lobby .gallery-post{padding:5px;gap:5px;border-radius:10px}#lobby .feed-tabs{width:290px}#lobby .feed-tabs .feed-segment>button{font-size:10px;padding:4px 22px 4px 5px}.feed-info{width:12px;height:12px;right:6px}.feed-info>span{left:-140px;width:200px}.gallery-card-footer{font-size:10px;gap:3px}#lobby #browser-gallery .gallery-comment-count{min-width:18px;padding:0 3px}}
+@media(max-width:680px){#gallery-posts{gap:5px}#lobby .gallery-post{padding:5px;gap:5px;border-radius:10px}#lobby .feed-tabs{width:290px}#lobby .feed-tabs .feed-segment>button{font-size:10px;padding:4px 22px 4px 5px}.feed-info{width:12px;height:12px;right:6px}.feed-tooltip{width:222px}.gallery-card-footer{font-size:10px;gap:3px}#lobby #browser-gallery .gallery-comment-count{min-width:18px;padding:0 3px}}

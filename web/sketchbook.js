@@ -2,6 +2,25 @@
 const URSKETCH_GALLERY_CHANNEL='heap/~sarhut/v11s4925';
 function createSketchbook({self,subscribe,unsubscribe,nativePoke,connectLounge,currentRoom,getPrefs=()=>({showPreviousDrawings:true}),continueDrawing=null,notify}){
   const $=id=>document.getElementById(id),node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+  // Portal help into the browser's top layer, outside clipped feed/pill stacks.
+  const tip=node('div','feed-tooltip');tip.id='feed-tooltip';tip.setAttribute('role','tooltip');tip.setAttribute('popover','manual');tip.hidden=true;document.body.append(tip);
+  const tipEvents=new AbortController();let tipAnchor=null;
+  function hideTip(){if(tip.hidePopover&&tip.matches(':popover-open'))tip.hidePopover();tip.hidden=true;tipAnchor=null;}
+  function positionTip(){
+    if(!tipAnchor)return;const r=tipAnchor.getBoundingClientRect();
+    if(!tipAnchor.isConnected||r.bottom<0||r.top>innerHeight){hideTip();return;}
+    const box=tip.getBoundingClientRect(),left=Math.max(8,Math.min(r.left-100,innerWidth-box.width-8));
+    const top=r.bottom+8+box.height<=innerHeight-8?r.bottom+8:Math.max(8,r.top-box.height-8);
+    tip.style.left=left+'px';tip.style.top=top+'px';
+  }
+  for(const anchor of document.querySelectorAll('.feed-info')){
+    anchor.setAttribute('aria-describedby',tip.id);
+    const show=()=>{tipAnchor=anchor;tip.textContent=anchor.querySelector('span').textContent;tip.hidden=false;if(tip.showPopover&&!tip.matches(':popover-open'))tip.showPopover();positionTip();};
+    anchor.addEventListener('pointerenter',show,{signal:tipEvents.signal});anchor.addEventListener('focus',show,{signal:tipEvents.signal});
+    anchor.addEventListener('pointerleave',()=>{if(document.activeElement!==anchor)hideTip();},{signal:tipEvents.signal});anchor.addEventListener('blur',hideTip,{signal:tipEvents.signal});
+    anchor.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();hideTip();}},{signal:tipEvents.signal});
+  }
+  window.addEventListener('resize',positionTip,{signal:tipEvents.signal});document.addEventListener('scroll',positionTip,{capture:true,signal:tipEvents.signal});
   const galleryBase='/~/scry/channels/v1/heap/~sarhut/v11s4925/posts/',groupRoute='/apps/groups/group/~sarhut%2Fv1ptuanl/channel/';
   let mode='chat',mineSub=null,postGeneration=0,loadingGallery=null,mineOpening=null,mineGeneration=0,stopped=false;
   let galleryReadAt=0;let galleryPosts=[];const captured=new Set();
@@ -14,7 +33,7 @@ function createSketchbook({self,subscribe,unsubscribe,nativePoke,connectLounge,c
   function safeImage(value){try{const u=new URL(value,location.origin);return ['http:','https:'].includes(u.protocol)?u.href:null;}catch{return null;}}
   const formatId=id=>String(id).replace(/\./g,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
   function post(id,p){if(!p?.essay)return null;const images=(p.essay?.content||[]).flatMap(v=>v.block?.image?[v.block.image]:[]).map(i=>({...i,src:safeImage(i.src)})).filter(i=>i.src);return{id:String(p.seal?.id||id),title:text(p.essay?.content)||'Drawing',artist:typeof p.essay?.author==='string'?p.essay.author:p.essay?.author?.ship,at:p.essay?.sent||0,images,replies:p.seal?.replies||{},count:p.seal?.meta?.replyCount??Object.keys(p.seal?.replies||{}).length};}
-  function choose(next){mode=next==='gallery'?'gallery':'chat';$('feed-toggle').dataset.selected=mode;$('feed-chat').setAttribute('aria-pressed',String(mode==='chat'));$('feed-gallery').setAttribute('aria-pressed',String(mode==='gallery'));$('browser-gallery').hidden=mode!=='gallery';$('global-messages').hidden=mode!=='chat';$('global-chat-form').classList.toggle('feed-inactive',mode!=='chat');$('global-chat-status').hidden=mode!=='chat';$('global-chat-retry').classList.toggle('feed-inactive',mode!=='chat');const arrow=$('lounge-feed-open');arrow.href=groupRoute+(mode==='gallery'?'heap%2F~sarhut%2Fv11s4925':'chat%2F~sarhut%2Fvjf1fsu');arrow.title=mode==='gallery'?'Open Sketch Gallury in Groups':'Open In-Game Chat Box in Groups';arrow.setAttribute('aria-label',arrow.title+' (new tab)');if(mode==='gallery')void refreshGallery().catch(e=>galleryStatus(e.message));}
+  function choose(next){hideTip();mode=next==='gallery'?'gallery':'chat';$('feed-toggle').dataset.selected=mode;$('feed-chat').setAttribute('aria-pressed',String(mode==='chat'));$('feed-gallery').setAttribute('aria-pressed',String(mode==='gallery'));$('browser-gallery').hidden=mode!=='gallery';$('global-messages').hidden=mode!=='chat';$('global-chat-form').classList.toggle('feed-inactive',mode!=='chat');$('global-chat-status').hidden=mode!=='chat';$('global-chat-retry').classList.toggle('feed-inactive',mode!=='chat');const arrow=$('lounge-feed-open');arrow.href=groupRoute+(mode==='gallery'?'heap%2F~sarhut%2Fv11s4925':'chat%2F~sarhut%2Fvjf1fsu');arrow.title=mode==='gallery'?'Open Sketch Gallury in Groups':'Open In-Game Chat Box in Groups';arrow.setAttribute('aria-label',arrow.title+' (new tab)');if(mode==='gallery')void refreshGallery().catch(e=>galleryStatus(e.message));}
   function galleryStatus(message){const status=$('gallery-status');status.textContent=message;status.hidden=!message;}
   async function refreshGallery({force=false}={}){if(loadingGallery)return loadingGallery;if(!force&&galleryReadAt&&Date.now()-galleryReadAt<15000){renderGallery();return;}loadingGallery=(async()=>{let data;try{data=await get(galleryBase+'newest/40/post.json');}catch{await connectLounge();await nativePoke('channels','channel-action',{channel:{nest:URSKETCH_GALLERY_CHANNEL,action:{join:URSKETCH_LOUNGE_GROUP}}});data=await get(galleryBase+'newest/40/post.json');}const posts=Object.entries(data.posts||{}).map(([id,p])=>post(id,p)).filter(p=>p?.images.length).sort((a,b)=>b.at-a.at);galleryPosts=posts;galleryReadAt=Date.now();renderGallery();galleryStatus(posts.length?'':'No drawings have been posted yet.');})().finally(()=>{loadingGallery=null;});return loadingGallery;}
   function renderGallery(){const holder=$('gallery-posts'),signature=JSON.stringify(galleryPosts.map(p=>[p.id,p.title,p.images[0].src,p.count]));if(holder.dataset.signature===signature)return;holder.dataset.signature=signature;holder.replaceChildren(...galleryPosts.map(galleryCard));}
@@ -89,5 +108,5 @@ function createSketchbook({self,subscribe,unsubscribe,nativePoke,connectLounge,c
   }
   window.addEventListener('pagehide',()=>choose('chat'));
   const timer=setInterval(()=>{if(!stopped&&mode==='gallery'&&!document.hidden&&!currentRoom()&&document.body.classList.contains('hide-lounge-feed')===false)void refreshGallery().catch(e=>galleryStatus(e.message));if(currentPost&&dialog.open){const id=currentPost.id,generation=postGeneration;void get(galleryBase+'post/'+encodeURIComponent(formatId(id))+'.json').then(raw=>{if(generation===postGeneration&&currentPost?.id===id)updatePost(id,raw);}).catch(()=>{});}},15000);
-  return{beforeUpdate,beforeLeave,settings,refreshMine,refreshGallery,followRoom,openArchive,reconnect(){mineSub=null;const current=currentRoom();if(current)followRoom(current.data,current.host,current.id);if($('settings-dialog')?.open&&!$('settings-drawings').hidden)void refreshMine();},get mode(){return mode;},leaveRoom(){choose('chat');},stop(){stopped=true;mineGeneration++;clearInterval(timer);if(mineSub!==null)void unsubscribe(mineSub).catch(()=>{});thumbObserver?.disconnect();closeViewer();}};
+  return{beforeUpdate,beforeLeave,settings,refreshMine,refreshGallery,followRoom,openArchive,reconnect(){mineSub=null;const current=currentRoom();if(current)followRoom(current.data,current.host,current.id);if($('settings-dialog')?.open&&!$('settings-drawings').hidden)void refreshMine();},get mode(){return mode;},leaveRoom(){choose('chat');},stop(){hideTip();tipEvents.abort();tip.remove();stopped=true;mineGeneration++;clearInterval(timer);if(mineSub!==null)void unsubscribe(mineSub).catch(()=>{});thumbObserver?.disconnect();closeViewer();}};
 }
