@@ -59,3 +59,35 @@ shows its installation command rather than silently installing an application.
 No voicemail, multi-party mixing, recording or transcripts are implemented here.
 
 Unit testing uses fake microphones/peer connections and mocked Tlon/Trunk traffic. A separate real two-context Chromium WebRTC test now verifies bidirectional audio playback with synthetic microphones and an open Friends modal. No production DMs, invitations or calls were sent, and no real microphones were accessed. Cross-network calls between actual users still need a live play test.
+
+## Webcam and screen sharing (0.56.0)
+
+Active calls offer Share webcam, Share screen and Stop sharing. As in Talon's
+CallEngine, the initial audio offer reserves a send/receive video transceiver;
+replaceTrack switches camera/screen/off without extra Trunk offers or pokes.
+Each person shares one video source at a time while microphone audio continues.
+Screen sharing uses the browser picker, captures no system audio, and is disabled
+where getDisplayMedia is unavailable. Neither source opens until explicitly clicked.
+Camera capture targets 720p/24fps; screens target 720p/15fps with a 30fps ceiling.
+
+Local preview and remote video are separate floating windows with draggable title
+bars, bottom-right resize handles (also arrow-key accessible), and minimize/expand.
+Windows stay within the viewport and preserve the picture's aspect ratio. This
+uses the floating/resize interaction seen in the locally installed Glurff client;
+no bundled Glurff code is included. Video windows follow the call panel into open
+modal top layers. Video elements are muted; the existing audio element remains
+the single remote audio output.
+
+A small reliable WebRTC data channel announces source/off state so stopping a
+share hides the remote frozen frame immediately without a ship round trip.
+Browser Stop sharing, hangup, peer hangup, tab exit and call replacement stop
+capture tracks, including permission results that arrive after hangup. Permission
+failure leaves the existing call/source intact. Older clients can still receive
+audio but should refresh before starting a video call.
+
+The real local two-browser loopback test covers bidirectional synthetic webcam
+video, synthetic screen transfer, source switches without renegotiation, dragging,
+resizing, browser stop, permission denial and all-track cleanup after hangup,
+including pending permission. Friends/unread/presence regression tests also pass.
+This does not validate real cross-network TURN connectivity or mobile browser
+screen-capture support; those depend on the browser and the ship's Trunk ICE setup.

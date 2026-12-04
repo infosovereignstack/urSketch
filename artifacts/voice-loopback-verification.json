@@ -3,6 +3,16 @@
   "syntheticMicrophones": true,
   "liveShipsContacted": false,
   "iceServers": 0,
+  "videoChecks": {
+    "bidirectionalCamera": true,
+    "resizable": true,
+    "draggable": true,
+    "syntheticScreen": true,
+    "browserStopSharing": true,
+    "permissionDeniedKeepsCall": true,
+    "stopSharing": true,
+    "hangupStopsAllMedia": true
+  },
   "signals": [
     {
       "from": "~zod",
@@ -28,16 +38,16 @@
   "peers": [
     {
       "connection": "connected",
-      "inboundPackets": 10,
-      "inboundBytes": 346,
-      "outboundPackets": 11,
+      "inboundPackets": 1,
+      "inboundBytes": 32,
+      "outboundPackets": 1,
       "playing": true
     },
     {
       "connection": "connected",
-      "inboundPackets": 11,
-      "inboundBytes": 381,
-      "outboundPackets": 10,
+      "inboundPackets": 1,
+      "inboundBytes": 32,
+      "outboundPackets": 1,
       "playing": true
     }
   ],
