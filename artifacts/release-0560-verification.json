@@ -1,0 +1,180 @@
+{
+  "version": "0.56.0",
+  "readOnlyVerification": true,
+  "roomsCreated": false,
+  "uploadsOrPostsCreated": false,
+  "ships": [
+    {
+      "ship": "~dister-dozzod-sarhut",
+      "version": "0.56.0",
+      "exactClient": true,
+      "at": "2026-12-04T03:22:52.899583+00:00",
+      "themeEditorClassicBase": true,
+      "videoSharing": true,
+      "friendsFixes": true,
+      "portraitFriendsAndTlonChat": true,
+      "topLayerFeedTips": true,
+      "deletedGallerySafe": true,
+      "playerProfileShortcuts": true,
+      "themeEditorAvailable": true,
+      "winterMedia": [
+        {
+          "name": "themes/winter/frost.jpg",
+          "bytes": 192246,
+          "matches": true,
+          "cacheControl": "private, max-age=31536000, immutable",
+          "etag": "\"55bf0d888085d0d4c0bc899bef0dd47d71ac3ff6ecd43b01f0b50d917e02e103\""
+        },
+        {
+          "name": "themes/winter/igloo.png",
+          "bytes": 85783,
+          "matches": true,
+          "cacheControl": "private, max-age=31536000, immutable",
+          "etag": "\"c4918a52d0c969ba581ffc975ca15f757ee315dd54f0a2b0ee193ba0a5cd1ade\""
+        }
+      ],
+      "roomStates": [],
+      "localArchiveReady": true,
+      "localDrawings": 0,
+      "treaty": {
+        "title": "urSketch",
+        "version": "0.56.0",
+        "href": {
+          "site": "/apps/ursketch"
+        }
+      },
+      "publicFreeDrawDirectoryReady": true,
+      "telurphoneDirectoryReady": true
+    },
+    {
+      "ship": "~habryl-ragdus-dozzod-sarhut",
+      "version": "0.56.0",
+      "exactClient": true,
+      "at": "2026-12-04T03:22:53.124091+00:00",
+      "themeEditorClassicBase": true,
+      "videoSharing": true,
+      "friendsFixes": true,
+      "portraitFriendsAndTlonChat": true,
+      "topLayerFeedTips": true,
+      "deletedGallerySafe": true,
+      "playerProfileShortcuts": true,
+      "themeEditorAvailable": true,
+      "winterMedia": [
+        {
+          "name": "themes/winter/frost.jpg",
+          "bytes": 192246,
+          "matches": true,
+          "cacheControl": "private, max-age=31536000, immutable",
+          "etag": "\"55bf0d888085d0d4c0bc899bef0dd47d71ac3ff6ecd43b01f0b50d917e02e103\""
+        },
+        {
+          "name": "themes/winter/igloo.png",
+          "bytes": 85783,
+          "matches": true,
+          "cacheControl": "private, max-age=31536000, immutable",
+          "etag": "\"c4918a52d0c969ba581ffc975ca15f757ee315dd54f0a2b0ee193ba0a5cd1ade\""
+        }
+      ],
+      "roomStates": [
+        {
+          "id": "english-easy-1",
+          "title": "English US 1",
+          "mode": "ursketch",
+          "count": 0,
+          "phase": "waiting",
+          "round": 1,
+          "rounds": 10,
+          "capacity": 25
+        }
+      ],
+      "localArchiveReady": true,
+      "localDrawings": 0
+    },
+    {
+      "ship": "~picter-dozzod-sarhut",
+      "version": "0.56.0",
+      "exactClient": true,
+      "at": "2026-12-04T03:22:53.276456+00:00",
+      "themeEditorClassicBase": true,
+      "videoSharing": true,
+      "friendsFixes": true,
+      "portraitFriendsAndTlonChat": true,
+      "topLayerFeedTips": true,
+      "deletedGallerySafe": true,
+      "playerProfileShortcuts": true,
+      "themeEditorAvailable": true,
+      "winterMedia": [
+        {
+          "name": "themes/winter/frost.jpg",
+          "bytes": 192246,
+          "matches": true,
+          "cacheControl": "private, max-age=31536000, immutable",
+          "etag": "\"55bf0d888085d0d4c0bc899bef0dd47d71ac3ff6ecd43b01f0b50d917e02e103\""
+        },
+        {
+          "name": "themes/winter/igloo.png",
+          "bytes": 85783,
+          "matches": true,
+          "cacheControl": "private, max-age=31536000, immutable",
+          "etag": "\"c4918a52d0c969ba581ffc975ca15f757ee315dd54f0a2b0ee193ba0a5cd1ade\""
+        }
+      ],
+      "roomStates": [],
+      "localArchiveReady": true,
+      "localDrawings": 0,
+      "telurphoneRooms": [
+        {
+          "id": "phone-00000001",
+          "title": "Telurphone 1",
+          "count": 0,
+          "phase": "lobby",
+          "capacity": 14
+        }
+      ]
+    },
+    {
+      "ship": "~darwer-dozzod-sarhut",
+      "version": "0.56.0",
+      "exactClient": true,
+      "at": "2026-12-04T03:22:53.434366+00:00",
+      "themeEditorClassicBase": true,
+      "videoSharing": true,
+      "friendsFixes": true,
+      "portraitFriendsAndTlonChat": true,
+      "topLayerFeedTips": true,
+      "deletedGallerySafe": true,
+      "playerProfileShortcuts": true,
+      "themeEditorAvailable": true,
+      "winterMedia": [
+        {
+          "name": "themes/winter/frost.jpg",
+          "bytes": 192246,
+          "matches": true,
+          "cacheControl": "private, max-age=31536000, immutable",
+          "etag": "\"55bf0d888085d0d4c0bc899bef0dd47d71ac3ff6ecd43b01f0b50d917e02e103\""
+        },
+        {
+          "name": "themes/winter/igloo.png",
+          "bytes": 85783,
+          "matches": true,
+          "cacheControl": "private, max-age=31536000, immutable",
+          "etag": "\"c4918a52d0c969ba581ffc975ca15f757ee315dd54f0a2b0ee193ba0a5cd1ade\""
+        }
+      ],
+      "roomStates": [
+        {
+          "id": "english-us-2",
+          "title": "English US 2",
+          "mode": "ursketch",
+          "count": 0,
+          "phase": "waiting",
+          "round": 1,
+          "rounds": 10,
+          "capacity": 10
+        }
+      ],
+      "localArchiveReady": true,
+      "localDrawings": 0
+    }
+  ]
+}
