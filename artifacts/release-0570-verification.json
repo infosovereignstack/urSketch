@@ -1,0 +1,81 @@
+{
+  "version": "0.57.0",
+  "readOnlyVerification": true,
+  "at": "2026-12-05T16:01:37.061797+00:00",
+  "liveGamesReset": false,
+  "liveFriendshipsChanged": false,
+  "ships": [
+    {
+      "ship": "~dister-dozzod-sarhut",
+      "version": "0.57.0",
+      "exactClient": true,
+      "clickAssetMatches": true,
+      "clickBytes": 3908,
+      "friendCancel": true,
+      "offlineCollapse": true,
+      "endGameConfirm": true,
+      "tickAlignment": true,
+      "rotatedStroke": true,
+      "roomAgentResponding": true,
+      "rooms": []
+    },
+    {
+      "ship": "~habryl-ragdus-dozzod-sarhut",
+      "version": "0.57.0",
+      "exactClient": true,
+      "clickAssetMatches": true,
+      "clickBytes": 3908,
+      "friendCancel": true,
+      "offlineCollapse": true,
+      "endGameConfirm": true,
+      "tickAlignment": true,
+      "rotatedStroke": true,
+      "roomAgentResponding": true,
+      "rooms": [
+        {
+          "title": "English US 1",
+          "phase": "waiting",
+          "count": 1,
+          "round": 8,
+          "rounds": 10
+        }
+      ]
+    },
+    {
+      "ship": "~picter-dozzod-sarhut",
+      "version": "0.57.0",
+      "exactClient": true,
+      "clickAssetMatches": true,
+      "clickBytes": 3908,
+      "friendCancel": true,
+      "offlineCollapse": true,
+      "endGameConfirm": true,
+      "tickAlignment": true,
+      "rotatedStroke": true,
+      "roomAgentResponding": true,
+      "rooms": []
+    },
+    {
+      "ship": "~darwer-dozzod-sarhut",
+      "version": "0.57.0",
+      "exactClient": true,
+      "clickAssetMatches": true,
+      "clickBytes": 3908,
+      "friendCancel": true,
+      "offlineCollapse": true,
+      "endGameConfirm": true,
+      "tickAlignment": true,
+      "rotatedStroke": true,
+      "roomAgentResponding": true,
+      "rooms": [
+        {
+          "title": "English US 2",
+          "phase": "waiting",
+          "count": 0,
+          "round": 1,
+          "rounds": 10
+        }
+      ]
+    }
+  ]
+}

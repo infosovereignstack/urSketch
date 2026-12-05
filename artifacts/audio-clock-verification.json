@@ -1,5 +1,8 @@
 {
-  "decodedCues": 10,
+  "independentCategoryGains": true,
+  "liveCategoryChanges": true,
+  "masterMultipliesCategories": true,
+  "decodedCues": 11,
   "suppliedFireworksPCMAndFinitePlayback": true,
   "fireworksDurationSeconds": 20,
   "nativeAudioLoops": false,
@@ -26,8 +29,5 @@
   "muteCancelsScheduledSources": true,
   "leavingStopsScheduler": true,
   "clockDivergenceCannotReplayFinishedSlots": true,
-  "completedRoundCannotRestart": true,
-  "independentCategoryGains": true,
-  "liveCategoryChanges": true,
-  "masterMultipliesCategories": true
+  "completedRoundCannotRestart": true
 }
