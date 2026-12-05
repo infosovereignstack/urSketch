@@ -54,7 +54,7 @@ route: https://github.com/tloncorp/tlon-apps. urSketch does not bundle Groups.
 ## Call control icons
 
 The microphone, microphone-off, webcam, webcam-off, screen-share,
-stop-screen-share and end-call SVG paths are Google's Material Icons,
+stop-screen-share, answer-call, retry and end-call SVG paths are Google's Material Icons,
 Copyright Google LLC, licensed under Apache License 2.0. They match the
 Material icons used in Talon's generated `TalonIcons.kt`:
 https://github.com/nisfeb/talon.
