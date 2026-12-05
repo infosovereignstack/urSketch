@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 (async()=>{
  const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- const dialog=read('web/index.html').match(/<dialog id="settings-dialog"[\s\S]*?<\/dialog>/)[0];
+ const dialog=['settings-dialog','admin-reset-confirm'].map(id=>read('web/index.html').match(new RegExp('<dialog id="'+id+'"[\\s\\S]*?<\\/dialog>'))[0]).join('');
  await page.setContent('<style>'+read('web/settings-layout.css')+'</style><button id="settings-open">Settings</button>'+dialog);
  await page.evaluate(()=>{
   window.URSKETCH_SHIP='~sarhut';window.UrSketchStore={ship:'~sarhut',status:'Saved on your ship.',getItem:()=>null,setItem:()=>{},removeItem:()=>{},flush:async()=>{}};window.openGroupsDm=async()=>{};
@@ -29,6 +29,7 @@ const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p
  await page.getByRole('button',{name:'Revoke room admin',exact:true}).click();await page.waitForFunction(()=>actions.length===5);assert.equal(await page.evaluate(()=>actions[4].data.revoked),true);
  await page.locator('#admin-round-count').fill('24');await page.locator('#admin-extend-rounds').click();await page.waitForFunction(()=>actions.length===6);assert.deepEqual(await page.evaluate(()=>actions[5]),{action:'round-count',data:{rounds:24,reset:false}});
  await page.locator('#admin-reset-rounds').click();await page.waitForFunction(()=>actions.length===7);assert.deepEqual(await page.evaluate(()=>actions[6]),{action:'round-count',data:{rounds:10,reset:true}});
+ await page.locator('#admin-end-game').click();assert(await page.locator('#admin-reset-confirm').isVisible());await page.locator('#admin-reset-no').click();assert.equal(await page.evaluate(()=>actions.length),7);await page.locator('#admin-end-game').click();await page.locator('#admin-reset-yes').click();await page.waitForFunction(()=>actions.length===8);assert.equal(await page.evaluate(()=>actions[7].action),'end-game');
  for(const size of [{width:1366,height:768},{width:800,height:600},{width:390,height:844}]){await page.setViewportSize(size);assert(await page.locator('.settings-panels').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Admin panel fits viewport');}
  await page.evaluate(()=>{current={...current,gameAdmin:false};admin.render(current);});assert(await page.locator('#admin-access-section').isHidden());assert(await page.locator('#admin-form').isVisible());
  await page.evaluate(()=>{current=null;admin.render(null);});assert(await page.locator('#admin-controls').isHidden());assert(await page.locator('#tab-admin').isHidden());

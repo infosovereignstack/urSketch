@@ -1,4 +1,10 @@
 {
+  "audio/cues/ButtonClick.mp3": {
+    "url": "/apps/ursketch/media/aab3817ff6d6b7e0/audio/cues/ButtonClick.mp3",
+    "mime": "audio/mpeg",
+    "bytes": 3908,
+    "sha256": "aab3817ff6d6b7e042fc3b183424f7728c4360f42975c48a624c7fb785265b45"
+  },
   "audio/cues/CloseGuess.mp3": {
     "url": "/apps/ursketch/media/45ce5ea566101a31/audio/cues/CloseGuess.mp3",
     "mime": "audio/mpeg",

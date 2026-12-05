@@ -63,3 +63,7 @@ License: https://www.apache.org/licenses/LICENSE-2.0
 Upstream icons: https://github.com/google/material-design-icons
 The paths are converted from Compose path commands to SVG without changing
 geometry; button layout and styling are urSketch's own.
+
+ButtonClick.mp3 is extracted from the owner's supplied video.mp4, using the clean
+click at 9:10.015 (also heard at approximately 9:13.86). It is stored locally as
+an independent UI cue; no request to the source video/site is made at runtime.

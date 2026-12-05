@@ -1,0 +1,43 @@
+{
+  "version": "0.57.0",
+  "source": "owner-supplied video.mp4",
+  "buttonClick": {
+    "file": "desk/media/audio/cues/ButtonClick.mp3",
+    "bytes": 3908,
+    "sha256": "aab3817ff6d6b7e042fc3b183424f7728c4360f42975c48a624c7fb785265b45",
+    "sourceStartSeconds": 550.015,
+    "sourceDurationSeconds": 0.205,
+    "repeatReferenceSeconds": 553.86,
+    "loop": false,
+    "volumeCategories": [
+      "Master Volume",
+      "Game Events"
+    ]
+  },
+  "browserChecks": [
+    "Play now and Connect each click once before navigation",
+    "Tool buttons click; color swatches remain silent",
+    "Master/events volume and mute honored",
+    "11 volume-label positions aligned at 1366/700/390px",
+    "Vertical stroke artwork preserved and fits frame",
+    "Cancel outbound request UI",
+    "Offline friends collapse/expand",
+    "Admin Yes/No confirmation and end-game payload"
+  ],
+  "nativeChecks": {
+    "desk": "ursketch-check",
+    "appsCompiled": [
+      "ursketch",
+      "ursketch-social"
+    ],
+    "passed": [
+      "ursketch-reset-game-rules",
+      "ursketch-cancel-friend-rules"
+    ],
+    "simulatedStateOnly": true,
+    "emittedCardsExecuted": false
+  },
+  "liveGameReset": false,
+  "liveFriendshipsChanged": false,
+  "realAudioRegression": "PASS: decoded audio, finite fireworks PCM, background cues, bounded 4 Hz ticks and independent category gains"
+}

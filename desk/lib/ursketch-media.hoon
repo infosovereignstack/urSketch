@@ -3,6 +3,8 @@
 ++  lookup
   |=  url=@t
   ^-  (unit [mime=@t etag=@t file=path])
+  ?:  =(url '/apps/ursketch/media/aab3817ff6d6b7e0/audio/cues/ButtonClick.mp3')
+    `['audio/mpeg' '"aab3817ff6d6b7e042fc3b183424f7728c4360f42975c48a624c7fb785265b45"' /['media']/['audio']/['cues']/['ButtonClick']/['mp3']]
   ?:  =(url '/apps/ursketch/media/45ce5ea566101a31/audio/cues/CloseGuess.mp3')
     `['audio/mpeg' '"45ce5ea566101a31cb2017c56d3ec86cfeea2c98e2da1c4aedd28adc7f56ca41"' /['media']/['audio']/['cues']/['CloseGuess']/['mp3']]
   ?:  =(url '/apps/ursketch/media/6abac6841644b7d1/audio/cues/Fireworks.mp3')

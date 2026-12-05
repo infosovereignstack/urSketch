@@ -432,6 +432,9 @@
             ?:  ?&(?=(%waiting phase.r) !started.r)
               (undo:ursketch-room-extras r (extra-for rid r) src.bowl)
             (undo:ursketch-game r)
+          %end-game
+            ?>  (admin-allowed rid src.bowl r)
+            (say:ursketch-game (reset-game:ursketch-game r) '' 'Game ended by an admin. Free draw until the next game starts.' 'announcement')
           %reset-timer
             ?>  ?&(?=(%drawing phase.r) (admin-allowed rid src.bowl r))
             r(deadline (add now.bowl (mul (round-seconds:ursketch-game r) ~s1)), finish-clock %.n)
@@ -497,6 +500,10 @@
       =.  r
         ?:  ?&(?=(%drawing phase.r) !=(old-token token.r))  (announce rid r)
         r
+      =/  current-options=options:opts  (options-for rid)
+      =.  options
+        ?:  !=(act 'end-game')  options
+        (~(put by options) rid current-options(locked %.n))
       =.  extras
         ?:  !=(act 'undo')  extras
         (~(put by extras) rid (prune:ursketch-room-extras r (extra-for rid r)))

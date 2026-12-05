@@ -103,7 +103,7 @@ html=html.replace('/* URSKETCH_SOCIAL_CHAT */',(ROOT/'web/social-chat.js').read_
 html = html.replace('/* URSKETCH_SOCIAL */', (ROOT/'web/social.js').read_text()).replace('/* URSKETCH_LOUNGE */',(ROOT/'web/lounge.js').read_text()).replace('/* URSKETCH_RECOVERY */',(ROOT/'web/recovery.js').read_text())
 html = html.replace('/* URSKETCH_ADMIN */', (ROOT/'web/admin.js').read_text())
 html = html.replace('/* URSKETCH_FINALE */', (ROOT/'web/finale.js').read_text())
-html = html.replace('/* URSKETCH_AUDIO */', (ROOT/'web/audio.js').read_text())
+html = html.replace('/* URSKETCH_AUDIO */', (ROOT/'web/audio.js').read_text()+'\n'+(ROOT/'web/button-click.js').read_text())
 discovery_host=json.loads((ROOT/'web/discovery-config.json').read_text())['host']
 if not re.fullmatch(r'~[a-z-]+',discovery_host): raise ValueError('Invalid discovery coordinator')
 html=html.replace('/* URSKETCH_SOLO */',(ROOT/'web/solo.js').read_text())
@@ -119,7 +119,7 @@ intro = intro.replace('/* URSKETCH_GROUPS_DM */',(ROOT/'web/groups-dm.js').read_
 intro = intro.replace('/* URSKETCH_INTRO_CSS */', (ROOT/'web/intro.css').read_text()+'\n'+winter_css+'\n'+editor_css+'\n'+(ROOT/'web/settings-layout.css').read_text())
 intro=intro.replace('/* URSKETCH_THEME_EDITOR */',(ROOT/'web/theme-editor.js').read_text())
 intro = intro.replace('/* URSKETCH_STORE */',(ROOT/'web/ship-store.js').read_text())
-intro = intro.replace('/* URSKETCH_INTRO_JS */', (ROOT/'web/intro.js').read_text())
+intro = intro.replace('/* URSKETCH_INTRO_JS */', ((ROOT/'web/button-click.js').read_text()+'\n'+(ROOT/'web/intro.js').read_text()).replace('URSKETCH_BUTTON_CLICK_URL',assets['audio/cues/ButtonClick.mp3']['url']))
 intro = intro.replace('URSKETCH_INTRO_MOTION', (ROOT/'web/intro-motion.json').read_text().strip())
 for marker,name in [('VIDEO','video/intro.mp4'),('AUDIO','audio/music/theme_song.mp3'),('POSTER','images/intro-poster.jpg'),('MASK','images/intro-wordmark-mask.png'),('WORDMARK','images/ursketch-logo.png')]:
     intro = intro.replace('URSKETCH_INTRO_'+marker+'_URL', assets[name]['url'])

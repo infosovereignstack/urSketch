@@ -3,6 +3,7 @@
 (() => {
   const $=id=>document.getElementById(id),video=$('intro-video'),play=$('intro-play');
   const track=URSKETCH_INTRO_MOTION,settingsKey='ursketch.settings.v1',themeUrl='URSKETCH_INTRO_AUDIO_URL';
+  const buttonClick=createButtonClick({url:'URSKETCH_BUTTON_CLICK_URL',getPrefs:()=>preferences.values});
   const music=new Audio();music.preload='auto';music.loop=true;
   let prefs={},unlocked=false,pendingMusic=null,loading=null,videoUrl=null,poster=null,visualPaused=false,framePending=false,leaving=false,lastPosition=null;
   const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -106,7 +107,7 @@
   $('intro-instructions').onclick=()=>{resumeHelp=!visualPaused;void setVisualPaused(true);$('intro-help').showModal();};
   $('intro-help').addEventListener('close',()=>{if(resumeHelp)void setVisualPaused(!!prefs.reduceMotion||systemMotion.matches);});
   function leave(){leaving=true;video.pause();music.pause();}
-  play.addEventListener('click',event=>{event.preventDefault();leave();void UrSketchStore.flush().then(()=>location.assign(preferences.values.skipConnect?'/apps/ursketch/play':'/apps/ursketch/connect')).catch(()=>{status('Your ship could not save the settings. Please retry.');leaving=false;});});$('intro-fallback').addEventListener('click',leave);
+  play.addEventListener('click',event=>{event.preventDefault();const clicked=buttonClick.play();leave();void Promise.all([clicked,UrSketchStore.flush()]).then(()=>location.assign(preferences.values.skipConnect?'/apps/ursketch/play':'/apps/ursketch/connect')).catch(()=>{status('Your ship could not save the settings. Please retry.');leaving=false;});});$('intro-fallback').addEventListener('click',event=>{event.preventDefault();play.click();});
   document.addEventListener('visibilitychange',async()=>{if(document.hidden){video.pause();music.pause();}else{if(pendingMusic)await pendingMusic;refreshPrefs();if(!visualPaused)void setVisualPaused(false);}});
   window.addEventListener('storage',event=>{if(event.key===settingsKey)refreshPrefs();});
   window.addEventListener('pagehide',event=>{leave();if(!event.persisted&&videoUrl)URL.revokeObjectURL(videoUrl);});

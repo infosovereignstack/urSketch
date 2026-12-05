@@ -200,6 +200,7 @@
     =/  out=?  (~(has by outgoing.r) who)
     =/  in=?  (~(has in incoming.r) who)
     ?:  ?&(!in !(~(has by before) who))  acc
+    ?:  =(stage.p 'cancelled')  (~(put by acc) who p)
     ?:  ?&(in out)
       (~(put by acc) who p(stage 'friend', outgoing %.y, incoming in, error '', at ?:(=(stage.p 'friend') at.p now.bowl)))
     ?:  =(stage.p 'friend')
@@ -280,6 +281,18 @@
     [~[friends-card] state]
   ?:  ?|(=(action 'slate-heartbeat') =(action 'slate-release') =(action 'slate-failed'))
     [~ state]
+  ?:  =(action 'cancel')
+    ?>  =(src.bowl our.bowl)
+    =/  who=@p  (slav %p (text j 'ship'))
+    =/  p=contact  (contact-for who)
+    ?>  ?&(outgoing.p !=(stage.p 'friend'))
+    =.  next  +(next)
+    =.  peers  (~(put by peers) who p(stage 'cancelled', outgoing %.n, incoming %.n, error '', op next))
+    =/  cards=(list card)  ~[friends-card]
+    =.  cards
+      ?:  !pals-up  cards
+      (snoc cards [%pass /cancel/[(scot %p who)]/[(scot %ud next)] %agent [our.bowl %pals] %poke %pals-command !>([%part who ~])])
+    [(snoc cards (send who /cancelled (obj ~[['action' s+'friend-cancelled']]))) state]
   ?:  ?|(=(action 'request') =(action 'accept') =(action 'deny'))
     ?>  =(src.bowl our.bowl)
     =/  who=@p  (slav %p (text j 'ship'))
@@ -302,11 +315,15 @@
       install-at
     =^  cards  state  work
     [(snoc cards friends-card) state]
-  ?>  ?|(=(action 'friend-request') =(action 'friend-accepted') =(action 'friend-denied'))
+  ?>  ?|(=(action 'friend-request') =(action 'friend-accepted') =(action 'friend-denied') =(action 'friend-cancelled'))
   ?>  !=(src.bowl our.bowl)
   =/  who=@p  src.bowl
   ?>  ?|((~(has by peers) who) (lth ~(wyt by peers) 512))
   =/  p=contact  (contact-for who)
+  ?:  =(action 'friend-cancelled')
+    ?:  =(stage.p 'friend')  [~ state]
+    =.  peers  (~(put by peers) who p(stage ?:(outgoing.p 'pending' 'denied'), incoming %.n, error ''))
+    [~[friends-card] state]
   ?:  =(action 'friend-denied')
     ?.  outgoing.p  [~ state]
     =.  peers  (~(put by peers) who p(stage 'denied', incoming %.n, error 'Friendship declined.'))
@@ -339,6 +356,13 @@
 ++  agent
   |=  [=wire =sign:agent:gall]
   ^-  (quip card state-1)
+  ?:  ?=([%cancel @ @ ~] wire)
+    ?.  ?=(%poke-ack -.sign)  [~ state]
+    =/  who=@p  (slav %p i.t.wire)
+    =/  p=contact  (contact-for who)
+    ?.  =(op.p (slav %ud i.t.t.wire))  [~ state]
+    =.  peers  (~(put by peers) who ?~(p.sign p(stage 'denied') p(stage 'error', outgoing %.y, error 'Pals could not cancel the request. Please retry Cancel.')))
+    [~[friends-card] state]
   ?:  =(wire /lobby)
     ?.  ?=(%fact -.sign)  [~ state]
     =.  lobby  !<(json q.cage.sign)

@@ -137,6 +137,10 @@
   |=  r=room-v8
   ^-  room
   [title.r owner.r players.r phase.r turn.r token.r deadline.r answer.r choices.r lines.r chat.r hints.r revealed.r solves.r solvers.r outcome.r ?|(!=(%waiting phase.r) (gth turn.r 0) ?=(^ outcome.r) (lien chat.r |=(m=message =(kind.m 'round')))) (history-seed answer.r) defaults ~ (turn players.r |=(p=player who.p)) (lien players.r |=(p=player solved.p)) ?~(players.r owner.r who.i.players.r) 10]
+++  reset-game
+  |=  r=room
+  ^-  room
+  r(players (turn players.r |=(p=player p(score 0, solved %.n))), absent ~, order (turn players.r |=(p=player who.p)), phase %waiting, started %.n, turn 0, rounds 10, deadline ~2000.1.1, token +(token.r), lines ~, answer '', choices ~, hints 0, revealed ~, solves 0, solvers ~, outcome ~, finish-clock %.n)
 ++  new-game
   |=  [r=room now=@da]
   ^-  room
