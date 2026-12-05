@@ -1,0 +1,43 @@
+{
+  "version": "0.56.3",
+  "readOnlyVerification": true,
+  "at": "2026-12-05T02:23:17.211512+00:00",
+  "ships": [
+    {
+      "ship": "~dister-dozzod-sarhut",
+      "version": "0.56.3",
+      "exactClient": true,
+      "symbolOnlyControls": true,
+      "originalSettingsBlue": true,
+      "sharedTabFinish": true,
+      "pinstripeSocialWindows": true
+    },
+    {
+      "ship": "~habryl-ragdus-dozzod-sarhut",
+      "version": "0.56.3",
+      "exactClient": true,
+      "symbolOnlyControls": true,
+      "originalSettingsBlue": true,
+      "sharedTabFinish": true,
+      "pinstripeSocialWindows": true
+    },
+    {
+      "ship": "~picter-dozzod-sarhut",
+      "version": "0.56.3",
+      "exactClient": true,
+      "symbolOnlyControls": true,
+      "originalSettingsBlue": true,
+      "sharedTabFinish": true,
+      "pinstripeSocialWindows": true
+    },
+    {
+      "ship": "~darwer-dozzod-sarhut",
+      "version": "0.56.3",
+      "exactClient": true,
+      "symbolOnlyControls": true,
+      "originalSettingsBlue": true,
+      "sharedTabFinish": true,
+      "pinstripeSocialWindows": true
+    }
+  ]
+}
