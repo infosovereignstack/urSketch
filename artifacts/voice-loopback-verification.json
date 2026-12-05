@@ -5,6 +5,7 @@
   "iceServers": 0,
   "videoChecks": {
     "bidirectionalCamera": true,
+    "talonIconsAndSelectedBlue": true,
     "resizable": true,
     "draggable": true,
     "activeCallModal": true,

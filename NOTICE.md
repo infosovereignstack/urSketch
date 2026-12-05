@@ -50,3 +50,16 @@ published from `~paldev`: https://github.com/Fang-/suite. Pals is installed as a
 separate desk only when a player requests or accepts friendship; its code is
 not bundled into urSketch. Groups DM links follow Tlon's public `/dm/:channelId`
 route: https://github.com/tloncorp/tlon-apps. urSketch does not bundle Groups.
+
+## Call control icons
+
+The microphone, microphone-off, webcam, webcam-off, screen-share,
+stop-screen-share and end-call SVG paths are Google's Material Icons,
+Copyright Google LLC, licensed under Apache License 2.0. They match the
+Material icons used in Talon's generated `TalonIcons.kt`:
+https://github.com/nisfeb/talon.
+
+License: https://www.apache.org/licenses/LICENSE-2.0
+Upstream icons: https://github.com/google/material-design-icons
+The paths are converted from Compose path commands to SVG without changing
+geometry; button layout and styling are urSketch's own.

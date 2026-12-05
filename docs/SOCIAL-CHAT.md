@@ -91,3 +91,9 @@ resizing, browser stop, permission denial and all-track cleanup after hangup,
 including pending permission. Friends/unread/presence regression tests also pass.
 This does not validate real cross-network TURN connectivity or mobile browser
 screen-capture support; those depend on the browser and the ship's Trunk ICE setup.
+
+In 0.56.1, call controls use the same Google Material symbols as Talon, converted
+to inline SVG without an icon font or network requests (attribution in NOTICE.md).
+They retain text labels and accessible names. Settings, mode tabs, friend filters
+and active call controls share a blue selected finish; social-window frames use
+the server browser's two-layer pinstripe background in every game theme.
