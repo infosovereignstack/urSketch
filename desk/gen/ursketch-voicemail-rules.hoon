@@ -91,12 +91,27 @@
 =/  elapsed-state=state:v  !<(state:v on-save:+.elapsed)
 =/  released=thread:v  (~(got by threads.elapsed-state) 'vm-test')
 ?>  ?&(?=(~ claim.released) =(1 (lent entries.released)) !(~(has in used.released) ~nec))
-::  Notification spoofing is rejected even when the client agent is local.
+::  Turn availability emits native Groups DMs only to unused joined players.
+?>  =(2 (lent -.elapsed))
+?>  (levy -.elapsed |=(card=card:agent:gall ?=([%pass * %agent [@ %chat] %poke %chat-dm-action *] card)))
+=/  done=json  (need (de:json:html '{"action":"done","host":"~picter-dozzod-sarhut","room":"vm-test","request":"done","nonce":"ink"}'))
+=/  finished  (on-poke:+.painted %json !>(done))
+=/  notification=card:agent:gall  (snag 0 -.finished)
+?>  ?=([%pass * %agent [@ %chat] %poke %chat-dm-action *] notification)
+=/  message=dm-action:v  !<(dm-action:v +.+.+.+.+.+.notification)
+?>  ?&(=(recipient.message ~bud) =(author.memo.message host:v) =(author.id.message host:v))
+=/  text=@t  (snag 0 +:(snag 0 content.memo.message))
+?>  =(text 'A player has completed their turn in Alice\27s Voicemail thread An unexpected afternoon. The next turn is available to be claimed!')
+::  Legacy Friends notices cannot create messages and are discarded on upgrade.
 =/  client=agent:gall  ~(. agent bowl(our ~zod, src ~wes))
 =/  notice=json  (need (de:json:html '{"action":"notification","id":"notice","room":"vm-test","at":1,"read":false}'))
 ?>  ?=(~ (mole |.((on-poke:client %json !>(notice)))))
 =/  sender=agent:gall  ~(. client bowl(our ~zod, src host:v))
 =/  notified  (on-poke:sender %json !>(notice))
 =/  inbox-state=state:v  !<(state:v on-save:+.notified)
-?>  (~(has by inbox.inbox-state) 'notice')
-[%noun 'PASS: durable one-player start, title similarity, atomic claims, single completed participation, private transfer readiness before timers, 120/420/120 durations, and timeout release without submission; native agent compiled; private assets, finished-only albums, creator management, admin-only deletion and authenticated notifications']
+?>  ?=(~ inbox.inbox-state)
+=/  old=state:v  saved(inbox (~(put by inbox.saved) 'notice' notice))
+=/  upgraded  (on-load:initial !>(old))
+=/  upgrade-state=state:v  !<(state:v on-save:+.upgraded)
+?>  ?&(?=(~ inbox.upgrade-state) =(threads.upgrade-state threads.saved))
+[%noun 'PASS: private claims, transfers and timers; Groups DM recipient filtering, host authorship and requested completion text; timeout reopen notices; legacy inbox cleanup preserves threads; returned message cards never executed']

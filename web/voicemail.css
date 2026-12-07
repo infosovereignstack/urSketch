@@ -1,5 +1,5 @@
 /* The expanded browser keeps the existing urSketch masthead in place. */
-.voicemail-browser[hidden],.voicemail-notifications[hidden],#voicemail-create-options[hidden],.voicemail-admin[hidden]{display:none!important}
+.voicemail-browser[hidden],#voicemail-create-options[hidden],.voicemail-admin[hidden]{display:none!important}
 body.browsing.voicemail-browsing #lobby,body.browsing.voicemail-browsing #lobby:not(:has(>#room-recovery:not([hidden]))){grid-template-rows:186px minmax(0,1fr)!important;row-gap:6px!important}
 body.voicemail-browsing .browser-left{grid-column:1;grid-row:1;min-height:0;overflow:hidden;display:block!important}
 body.voicemail-browsing .browser-left>:not(.browser-masthead){display:none!important}
@@ -16,8 +16,7 @@ body.voicemail-browsing #global-chat-form,body.voicemail-browsing #room-list{dis
 .voicemail-card-title,.voicemail-card-host{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.voicemail-card-title{font-size:14px}.voicemail-card-host,.voicemail-card-round{font-size:12px}.voicemail-card-round{display:flex;align-items:center;justify-content:space-between;gap:8px}.voicemail-activity{display:flex;align-items:center;gap:2px}.voicemail-activity[hidden]{display:none}.voicemail-activity svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8}.voicemail-activity i{font-style:normal;animation:voicemail-dot 1.2s ease-in-out infinite}.voicemail-activity i:nth-of-type(2){animation-delay:.15s}.voicemail-activity i:nth-of-type(3){animation-delay:.3s}
 @keyframes voicemail-dot{50%{transform:translateY(-2px);opacity:.4}}
 .voicemail-join{align-self:end;min-width:100px}.voicemail-browser>button{display:block;margin:18px auto 0}
-.voicemail-admin-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #aaa}.voicemail-admin-row>span{flex:1;min-width:0;overflow-wrap:anywhere}.voicemail-notifications{flex:none;padding:8px 0}.voicemail-notifications h3{font-size:13px}.voicemail-notice{display:block;width:100%;text-align:left;white-space:normal;margin:6px 0;font-size:11px!important}.voicemail-notification-count{display:inline-block;margin-left:5px;border-radius:8px;background:#222;color:white;padding:0 5px;font-size:10px}
-@media(max-width:680px){body.browsing.voicemail-browsing #lobby,body.browsing.voicemail-browsing #lobby:not(:has(>#room-recovery:not([hidden]))){grid-template-rows:240px minmax(0,1fr)!important}.voicemail-browser{padding:10px}.voicemail-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}.voicemail-admin-row{flex-wrap:wrap}.voicemail-admin-row>span{flex-basis:100%}}
+.voicemail-admin-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #aaa}.voicemail-admin-row>span{flex:1;min-width:0;overflow-wrap:anywhere}@media(max-width:680px){body.browsing.voicemail-browsing #lobby,body.browsing.voicemail-browsing #lobby:not(:has(>#room-recovery:not([hidden]))){grid-template-rows:240px minmax(0,1fr)!important}.voicemail-browser{padding:10px}.voicemail-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}.voicemail-admin-row{flex-wrap:wrap}.voicemail-admin-row>span{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.voicemail-activity i{animation:none}}
 
 

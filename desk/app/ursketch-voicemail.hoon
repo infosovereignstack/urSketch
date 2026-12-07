@@ -7,11 +7,12 @@
   +*  this  .
       cor  ~(. +> bowl)
   ++  on-init
-    [(murn ~(tap by threads.s) |=([id=@t r=thread:v] ?~(claim.r ~ `(alarm:cor id r)))) this]
+    [(snoc (murn ~(tap by threads.s) |=([id=@t r=thread:v] ?~(claim.r ~ `(alarm:cor id r)))) inbox-card:cor) this]
   ++  on-save  !>(s)
   ++  on-load
     |=  old=vase
     =.  s  !<(state:v old)
+    =.  s  s(inbox ~)
     on-init
   ++  on-poke
     |=  [=mark =vase]
@@ -19,19 +20,13 @@
     =/  j=json  !<(json vase)
     ?>  ?=(%o -.j)
     =/  action=@t  (text:w j 'action')
+    ::  Retire the old Friends inbox; accept in-flight legacy packets harmlessly.
     ?:  =(action 'notification')
       ?>  =(src.bowl host:v)
-      =/  id=@t  (text:w j 'id')
-      ?>  (lte (met 3 id) 150)
-      ?:  (~(has by inbox.s) id)  [~ this]
-      =.  s  s(inbox (~(put by inbox.s) id j))
-      =.  s  s(inbox (malt (scag 100 (sort ~(tap by inbox.s) |=([a=[id=@t item=json] b=[id=@t item=json]] (gth (number:w item.a 'at') (number:w item.b 'at')))))))
-      [~[inbox-card:cor] this]
+      [~ this]
     ?:  =(action 'read-notifications')
       ?>  =(src.bowl our.bowl)
-      =/  rid=@t  (text:w j 'room')
-      =.  s  s(inbox (~(run by inbox.s) |=(item=json (mark-read:cor item rid))))
-      [~[inbox-card:cor] this]
+      [~ this]
     ?>  =((slav %p (text:w j 'host')) host:v)
     ?:  !=(our.bowl host:v)
       ?>  =(src.bowl our.bowl)
@@ -107,7 +102,7 @@
       [~ this]
     =/  next=thread:v  (release:v r)
     =.  s  s(threads (~(put by threads.s) rid next))
-    [(welp (publish:cor rid) (available:cor rid next)) this]
+    [(welp (publish:cor rid) (available:cor rid next %.n)) this]
   ++  on-peek  |=(path ~)
   ++  on-fail  |=([term tang] [~ this])
 --
@@ -118,13 +113,7 @@
   [%give %fact ~[/events] %json !>((obj:w ~[['kind' s+'voicemail-ack'] ['request' s+request] ['ok' b+ok]]))]
 ++  inbox-card
   ^-  card:agent:gall
-  [%give %fact ~[/inbox] %json !>((obj:w ~[['kind' s+'voicemail-inbox'] ['entries' a+(turn ~(tap by inbox.s) |=([id=@t item=json] item))]]))]
-++  mark-read
-  |=  [item=json rid=@t]
-  ^-  json
-  ?.  ?=(%o -.item)  item
-  ?:  !=(rid (text:w item 'room'))  item
-  [%o (~(put by p.item) 'read' b+%.y)]
+  [%give %fact ~[/inbox] %json !>((obj:w ~[['kind' s+'voicemail-inbox'] ['entries' a+~]]))]
 ++  identity
   |=  j=json
   ^-  person:v
@@ -213,16 +202,13 @@
   ?.  =(i.t.p rid)  ~
   `(view-card p rid (slav %p i.t.t.p))
 ++  available
-  |=  [rid=@t r=thread:v]
+  |=  [rid=@t r=thread:v completed=?]
   ^-  (list card:agent:gall)
   ?:  ?|(ended.r ?=(^ claim.r))  ~
   %+  murn  ~(tap by people.r)
   |=  [who=@p p=person:v]
   ?.  (eligible:v r who)  ~
-  =/  owner=person:v  (~(got by people.r) owner.r)
-  =/  message=@t  (rap 3 ~['The next turn is open in ' name.owner '\27s Voicemail thread ' title.r '. It is available to be claimed!'])
-  =/  id=@t  (cat 3 rid (cat 3 '-' (scot %ud token.r)))
-  `[%pass /notice/[id] %agent [who %ursketch-voicemail] %poke %json !>((obj:w ~[['action' s+'notification'] ['id' s+id] ['room' s+rid] ['title' s+title.r] ['message' s+message] ['at' (numb:w (clock-ms:t now.bowl))] ['read' b+%.n]]))]
+  `[%pass /notice/[rid]/[(scot %ud token.r)]/[(scot %p who)] %agent [our.bowl %chat] %poke %chat-dm-action !>((turn-notification:v r our.bowl who now.bowl completed))]
 ++  poke
   |=  j=json
   ^-  (quip card:agent:gall state:v)
@@ -265,10 +251,11 @@
     ?>  ?|(=(owner.r src.bowl) (admin:v src.bowl))
     =/  who=@p  (slav %p (text:w j 'player'))
     ?>  ?&(!=(who owner.r) !(admin:v who))
+    =/  releases=?  ?~(claim.r %.n =(who who.u.claim.r))
     =.  r  r(people (~(del by people.r) who), removed (~(put in removed.r) who))
     =.  r  ?:(?~(claim.r %.n =(who who.u.claim.r)) (release:v r) r)
     =.  s  s(threads (~(put by threads.s) rid r))
-    [(welp (publish rid) (available rid r)) s]
+    [(welp (publish rid) ?:(releases (available rid r %.n) ~)) s]
   =/  nonce=@t  (text:w j 'nonce')
   ?:  =(action 'claim')
     =.  r  ?:(?~(claim.r %.n (lte (expiry:v u.claim.r) now.bowl)) (release:v r) r)
@@ -286,13 +273,13 @@
   ?:  =(action 'release')
     =.  r  (release:v r)
     =.  s  s(threads (~(put by threads.s) rid r))
-    [(welp (publish rid) (available rid r)) s]
+    [(welp (publish rid) (available rid r %.n)) s]
   =/  c=reservation:v  (need claim.r)
   ?>  ?&(!=(deadline.c ~2000.1.1) (gth deadline.c now.bowl))
   ?:  =(action 'done')
     =.  r  (finish:v r src.bowl nonce now.bowl)
     =.  s  s(threads (~(put by threads.s) rid r))
-    [(welp (publish rid) (available rid r)) s]
+    [(welp (publish rid) (available rid r %.y)) s]
   =/  d=draft:t  draft.c
   =/  before=@ud  (lent lines.d)
   ?:  =(action 'text')

@@ -1,10 +1,19 @@
 ::  Durable, single-chain asynchronous telephone. No room leases or empty resets.
-/+  *ursketch-types, t=ursketch-telurphone, w=ursketch-wire, g=ursketch-game
+/+  *ursketch-types, t=ursketch-telurphone, w=ursketch-wire, g=ursketch-game, fb=ursketch-feedback
 |%
 +$  person  [name=@t avatar=avatar]
 +$  reservation  [who=@p nonce=@t deadline=@da until=@da loaded=@ud need=@ud hash=@ud draft=draft:t ids=(set @t)]
 +$  thread  [title=@t owner=@p people=(map @p person) used=(set @p) removed=(set @p) hops=@ud writing=@ud drawing=@ud guessing=@ud entries=(list entry:t) token=@ud claim=(unit reservation) ended=? created=@da]
 +$  state  [%0 threads=(map @t thread) inbox=(map @t json)]
+::  Groups' native DM action, also used by the room-feedback integration.
++$  dm-action  dm-action:fb
+++  turn-notification
+  |=  [r=thread sender=@p recipient=@p at=@da completed=?]
+  ^-  dm-action
+  =/  creator=person  (~(got by people.r) owner.r)
+  =/  text=@t
+    (rap 3 ~[?:(completed 'A player has completed their turn in ' 'A turn has reopened in ') name.creator '\27s Voicemail thread ' title.r '. The next turn is available to be claimed!'])
+  [recipient [sender at] %add [~[[%inline ~[text]]] sender at] ~ ~]
 ++  host  ~picter-dozzod-sarhut
 ++  admin  |=(who=@p ?|(=(who ~sarhut) =(who ~tansyr-tilbus)))
 ++  joined  |=([r=thread who=@p] (~(has by people.r) who))

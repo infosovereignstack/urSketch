@@ -20,7 +20,7 @@ async function openGroupsLounge(join){
   if(tab.closed)throw new Error('The Groups tab was closed. Open the Lounge again.');
   tab.location.replace(URSKETCH_LOUNGE_ROUTE);return tab;
 }
-function createSocial({self,externalNotifications=()=>0,perform,subscribe,unsubscribe,profile,inspect,notify,join,getPrefs=()=>({}),watchDms=null,onFriendsChange=()=>{},chat=null,voice=null,inviteRoom=null,studio=()=>null,currentRoom=()=>null,joinLounge=async()=>{throw new Error('Lounge joining is unavailable.');}}){
+function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify,join,getPrefs=()=>({}),watchDms=null,onFriendsChange=()=>{},chat=null,voice=null,inviteRoom=null,studio=()=>null,currentRoom=()=>null,joinLounge=async()=>{throw new Error('Lounge joining is unavailable.');}}){
   const $=id=>document.getElementById(id);
   let data={peers:[]},sub=null,opening=null,inspected=null,signature='',presenceAt=0,presenceKey='';
   const alertKey='ursketch.social-alerts.v1';
@@ -125,7 +125,7 @@ function createSocial({self,externalNotifications=()=>0,perform,subscribe,unsubs
     for(const link of document.querySelectorAll('.pals-open'))link.parentElement.hidden=data.palsReady!==true;
     for(const note of document.querySelectorAll('.pals-install-note'))note.hidden=data.palsReady===true;
     const unseen=visibleAlerts().filter(a=>a.unread);
-    for(const dot of document.querySelectorAll('.friend-dot'))dot.hidden=!pending.length&&!unseen.length&&!externalNotifications();
+    for(const dot of document.querySelectorAll('.friend-dot'))dot.hidden=!pending.length&&!unseen.length;
     for(const id of ['friends-open','browser-friends'])$(id).setAttribute('aria-label',pending.length||unseen.length?`Friends — ${pending.length} friend requests, ${unseen.length} new notifications`:'Friends');
     if(!$('friends-dialog').open)return;
     const noticeList=$('friend-alerts');if(noticeList){const notices=visibleAlerts().filter(a=>a.kind==='start');$('friend-alerts-section').hidden=!notices.length;noticeList.replaceChildren();for(const a of notices.slice().reverse()){const row=node('div','friend-alert'),p=peer(a.ship);row.append(node('span','',`${p.name||a.name} opened urSketch.`));noticeList.append(row);}}
