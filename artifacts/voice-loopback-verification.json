@@ -4,6 +4,7 @@
   "liveShipsContacted": false,
   "iceServers": 0,
   "videoChecks": {
+    "integratedDmAndMute": true,
     "bidirectionalCamera": true,
     "talonIconsAndSelectedBlue": true,
     "resizable": true,
@@ -14,6 +15,7 @@
     "browserStopSharing": true,
     "permissionDeniedKeepsCall": true,
     "stopSharing": true,
+    "screenButtonToggle": true,
     "hangupStopsAllMedia": true
   },
   "signals": [
@@ -41,16 +43,16 @@
   "peers": [
     {
       "connection": "connected",
-      "inboundPackets": 1,
-      "inboundBytes": 32,
-      "outboundPackets": 1,
+      "inboundPackets": 11,
+      "inboundBytes": 381,
+      "outboundPackets": 11,
       "playing": true
     },
     {
       "connection": "connected",
-      "inboundPackets": 1,
-      "inboundBytes": 32,
-      "outboundPackets": 1,
+      "inboundPackets": 11,
+      "inboundBytes": 381,
+      "outboundPackets": 11,
       "playing": true
     }
   ],

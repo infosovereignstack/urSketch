@@ -155,11 +155,15 @@ def split_page(page, stem):
         key=stem+'.'+extension
         name=stem+'-'+hashlib.sha256(content.encode()).hexdigest()[:16]+'.'+extension
         prior=history.get(key,[])
-        history[key]=[name]+[old for old in prior if old!=name][:1]
+        if isinstance(prior,list):
+            previous=next((old for old in prior if old!=name),None)
+        else:
+            previous=prior.get('previous') if prior['version']==VERSION else prior['current']
+        history[key]={'version':VERSION,'current':name,'previous':previous}
         atomic_text(web/name,content)
         names[key]=name
         for old in web.glob(stem+'-*.'+extension):
-            if old.name not in history[key]: old.unlink()
+            if old.name not in (name,previous): old.unlink()
     atomic_text(history_path,json.dumps(history,indent=2)+'\n')
     def assemble(urls):
         styled = page[:open_style]+'<link rel="stylesheet" href="'+urls[names[stem+'.css']]+'">'+page[close_style+len('</style>'):open_script]
