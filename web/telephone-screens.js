@@ -23,3 +23,16 @@ function createTelephoneSettingsFields({voicemail=false}={}){
  const fields=voicemail?[['hops','Maximum players/hops',1,250,10],['writing','Write initial prompt (seconds)',10,600,120],['drawing','Draw (seconds)',10,600,420],['guessing','Guess (seconds)',10,600,120]]:[['capacity','Maximum players',2,25,14],['writing','Write a sentence (seconds)',10,600,60],['drawing','Draw (seconds)',10,600,150],['describing','Describe (seconds)',10,600,60]];
  for(const[name,text,min,max,value]of fields){const label=document.createElement('label'),input=document.createElement('input');label.textContent=text+' ';input.type='number';input.name=name;input.min=min;input.max=max;input.step='1';input.value=value;input.required=true;label.append(input);holder.append(label);}return holder;
 }
+/* One creation form for both telephone-family modes; mode changes only copy and rules. */
+function createTelephoneCreation({voicemailHost}){
+ const form=document.getElementById('create-form'),title=form.elements.title||document.getElementById('title');
+ const note=title.nextElementSibling,options=document.createElement('fieldset'),legend=document.createElement('legend'),fields=document.createElement('div'),disclaimer=document.createElement('p');
+ options.id='telephone-create-options';options.className='telephone-creation';legend.textContent='Game settings';fields.className='telephone-creation-fields';options.append(legend,fields);disclaimer.className='telephone-name-note';disclaimer.innerHTML='<em>The initial prompt and name of the room should not be the same.</em>';title.after(disclaimer,options);
+ let mode='',drafts=new Map();
+ function values(){const result={};for(const input of fields.querySelectorAll('input')){const value=Number(input.value);if(!Number.isInteger(value)||value<Number(input.min)||value>Number(input.max))throw Error('Choose valid whole-number game settings.');result[input.name]=value;}return result;}
+ function configure(next){if(next!==mode){if(mode==='voicemail'||mode==='telurphone'){const draft={};for(const input of fields.querySelectorAll('input'))draft[input.name]=input.value;drafts.set(mode,draft);}mode=next;fields.replaceChildren(createTelephoneSettingsFields({voicemail:mode==='voicemail'}));const draft=drafts.get(mode);if(draft)for(const input of fields.querySelectorAll('input'))input.value=draft[input.name];}
+  const voicemail=mode==='voicemail',telephone=mode==='telurphone';options.hidden=!voicemail&&!telephone;disclaimer.hidden=!voicemail;for(const input of fields.querySelectorAll('input'))input.disabled=options.hidden;
+  title.maxLength=voicemail?96:48;form.querySelector('h2').textContent=voicemail?'Create a Voicemail thread':telephone?'Create a telurphone room':'Create a room';form.querySelector('label[for=title]').textContent=voicemail?'Thread name:':'Room name:';note.textContent=voicemail?'Voicemail threads are stored on '+voicemailHost+'.':'Hosted on your ship. Friends can search your ship name to join from theirs.';
+ }
+ configure('ursketch');return{configure,values};
+}
