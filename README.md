@@ -29,6 +29,13 @@ Public Free Draw discovery also runs on `~dister-dozzod-sarhut`; the Lounge and
 Gallery remain on `~sarhut`. Public game servers are listed automatically;
 English US 1 runs on `~habryl-ragdus-dozzod-sarhut`.
 
+Voicemail is the asynchronous telephone mode. Its threads and private turn data
+live on `~picter-dozzod-sarhut`; open its tab and choose **Open Voicemail Browser**.
+Each player claims and completes one contribution, with the timer starting after
+the previous contribution loads. Timed-out claims reopen without submission.
+Unfinished threads use sealed covers; albums become visible only when complete.
+See [the 0.58.0 release notes](docs/releases/0.58.0.md) for limits and validation.
+
 
 ## Install from source
 
