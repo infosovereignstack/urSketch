@@ -50,25 +50,43 @@
   ?>  =(who (~(gut by authors) key who))
   $(rest t.rest, authors (~(put by authors) key who))
 
+::  Keys of consecutive commands repeat, so only key changes need a lookup.
 ++  prune
   |=  [r=room e=extra]
   ^-  extra
-  =/  live=(set @t)  (silt (turn lines.r |=(l=line (action-key:ursketch-game id.l))))
-  e(authors (~(gas by *(map @t @p)) (skim ~(tap by authors.e) |=([key=@t who=@p] (~(has in live) key)))))
+  =/  live=(set @t)  ~
+  =/  lines=(list line)  lines.r
+  =/  last=(unit @t)  ~
+  |-  ^-  extra
+  ?~  lines
+    e(authors (~(gas by *(map @t @p)) (skim ~(tap by authors.e) |=([key=@t who=@p] (~(has in live) key)))))
+  ?:  ?&(?=(^ last) (has-key:ursketch-game id.i.lines u.last))  $(lines t.lines)
+  =/  key=@t  (action-key:ursketch-game id.i.lines)
+  $(lines t.lines, last `key, live (~(put in live) key))
+::  Newest-first lines: the first line whose action this player owns.
+++  own-key
+  |=  [r=room e=extra who=@p]
+  ^-  (unit @t)
+  =/  lines=(list line)  lines.r
+  =/  last=(unit @t)  ~
+  |-  ^-  (unit @t)
+  ?~  lines  ~
+  ?:  ?&(?=(^ last) (has-key:ursketch-game id.i.lines u.last))  $(lines t.lines)
+  =/  key=@t  (action-key:ursketch-game id.i.lines)
+  ?:  =(`who (~(get by authors.e) key))  `key
+  $(lines t.lines, last `key)
 ++  undo
   |=  [r=room e=extra who=@p]
   ^-  room
-  =/  own=(list line)
-    (skim lines.r |=(l=line =(`who (~(get by authors.e) (action-key:ursketch-game id.l)))))
-  ?~  own  r
-  =/  key=@t  (action-key:ursketch-game id.i.own)
-  r(lines (skip lines.r |=(l=line =((action-key:ursketch-game id.l) key))))
+  =/  key=(unit @t)  (own-key r e who)
+  ?~  key  r
+  r(lines (skip lines.r |=(l=line (has-key:ursketch-game id.l u.key))))
 ++  undo-action
   |=  [r=room e=extra who=@p key=@t]
   ^-  room
   ?>  ?&((gth (met 3 key) 0) (lte (met 3 key) 128))
-  =/  matching=(list line)  (skim lines.r |=(l=line =((action-key:ursketch-game id.l) key)))
-  ?~  matching  r
+  ?.  =(key (action-key:ursketch-game key))  r
+  ?.  (lien lines.r |=(l=line (has-key:ursketch-game id.l key)))  r
   ?>  =(`who (~(get by authors.e) key))
-  r(lines (skip lines.r |=(l=line =((action-key:ursketch-game id.l) key))))
+  r(lines (skip lines.r |=(l=line (has-key:ursketch-game id.l key))))
 --

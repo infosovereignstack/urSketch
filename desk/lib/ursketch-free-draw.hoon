@@ -6,12 +6,16 @@
   ^-  (list @p)
   =/  authors=(set @p)  ~
   =/  lines=(list line)  lines.r
+  ::  Consecutive commands of one action share a key: look up each key once.
+  =/  last=(unit @t)  ~
   |-  ^-  (list @p)
   ?~  lines  ~(tap in authors)
   ::  Clear hides every earlier mark. A clear-only canvas has no artists.
   ?:  =(kind.i.lines 'clear')  ~(tap in authors)
-  =/  who=(unit @p)  (~(get by authors.e) (action-key:ursketch-game id.i.lines))
-  $(lines t.lines, authors ?~(who authors (~(put in authors) u.who)))
+  ?:  ?&(?=(^ last) (has-key:ursketch-game id.i.lines u.last))  $(lines t.lines)
+  =/  key=@t  (action-key:ursketch-game id.i.lines)
+  =/  who=(unit @p)  (~(get by authors.e) key)
+  $(lines t.lines, last `key, authors ?~(who authors (~(put in authors) u.who)))
 ++  ended
   |=  [before=room after=(unit room)]
   ^-  ?

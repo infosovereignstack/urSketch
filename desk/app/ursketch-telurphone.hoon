@@ -579,8 +579,8 @@
         =/  key=@t  (action-key:g id:(snag (dec (lent lines.d)) lines.d))
         =/  requested=@t  (optional-text:w j 'undoAction' key)
         ?>  =(requested key)
-        =/  removed=(list line)  (skim lines.d |=(l=line =((action-key:g id.l) key)))
-        d(lines (skip lines.d |=(l=line =((action-key:g id.l) key))), redo [removed redo.d])
+        =/  removed=(list line)  (skim lines.d |=(l=line (has-key:g id.l key)))
+        d(lines (skip lines.d |=(l=line (has-key:g id.l key))), redo [removed redo.d])
       ?>  =(action 'redo')
       =/  rest=(list (list line))  redo.d
       ?~  rest  d

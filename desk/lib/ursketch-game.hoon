@@ -55,22 +55,32 @@
   =/  people=(list player)  (snoc players.r restored)
   =/  order=(list @p)  ?:((lien order.r |=(ship=@p =(ship who))) order.r (snoc order.r who))
   r(players (murn order |=(ship=@p (seat people ship))), order order, absent (~(del by absent.r) who), rounds ?:(?=(%finished phase.r) rounds.r (max rounds.r (lent people))))
+::  The action key is the ID before its first colon (or the whole ID).
+::  Byte operations avoid building tapes for every scanned command.
 ++  action-key
   |=  id=@t
   ^-  @t
-  =/  rest=tape  (trip id)
-  =/  prefix=tape  ~
+  =/  size=@ud  (met 3 id)
+  =/  i=@ud  0
   |-  ^-  @t
-  ?~  rest  (crip (flop prefix))
-  ?:  =(i.rest ':')  (crip (flop prefix))
-  $(rest t.rest, prefix [i.rest prefix])
+  ?:  =(i size)  id
+  ?:  =(':' (cut 3 [i 1] id))  (end [3 i] id)
+  $(i +(i))
+::  Constant-time equivalent of =((action-key id) key) for colon-free keys.
+++  has-key
+  |=  [id=@t key=@t]
+  ^-  ?
+  =/  size=@ud  (met 3 key)
+  ?&  =(key (end [3 size] id))
+      ?|(=(size (met 3 id)) =(':' (cut 3 [size 1] id)))
+  ==
 ++  undo
   |=  r=room
   ^-  room
   ?~  lines.r  r
   =/  r=room  r
   =/  key=@t  (action-key id:(head lines.r))
-  r(lines (skip lines.r |=(l=line =((action-key id.l) key))))
+  r(lines (skip lines.r |=(l=line (has-key id.l key))))
 ++  history-seed
   |=  answer=@t
   ^-  (list @t)
@@ -253,20 +263,46 @@
   |=  word=@t
   ^-  @t
   =.  word  (crip (cass (trip word)))
-  =/  irregular=(map @t @t)
-    (malt ~[['mouse' 'mice'] ['person' 'people'] ['man' 'men'] ['woman' 'women'] ['child' 'children'] ['tooth' 'teeth'] ['foot' 'feet'] ['goose' 'geese'] ['ox' 'oxen'] ['knife' 'knives'] ['life' 'lives'] ['wife' 'wives'] ['leaf' 'leaves'] ['wolf' 'wolves'] ['shelf' 'shelves'] ['half' 'halves'] ['calf' 'calves'] ['loaf' 'loaves'] ['thief' 'thieves'] ['scarf' 'scarves'] ['elf' 'elves'] ['potato' 'potatoes'] ['tomato' 'tomatoes'] ['hero' 'heroes'] ['echo' 'echoes']])
-  =/  found=(unit @t)  (~(get by irregular) word)
+  ::  Constant tables are branches, not maps or sets rebuilt per guess.
+  =/  found=(unit @t)
+    ?+  word  ~
+      %mouse   `'mice'
+      %person  `'people'
+      %man     `'men'
+      %woman   `'women'
+      %child   `'children'
+      %tooth   `'teeth'
+      %foot    `'feet'
+      %goose   `'geese'
+      %ox      `'oxen'
+      %knife   `'knives'
+      %life    `'lives'
+      %wife    `'wives'
+      %leaf    `'leaves'
+      %wolf    `'wolves'
+      %shelf   `'shelves'
+      %half    `'halves'
+      %calf    `'calves'
+      %loaf    `'loaves'
+      %thief   `'thieves'
+      %scarf   `'scarves'
+      %elf     `'elves'
+      %potato  `'potatoes'
+      %tomato  `'tomatoes'
+      %hero    `'heroes'
+      %echo    `'echoes'
+    ==
   ?^  found  u.found
   ?:  (lth (met 3 word) 3)  ''
-  ?:  (~(has in (silt ~['news' 'series' 'species' 'sheep' 'deer' 'fish' 'rice' 'chess'])) word)  ''
+  ?:  ?=(?(%news %series %species %sheep %deer %fish %rice %chess) word)  ''
   ?:  (ends word 'y')
     =/  previous=@t  (cut 3 [(sub (met 3 word) 2) 1] word)
-    ?:  (~(has in (silt ~['a' 'e' 'i' 'o' 'u'])) previous)  (cat 3 word 's')
+    ?:  ?=(?(%a %e %i %o %u) previous)  (cat 3 word 's')
     (cat 3 (without-end word 1) 'ies')
   ?:  ?|((ends word 'ch') (ends word 'sh') (ends word 'ss') (ends word 'x') (ends word 'z'))
     (cat 3 word 'es')
   ?:  (ends word 's')
-    ?:  (~(has in (silt ~['bus' 'gas' 'lens' 'atlas' 'canvas' 'alias' 'virus' 'walrus' 'cactus' 'octopus' 'status'])) word)  (cat 3 word 'es')
+    ?:  ?=(?(%bus %gas %lens %atlas %canvas %alias %virus %walrus %cactus %octopus %status) word)  (cat 3 word 'es')
     ''
   (cat 3 word 's')
 ++  same-answer
@@ -277,7 +313,7 @@
   ?:  =(a b)  %.y
   ?:  ?&(!=('' a) =(a (normalize (plural b))))  %.y
   ?.  ?&(!=(b '') =(b (normalize (plural a))))  %.n
-  ?:  (~(has in (silt ~['NEWS' 'SERIES' 'SPECIES' 'SHEEP' 'DEER' 'FISH' 'RICE' 'CHESS'])) b)  %.n
+  ?:  ?=(?(%'NEWS' %'SERIES' %'SPECIES' %'SHEEP' %'DEER' %'FISH' %'RICE' %'CHESS') b)  %.n
   ?:  (lien words |=(w=@t =((normalize w) a)))  %.y
   ::  Unknown custom nouns may use regular plurals too. Ambiguous -e stems
   ::  need a known word, so "buse"/"boxe"/"partie" do not earn points.
@@ -323,9 +359,14 @@
 ++  close-guess
   |=  [guess=@t answer=@t]
   ^-  ?
+  ?:  (correct-guess guess answer)  %.n
+  (near-guess guess answer)
+::  +near-guess: +close-guess for a guess already known to be incorrect.
+++  near-guess
+  |=  [guess=@t answer=@t]
+  ^-  ?
   =/  a=tape  (trip (normalize guess))
   =/  b=tape  (trip (normalize answer))
-  ?:  (correct-guess guess answer)  %.n
   =/  n=@ud  (lent a)
   =/  m=@ud  (lent b)
   ?.  ?&((gte m 3) (gte n 2))  %.n

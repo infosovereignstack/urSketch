@@ -6,8 +6,10 @@
 +$  state-3  [%3 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json) transfers=(map @t json) snapshots=(map @t json) shares=(map @t [request=@ta at=@da])]
 +$  state-4  [%4 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json) transfers=(map @t json) snapshots=(map @t json) packed=(map @t @) trusted=(set [@p @t]) views=(map @t json) games=(map @t [round=@ud game=@t last=@t]) shares=(map @t [request=@ta at=@da])]
 +$  state-2  [%2 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json) transfers=(map @t json) snapshots=(map @t json) shares=(map @t [request=@ta at=@da])]
+::  .metas: each packed drawing's metadata, so listings never cue drawings.
++$  state-5  [%5 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json) transfers=(map @t json) snapshots=(map @t json) packed=(map @t @) trusted=(set [@p @t]) views=(map @t json) games=(map @t [round=@ud game=@t last=@t]) shares=(map @t [request=@ta at=@da]) metas=(map @t json)]
 --
-=|  state-4
+=|  state-5
 =*  state  -
 ^-  agent:gall
 =<
@@ -27,12 +29,14 @@
   ++  on-save  !>(state)
   ++  on-load
     |=  old=vase
-    =/  latest=(unit state-4)  (mole |.(!<(state-4 old)))
+    =/  latest=(unit state-5)  (mole |.(!<(state-5 old)))
     ?^  latest
       =.  state  u.latest
       on-init
-    =/  newest=(unit state-3)  (mole |.(!<(state-3 old)))
-    =.  state
+    =/  v4=state-4
+      =/  current=(unit state-4)  (mole |.(!<(state-4 old)))
+      ?^  current  u.current
+      =/  newest=(unit state-3)  (mole |.(!<(state-3 old)))
       ?^  newest
         =/  v=state-3  u.newest
         [%4 archives.v mine.v images.v proxies.v pending.v transfers.v snapshots.v ~ ~ ~ ~ shares.v]
@@ -40,12 +44,16 @@
       ?^  previous-2
         =/  v=state-2  u.previous-2
         [%4 archives.v mine.v images.v proxies.v pending.v transfers.v snapshots.v ~ ~ ~ ~ shares.v]
-      =/  current=(unit state-1)  (mole |.(!<(state-1 old)))
-      ?^  current
-        =/  v=state-1  u.current
+      =/  previous-1=(unit state-1)  (mole |.(!<(state-1 old)))
+      ?^  previous-1
+        =/  v=state-1  u.previous-1
         [%4 archives.v mine.v images.v proxies.v pending.v ~ ~ ~ ~ ~ ~ shares.v]
       =/  previous=state-0  !<(state-0 old)
       [%4 archives.previous mine.previous images.previous proxies.previous pending.previous ~ ~ ~ ~ ~ ~ ~]
+    ::  Index metadata once; later listings read it without cueing drawings.
+    =/  metas=(map @t json)
+      (~(run by packed.v4) |=(value=@ meta:;;([meta=json commands=@] (cue value))))
+    =.  state  [%5 archives.v4 mine.v4 images.v4 proxies.v4 pending.v4 transfers.v4 snapshots.v4 packed.v4 trusted.v4 views.v4 games.v4 shares.v4 metas]
     on-init
   ++  on-poke
     |=  [=mark =vase]
@@ -127,10 +135,10 @@
   [%o (~(put by p.meta) 'lines' a+(turn lines pack:aw))]
 ++  all-entries
   ^-  (map @t json)
-  (~(uni by (~(run by packed) |=(value=@ meta:;;([meta=json commands=@] (cue value))))) archives)
+  (~(uni by metas) archives)
 ++  store
   |=  entry=json
-  ^-  (quip card state-4)
+  ^-  (quip card state-5)
   ?>  ?&((is-artist entry our.bowl) (lte (met 3 (en:json:html entry)) 8.000.000))
   ?>  ?=(%o -.entry)
   =/  id=@t  (text entry 'id')
@@ -142,13 +150,14 @@
     [%o (~(uni by p.u.view) p.entry)]
   =/  record=[meta=json commands=@]  (seal entry)
   =.  packed  (~(put by packed) id (jam record))
+  =.  metas  (~(put by metas) id meta.record)
   =.  archives  (~(del by archives) id)
   =.  mine  (~(put by mine) (cat 3 (scot %p our.bowl) (cat 3 '/' id)) (summary meta.record))
-  [publish state]
+  [(publish id) state]
 ++  localize
-  ^-  (quip card state-4)
+  ^-  (quip card state-5)
   =/  old=(list [@t json])  ~(tap by archives)
-  |-  ^-  (quip card state-4)
+  |-  ^-  (quip card state-5)
   ?~  old  [~ state]
   =/  entry=json  +.i.old
   ?>  ?=(%o -.entry)
@@ -243,10 +252,12 @@
   |=  p=path
   ^-  card
   [%give %fact ~[p] %json !>((read p))]
+::  After storing .id: refresh the lists, and only .id's own entry views.
 ++  publish
+  |=  id=@t
   ^-  (list card)
   =/  paths=(set path)  (silt (turn ~(tap by sup.bowl) |=([d=duct who=ship p=path] p)))
-  (turn (skim ~(tap in paths) |=(p=path ?|(?=([%room @ @ ~] p) ?=([%mine @ ~] p) ?=([%entry @ @ ~] p) ?=([%thumbnail @ @ ~] p) =(p /mine)))) fact)
+  (turn (skim ~(tap in paths) |=(p=path ?|(?=([%room @ @ ~] p) ?=([%mine @ ~] p) =(p /mine) ?&(?=([?(%entry %thumbnail) @ @ ~] p) =(id i.t.p))))) fact)
 ++  shared-key
   |=  [who=@p id=@t]
   ^-  @t
@@ -280,7 +291,7 @@
   ?=(^ rights)
 ++  accept-image
   |=  [id=@t data=octs]
-  ^-  state-4
+  ^-  state-5
   ?>  ?&((valid-image id data) =(our.bowl host:gh) (may-share src.bowl))
   =/  key=@t  (shared-key src.bowl id)
   =/  previous=(unit octs)  (~(get by images) key)
@@ -290,12 +301,12 @@
   state(images (~(put by images) key data))
 ++  respond-json
   |=  [id=@ta code=@ud value=json]
-  ^-  (quip card state-4)
+  ^-  (quip card state-5)
   =/  body=@t  (en:json:html value)
   (respond id code 'application/json; charset=utf-8' [(met 3 body) body] %.n)
 ++  poke
   |=  [=mark =vase]
-  ^-  (quip card state-4)
+  ^-  (quip card state-5)
   ?:  =(mark %noun)
     ?:  ?=([%drawing *] +.vase)
       ::  Compatibility only: accept an already-sent legacy delivery once.
@@ -401,7 +412,7 @@
 
 ++  respond
   |=  [id=@ta code=@ud mime=@t body=octs public=?]
-  ^-  (quip card state-4)
+  ^-  (quip card state-5)
   =/  headers=(list [@t @t])
     ~[['Content-Type' mime] ['Cache-Control' ?:(public 'public, max-age=31536000, immutable' 'no-store')] ['X-Content-Type-Options' 'nosniff'] ['Access-Control-Allow-Origin' '*']]
   :_  state

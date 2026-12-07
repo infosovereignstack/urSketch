@@ -130,7 +130,7 @@ const api=new Eyre();
 const recoveryKey=`ursketch.room.${SELF}`,GRACE_MS=120000;
 let savedRoom=null,browsing=false,joining=false,searchEpoch=0,roomEpoch=0;
 let heartbeatInFlight=null,hostPresenceUntil=0,heartbeatWarning=false;
-let roomStream=false,snapshotRequest=null,roomReceiver=null,roomRecovering=false,roomRecoveryTimer=null,roomRecoveryAttempt=0,roomRecoveryInFlight=null;
+let roomStream=false,roomStreamPath='',snapshotRequest=null,roomReceiver=null,roomRecovering=false,roomRecoveryTimer=null,roomRecoveryAttempt=0,roomRecoveryInFlight=null;
 function operation(id,text,busy=false){const el=$(id);el.textContent=text;el.classList.toggle('is-busy',busy);el.setAttribute('aria-label',text+(busy?'…':''));}
 function busyControls(){const busy=browsing||joining;$('host-search').disabled=busy;$('host').disabled=joining;$('create-open').disabled=busy||!connectionReady||!['ursketch','unveil','telurphone','voicemail'].includes(selectedMode);for(const b of $('room-list').querySelectorAll('button'))b.disabled=busy||b.dataset.full==='true';for(const id of ['rejoin-room','leave-saved-room'])if($(id))$(id).disabled=busy;}
 const roomRecovery=createRoomRecovery({save:record=>{try{record?UrSketchStore.setItem(recoveryKey,JSON.stringify(record)):UrSketchStore.removeItem(recoveryKey);}catch{}},changed:record=>{savedRoom=record;renderRecovery();}});
@@ -145,7 +145,7 @@ setInterval(()=>{roomRecovery.tick();updateRecoveryDial();},250);
 async function watchRecovery(){
   const record=savedRoom;if(!record||connectPage)return;const target=`${record.host}/${record.id}`;if(target===recoveryTarget)return;recoveryTarget=target;
   const old=recoverySub;recoverySub=null;if(old!==null)void api.unsubscribe(old).catch(()=>{});
-  try{const id=await api.subscribe('/lobby',data=>{if(target!==recoveryTarget||!savedRoom||savedRoom.host!==record.host||savedRoom.id!==record.id)return;const room=data.rooms?.find(r=>r.id===record.id);if(!room){if(!state)saveRecovery(null);return;}roomRecovery.update({host:record.host,id:record.id,title:room.title,count:room.count,capacity:room.capacity});},true,record.host);if(target===recoveryTarget)recoverySub=id;else void api.unsubscribe(id);}catch{if(target===recoveryTarget)recoveryTarget='';}
+  try{const id=await lobbySubscribe(record.host,data=>{if(target!==recoveryTarget||!savedRoom||savedRoom.host!==record.host||savedRoom.id!==record.id)return;const room=data.rooms?.find(r=>r.id===record.id);if(!room){if(!state)saveRecovery(null);return;}roomRecovery.update({host:record.host,id:record.id,title:room.title,count:room.count,capacity:room.capacity});});if(target===recoveryTarget)recoverySub=id;else void api.unsubscribe(id);}catch{if(target===recoveryTarget)recoveryTarget='';}
 }
 function showLobby({keepRoom=true}={}){voicemail?.hideBrowser();rosterSignature='';clearTimeout(unveilRevealTimer);unveilRevealTimer=null;unveilPaintKey='';unveilRevealedKey='';unveilProbes.clear();unveilClock={key:'',offset:0,bestRtt:Infinity,lastProbe:0};sketchbook?.leaveRoom();roomRecovery.leaving();void social?.presence(null);const old=roomSub;roomEpoch++;clearTimeout(roomRecoveryTimer);roomRecoveryTimer=null;roomReceiver=null;roomRecovering=false;roomRecoveryAttempt=0;roomRecoveryInFlight=null;if(snapshotRequest){clearTimeout(snapshotRequest.timer);snapshotRequest=null;}roomId='';state=null;roomSub=null;rosterOrder=[];finale?.stop();gameAudio?.park();roomAdmin?.render(null);roomTimeline=[];serverMessages=[];messageSignatures.clear();feedbackSeen.clear();if(old!=null)api.unsubscribe(old).catch(()=>{});drawing?.cancel();$('game').hidden=true;$('lobby').hidden=false;document.body.classList.remove('playing','is-artist','is-guesser');document.body.classList.add('browsing');syncThemeLayout();history.replaceState(null,'',location.pathname);if(!keepRoom)saveRecovery(null);renderRecovery();if(savedRoom)void watchRecovery();void connectLoungeAfterRooms();}
 const knownHostsKey=`ursketch.hosts.${SELF}`,knownHosts=new Map();
@@ -170,10 +170,28 @@ function renderPlayerTotal(){
   label.textContent=connectionReady&&reachable?`Rooms (${legacy?'≥':''}${total} players)`:'Rooms (… players)';
   label.title=`Distinct players across ${reachable} reachable known host ship${reachable===1?'':'s'} (${knownHosts.size} known).`+(legacy?' Some hosts do not provide player IDs, so this is a minimum.':'');
 }
+// Lobby protocol 2 sends the full list once, then one changed room at a time;
+// hosts without it refuse the path and the full-list protocol is used.
+function lobbySubscribe(ship,handler){
+  let rooms=null;
+  const apply=data=>{
+    if(data.kind==='lobby'&&Array.isArray(data.rooms)){rooms=data.rooms;return handler(data);}
+    if(data.kind==='lobby-room'&&rooms){
+      const id=data.room?.id??data.id,next=rooms.slice(),at=next.findIndex(r=>r.id===id);
+      if(data.room){if(at>=0)next[at]=data.room;else next.push(data.room);}else if(at>=0)next.splice(at,1);
+      rooms=next;return handler({kind:'lobby',rooms});
+    }
+    return handler(data);
+  };
+  return api.subscribe('/lobby/v2',apply,true,ship).catch(e=>{
+    if(!/host could not open|host stopped sending/.test(e.message))throw e;
+    return api.subscribe('/lobby',handler,true,ship);
+  });
+}
 async function watchHost(ship){
   const entry=rememberHost(ship);if(entry.id!==null)return entry.id;if(entry.pending)return entry.pending;
   clearTimeout(entry.retry);entry.retry=null;
-  entry.pending=api.subscribe('/lobby',data=>{if(knownHosts.get(ship)!==entry)return;if(data.kind!=='lobby'||!Array.isArray(data.rooms))throw new Error('The host did not return a room list.');entry.data=data;entry.attempt=0;renderPlayerTotal();renderLobby(data);},true,ship)
+  entry.pending=lobbySubscribe(ship,data=>{if(knownHosts.get(ship)!==entry)return;if(data.kind!=='lobby'||!Array.isArray(data.rooms))throw new Error('The host did not return a room list.');entry.data=data;entry.attempt=0;renderPlayerTotal();renderLobby(data);})
     .then(id=>{if(knownHosts.get(ship)!==entry){void api.unsubscribe(id);return id;}entry.id=id;return id;}).catch(error=>{entry.data=null;renderPlayerTotal();renderRoomList();retryHost(ship,entry);throw error;}).finally(()=>entry.pending=null);
   void phone?.watchHost(ship);return entry.pending;
 }
@@ -205,7 +223,7 @@ function restartRoomUpdates(){
 // Rewatch the existing membership; never send join during recovery.
 function scheduleRoomRecovery(){
   if(!state||!roomId||!roomReceiver||roomRecoveryTimer!==null||roomRecoveryInFlight?.epoch===roomEpoch)return;
-  const epoch=roomEpoch,receive=roomReceiver,target=host,path=`/${roomStream?'stream':'room'}/${roomId}/${SELF}`;
+  const epoch=roomEpoch,receive=roomReceiver,target=host,path=roomStreamPath||`/${roomStream?'stream':'room'}/${roomId}/${SELF}`;
   const delay=Math.min(15000,1000*2**Math.min(roomRecoveryAttempt++,4))+Math.random()*500;
   roomRecoveryTimer=setTimeout(async()=>{
     roomRecoveryTimer=null;if(epoch!==roomEpoch)return;
@@ -323,6 +341,15 @@ function requestDrawingSnapshot(){
   snapshotRequest=request;
   api.poke('sync').catch(e=>{if(snapshotRequest===request){clearTimeout(request.timer);snapshotRequest=null;toast(e.message);}});
 }
+// A protocol-2 update holds every visible entry above messageFrom, or the
+// whole log when messageComplete is set. A gap means a missed update: keep
+// the current log and request a snapshot.
+function expandRoomMessages(data){
+  if(data.messageComplete)return data.messages;
+  const prior=serverMessages||[],last=prior.length?prior[prior.length-1].id:null;
+  if(!Number.isSafeInteger(last)||last<data.messageFrom){requestDrawingSnapshot();return null;}
+  return prior.filter(m=>Number.isSafeInteger(m.id)&&m.id<=data.messageFrom).concat(data.messages).slice(-160);
+}
 function roomEvent(data){
   if(data.kind==='clock'){receiveUnveilClock(data);return null;}
   if(state&&Number.isInteger(data.token)&&data.token<state.token)return null;
@@ -348,6 +375,11 @@ function roomEvent(data){
     if(data.actor===SELF)state.ownActions=[...new Set([...(state.ownActions||[]),...data.lines.map(l=>String(UrSketchWire.unpack(l).id||'').split(':')[0]).filter(Boolean)])];
     paintRoomCanvas();updateDial();
     return null;
+  }
+  if(data.kind==='state'&&Number.isInteger(data.messageFrom)){
+    // Protocol 2 carries only the newest log entries; rebuild the full list.
+    const full=expandRoomMessages(data);
+    data={...data,messages:full??serverMessages,logVersion:1};
   }
   if(data.kind==='state'){
     if(state&&data.token===state.token&&data.count===state.lines.length)return {...data,kind:'room',lines:state.lines};
@@ -381,11 +413,19 @@ async function joinRoom(id,title='',{alreadyMember=false}={}){
       firstView=false;renderRoom(data);return true;
     };
     roomReceiver=receive;roomStream=true;
-    try{roomSub=await api.subscribe(`/stream/${id}/${SELF}`,receive,true);}
+    // Protocol 2 (compact draw batches, recent-log updates), then 1, then legacy.
+    const refused=e=>/host could not open|host stopped sending/.test(e.message);
+    roomStreamPath=`/stream/${id}/${SELF}/v2`;
+    try{roomSub=await api.subscribe(roomStreamPath,receive,true);}
     catch(e){
-      if(!/host could not open|host stopped sending/.test(e.message))throw e;
-      roomStream=false;
-      roomSub=await api.subscribe(`/room/${id}/${SELF}`,receive,true);
+      if(!refused(e))throw e;
+      roomStreamPath=`/stream/${id}/${SELF}`;
+      try{roomSub=await api.subscribe(roomStreamPath,receive,true);}
+      catch(e2){
+        if(!refused(e2))throw e2;
+        roomStream=false;roomStreamPath=`/room/${id}/${SELF}`;
+        roomSub=await api.subscribe(roomStreamPath,receive,true);
+      }
     }
     $('lobby').hidden=true;$('game').hidden=false;$('room-host').textContent=`HOSTED BY ${host.toUpperCase()}`;
     document.body.classList.add('playing');requestAnimationFrame(fitCanvas);history.replaceState(null,'',`?host=${encodeURIComponent(host)}&room=${id}`);

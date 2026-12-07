@@ -24,6 +24,22 @@
 +$  state-19  [%19 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl]
 +$  state-20  [%20 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl veils=(map @t [token=@ud colors=(list @ud)])]
 +$  state-21  [%21 rooms=(map @t room) proxies=(map path json) names=(map @p @t) leases=(map lease-key @da) global-chat=(list global-message) avatars=(map @p avatar) preferences=(map @t json) extras=(map @t extra:ursketch-room-extras) revoked=(map @t (set @p)) reports=reports:fb grants=(map @t (set @p)) logs=books:rl veils=(map @t [token=@ud colors=(list @ud)]) options=(map @t options:opts)]
++$  view-mode  ?(%legacy %snapshot %state)
+::  Room-wide view fields, computed once per publish instead of per viewer.
++$  frame
+  $:  mode=view-mode
+      base=(map @t json)
+      lines=(list json)
+      count=@ud
+      mosaic=(list json)
+      preload=?
+      veil=?
+      owned=(jug @p @t)
+  ==
+::  A room watcher: legacy /room, or /stream at protocol 1 or 2.
+::  Protocol 2 (/stream/[rid]/[ship]/v2) sends typed-noun draw batches and
+::  only recent log entries in state updates.
++$  watcher  [=path viewer=@p kind=?(%room %v1 %v2)]
 --
 =|  state-21
 =*  state  -
@@ -38,63 +54,52 @@
   ++  on-save  !>(state)
   ++  on-load
     |=  old=vase
-    =/  v21=(unit state-21)  (mole |.(!<(state-21 old)))
-    ?^  v21
-      =.  state  u.v21
+    ::  Dispatch on the version tag: one type check instead of a chain of
+    ::  failed !< attempts for every older version.
+    ?>  ?=(^ q.old)
+    =/  tag=*  -.q.old
+    ?:  =(%21 tag)
+      =.  state  !<(state-21 old)
       on-init
-    =/  v20=(unit state-20)  (mole |.(!<(state-20 old)))
-    ?^  v20
-      =.  state  [%21 rooms.u.v20 proxies.u.v20 names.u.v20 leases.u.v20 global-chat.u.v20 avatars.u.v20 preferences.u.v20 extras.u.v20 revoked.u.v20 reports.u.v20 grants.u.v20 logs.u.v20 veils.u.v20 (~(run by rooms.u.v20) |=(r=room [25 *(set @p) %.n]))]
+    ?:  =(%20 tag)
+      =/  v20=state-20  !<(state-20 old)
+      =.  state  [%21 rooms.v20 proxies.v20 names.v20 leases.v20 global-chat.v20 avatars.v20 preferences.v20 extras.v20 revoked.v20 reports.v20 grants.v20 logs.v20 veils.v20 (~(run by rooms.v20) |=(r=room [25 *(set @p) %.n]))]
       on-init
-    =/  v19=(unit state-19)  (mole |.(!<(state-19 old)))
-    ?^  v19
-      =.  state  [%21 rooms.u.v19 proxies.u.v19 names.u.v19 leases.u.v19 global-chat.u.v19 avatars.u.v19 preferences.u.v19 extras.u.v19 revoked.u.v19 reports.u.v19 grants.u.v19 logs.u.v19 ~ ~]
+    ?:  =(%19 tag)
+      =/  v19=state-19  !<(state-19 old)
+      =.  state  [%21 rooms.v19 proxies.v19 names.v19 leases.v19 global-chat.v19 avatars.v19 preferences.v19 extras.v19 revoked.v19 reports.v19 grants.v19 logs.v19 ~ ~]
       on-init
-    =/  v18=(unit state-18)  (mole |.(!<(state-18 old)))
-    ?^  v18
-      =.  state  [%21 rooms.u.v18 proxies.u.v18 names.u.v18 leases.u.v18 global-chat.u.v18 avatars.u.v18 preferences.u.v18 extras.u.v18 revoked.u.v18 reports.u.v18 grants.u.v18 ~ ~ ~]
+    ?:  =(%18 tag)
+      =/  v18=state-18  !<(state-18 old)
+      =.  state  [%21 rooms.v18 proxies.v18 names.v18 leases.v18 global-chat.v18 avatars.v18 preferences.v18 extras.v18 revoked.v18 reports.v18 grants.v18 ~ ~ ~]
       on-init
-    =/  v17=(unit state-17)  (mole |.(!<(state-17 old)))
-    ?^  v17
-      =.  state  [%21 rooms.u.v17 proxies.u.v17 names.u.v17 leases.u.v17 global-chat.u.v17 avatars.u.v17 preferences.u.v17 extras.u.v17 revoked.u.v17 reports.u.v17 ~ ~ ~ ~]
+    ?:  =(%17 tag)
+      =/  v17=state-17  !<(state-17 old)
+      =.  state  [%21 rooms.v17 proxies.v17 names.v17 leases.v17 global-chat.v17 avatars.v17 preferences.v17 extras.v17 revoked.v17 reports.v17 ~ ~ ~ ~]
       on-init
-    =/  v16=(unit state-16)  (mole |.(!<(state-16 old)))
-    ?^  v16
-      =.  state  [%21 rooms.u.v16 proxies.u.v16 names.u.v16 leases.u.v16 global-chat.u.v16 avatars.u.v16 preferences.u.v16 extras.u.v16 revoked.u.v16 ~ ~ ~ ~ ~]
+    ?:  =(%16 tag)
+      =/  v16=state-16  !<(state-16 old)
+      =.  state  [%21 rooms.v16 proxies.v16 names.v16 leases.v16 global-chat.v16 avatars.v16 preferences.v16 extras.v16 revoked.v16 ~ ~ ~ ~ ~]
       on-init
-    =/  v15=(unit state-15)  (mole |.(!<(state-15 old)))
-    =/  v14=(unit state-14)  (mole |.(!<(state-14 old)))
-    =/  v13=(unit state-13)  (mole |.(!<(state-13 old)))
-    =/  v12=(unit state-12)  (mole |.(!<(state-12 old)))
-    =/  v11=(unit state-11)  (mole |.(!<(state-11 old)))
-    =/  v10=(unit state-10)  (mole |.(!<(state-10 old)))
-    =/  v9=(unit state-9)  (mole |.(!<(state-9 old)))
-    =/  v8=(unit state-8)  (mole |.(!<(state-8 old)))
-    =/  v7=(unit state-7)  (mole |.(!<(state-7 old)))
-    =/  v6=(unit state-6)  (mole |.(!<(state-6 old)))
-    =/  v5=(unit state-5)  (mole |.(!<(state-5 old)))
-    =/  v4=(unit state-4)  (mole |.(!<(state-4 old)))
-    =/  v3=(unit state-3)  (mole |.(!<(state-3 old)))
-    =/  v2=(unit state-2)  (mole |.(!<(state-2 old)))
-    =/  v1=(unit state-1)  (mole |.(!<(state-1 old)))
     =/  migrated=state-15
-      ?^  v15  u.v15
-      ?^  v14  [%15 rooms.u.v14 proxies.u.v14 names.u.v14 leases.u.v14 global-chat.u.v14 avatars.u.v14 preferences.u.v14 ~]
-      ?^  v13  [%15 rooms.u.v13 proxies.u.v13 names.u.v13 leases.u.v13 global-chat.u.v13 avatars.u.v13 ~ ~]
-      ?^  v12  [%15 (~(run by rooms.u.v12) upgrade-v12:ursketch-game) proxies.u.v12 names.u.v12 leases.u.v12 global-chat.u.v12 avatars.u.v12 ~ ~]
-      ?^  v11  [%15 (~(run by rooms.u.v11) upgrade-v11:ursketch-game) proxies.u.v11 names.u.v11 leases.u.v11 global-chat.u.v11 avatars.u.v11 ~ ~]
-      ?^  v10  [%15 (~(run by rooms.u.v10) migrate-v10:ursketch-game) proxies.u.v10 names.u.v10 leases.u.v10 global-chat.u.v10 avatars.u.v10 ~ ~]
-      ?^  v9  [%15 (~(run by rooms.u.v9) migrate-v10:ursketch-game) proxies.u.v9 names.u.v9 leases.u.v9 global-chat.u.v9 ~ ~ ~]
-      ?^  v8  [%15 (~(run by rooms.u.v8) migrate-v8:ursketch-game) proxies.u.v8 names.u.v8 leases.u.v8 global-chat.u.v8 ~ ~ ~]
-      ?^  v7  [%15 (~(run by rooms.u.v7) migrate-v7:ursketch-game) proxies.u.v7 names.u.v7 leases.u.v7 global-chat.u.v7 ~ ~ ~]
-      ?^  v6  [%15 (~(run by rooms.u.v6) migrate-v6:ursketch-game) proxies.u.v6 names.u.v6 leases.u.v6 global-chat.u.v6 ~ ~ ~]
-      ?^  v5  [%15 (~(run by rooms.u.v5) |=(r=room-v5 (migrate-v5:ursketch-game r now.bowl))) proxies.u.v5 names.u.v5 leases.u.v5 global-chat.u.v5 ~ ~ ~]
-      ?^  v4  [%15 (~(run by rooms.u.v4) |=(r=room-v5 (migrate-v5:ursketch-game r now.bowl))) proxies.u.v4 names.u.v4 leases.u.v4 ~ ~ ~ ~]
-      ?^  v3  [%15 (~(run by rooms.u.v3) migrate-v3:ursketch-game) proxies.u.v3 names.u.v3 leases.u.v3 ~ ~ ~ ~]
-      ?^  v2  [%15 (~(run by rooms.u.v2) migrate-room:ursketch-game) proxies.u.v2 names.u.v2 ~ ~ ~ ~ ~]
-      ?^  v1  [%15 (~(run by rooms.u.v1) migrate-room:ursketch-game) proxies.u.v1 ~ ~ ~ ~ ~ ~]
-      =/  previous=state-0  !<(state-0 old)
-      [%15 (~(run by rooms.previous) migrate-room:ursketch-game) ~ ~ ~ ~ ~ ~ ~]
+      ?+    tag  ~|([%ursketch-unknown-state tag] !!)
+          %15  !<(state-15 old)
+          %14  =/(v !<(state-14 old) [%15 rooms.v proxies.v names.v leases.v global-chat.v avatars.v preferences.v ~])
+          %13  =/(v !<(state-13 old) [%15 rooms.v proxies.v names.v leases.v global-chat.v avatars.v ~ ~])
+          %12  =/(v !<(state-12 old) [%15 (~(run by rooms.v) upgrade-v12:ursketch-game) proxies.v names.v leases.v global-chat.v avatars.v ~ ~])
+          %11  =/(v !<(state-11 old) [%15 (~(run by rooms.v) upgrade-v11:ursketch-game) proxies.v names.v leases.v global-chat.v avatars.v ~ ~])
+          %10  =/(v !<(state-10 old) [%15 (~(run by rooms.v) migrate-v10:ursketch-game) proxies.v names.v leases.v global-chat.v avatars.v ~ ~])
+          %9   =/(v !<(state-9 old) [%15 (~(run by rooms.v) migrate-v10:ursketch-game) proxies.v names.v leases.v global-chat.v ~ ~ ~])
+          %8   =/(v !<(state-8 old) [%15 (~(run by rooms.v) migrate-v8:ursketch-game) proxies.v names.v leases.v global-chat.v ~ ~ ~])
+          %7   =/(v !<(state-7 old) [%15 (~(run by rooms.v) migrate-v7:ursketch-game) proxies.v names.v leases.v global-chat.v ~ ~ ~])
+          %6   =/(v !<(state-6 old) [%15 (~(run by rooms.v) migrate-v6:ursketch-game) proxies.v names.v leases.v global-chat.v ~ ~ ~])
+          %5   =/(v !<(state-5 old) [%15 (~(run by rooms.v) |=(r=room-v5 (migrate-v5:ursketch-game r now.bowl))) proxies.v names.v leases.v global-chat.v ~ ~ ~])
+          %4   =/(v !<(state-4 old) [%15 (~(run by rooms.v) |=(r=room-v5 (migrate-v5:ursketch-game r now.bowl))) proxies.v names.v leases.v ~ ~ ~ ~])
+          %3   =/(v !<(state-3 old) [%15 (~(run by rooms.v) migrate-v3:ursketch-game) proxies.v names.v leases.v ~ ~ ~ ~])
+          %2   =/(v !<(state-2 old) [%15 (~(run by rooms.v) migrate-room:ursketch-game) proxies.v names.v ~ ~ ~ ~ ~])
+          %1   =/(v !<(state-1 old) [%15 (~(run by rooms.v) migrate-room:ursketch-game) proxies.v ~ ~ ~ ~ ~ ~])
+          %0   =/(v !<(state-0 old) [%15 (~(run by rooms.v) migrate-room:ursketch-game) ~ ~ ~ ~ ~ ~ ~])
+      ==
     =.  state  [%21 rooms.migrated proxies.migrated names.migrated leases.migrated global-chat.migrated avatars.migrated preferences.migrated extras.migrated ~ ~ ~ ~ ~ ~]
     =.  rooms
       (~(gas by *(map @t room)) (turn ~(tap by rooms) |=([rid=@t r=room] [rid ?:(?&((configured:ursketch-servers our.bowl rid) =(difficulty.settings.r 'easy') =(enabled.settings.r ~['easy'])) r(settings settings.r(difficulty 'default')) r)])))
@@ -179,7 +184,7 @@
     |=  [rid=@t r=room]
     (publish rid)
   :_  state
-  (welp retired (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (snoc views lobby-card) (welp turns (welp (preload-cards *(map @t room)) presence)))))
+  (welp retired (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (welp views (lobby-cards ~)) (welp turns (welp (preload-cards *(map @t room)) presence)))))
 ++  poke
   |=  [=mark =vase]
   ^-  (quip card state-21)
@@ -271,7 +276,7 @@
           |=  [[rid=@t prior=room] acc=books:rl]
           (~(put by acc) rid (book-for rid (~(got by rooms) rid) 1))
         =/  cards=(list card)  (zing (turn changed |=([id=@t r=room] (publish id))))
-        [(snoc cards lobby-card) state]
+        [(welp cards (lobby-cards ~)) state]
       =/  rid=@t  (text j 'room')
       ?>  ?&((gth (lent (trip rid)) 0) (lte (lent (trip rid)) 40))
       ?>  (levy (trip rid) |=(c=@tD ?|(?&((gte c 'a') (lte c 'z')) ?&((gte c '0') (lte c '9')) =(c '-'))))
@@ -282,7 +287,7 @@
         ?^  existing
           ?>  ?&(=(owner.u.existing src.bowl) =(title.u.existing title))
           =^  presence  state  (touch rid src.bowl)
-          [(welp presence (snoc (publish rid) lobby-card)) state]
+          [(welp presence (welp (publish rid) (lobby-cards `rid))) state]
         ?>  (lth ~(wyt by rooms) 64)
         =/  mode=@t  ?:((~(has by p.j) 'mode') (text j 'mode') 'ursketch')
         ?>  ?|(=(mode 'ursketch') =(mode 'unveil'))
@@ -290,7 +295,7 @@
         =.  fresh  fresh(settings settings.fresh(difficulty ?:(=(mode 'unveil') 'unveil' 'default')))
         =.  state  (save-room rid fresh)
         =^  presence  state  (touch rid src.bowl)
-        [(welp presence (snoc (publish rid) lobby-card)) state]
+        [(welp presence (welp (publish rid) (lobby-cards `rid))) state]
       =/  r=room  (~(got by rooms) rid)
       ?:  =(act 'join')
         =.  logs  (~(put by logs) rid (join:rl (book-for rid r 0) src.bowl))
@@ -308,7 +313,7 @@
         =.  r  ?:(!=(old-token token.r) (announce rid r) r)
         =.  state  (save-room rid r)
         =^  presence  state  (touch rid src.bowl)
-        =/  cards=(list card)  (welp presence (snoc (publish rid) lobby-card))
+        =/  cards=(list card)  (welp presence (welp (publish rid) (lobby-cards `rid)))
         ?:  ?&(!=(old-token token.r) (gth deadline.r now.bowl))
           [(snoc cards (timer rid r)) state]
         [cards state]
@@ -358,7 +363,7 @@
         =/  o=options:opts  (options-for rid)
         =.  options  (~(put by options) rid o(locked %.y))
         =.  state  (save-room rid r)
-        [(welp presence (snoc (publish rid) lobby-card)) state]
+        [(welp presence (welp (publish rid) (lobby-cards `rid))) state]
       ?:  =(act 'admin-access')
         ?>  (game-admin:ursketch-admins src.bowl)
         =/  who=@p  (slav %p (text j 'player'))
@@ -376,7 +381,7 @@
         ?>  ?&(?=(%drawing phase.r) =(token.r (number j 'token')) =(25 (lent cells)) (levy cells |=(n=@ud (lte n 0xff.ffff))))
         (~(put by veils) rid [token.r cells])
       ?:  =(act 'sync')
-        [(welp presence ~[(stream-card rid src.bowl %.y)]) state]
+        [(welp presence (stream-cards rid src.bowl %.y)) state]
       ?:  =(act 'draw')
         ?>  ?&(?|(?&(?=(%waiting phase.r) !started.r) ?&(?=(%drawing phase.r) =(src.bowl who:(head players.r)))) =(token.r (number j 'token')))
         =/  raw=(list json)  (array j 'lines')
@@ -409,8 +414,7 @@
         ?:  =(act 'guess')  (close-guess:ursketch-game guess-text answer.r)
         ?.  =(act 'chat')  %.n
         ?|  (correct-guess:ursketch-game guess-text answer.r)
-            (close-guess:ursketch-game guess-text answer.r)
-            ?&(!=('' answer.r) ?=(^ (find (trip (normalize:ursketch-game answer.r)) (trip (normalize:ursketch-game guess-text)))))
+            (near-guess:ursketch-game guess-text answer.r)
         ==
       =.  r
         ?+  act  ~|('unknown action' !!)
@@ -525,7 +529,7 @@
       ::  Lobby summaries contain membership and phase, not guesses or chat.
       =/  members=(list @p)  (turn players.r |=(p=player who.p))
       =.  cards
-        ?:  ?|(!=(old-phase phase.r) !=(old-members members))  (snoc cards lobby-card)
+        ?:  ?|(!=(old-phase phase.r) !=(old-members members))  (welp cards (lobby-cards `rid))
         cards
       [cards state]
   ==
@@ -541,7 +545,7 @@
     =/  cached=(unit json)  (~(get by proxies) path)
     =/  cards=(list card)
       ?~  cached  ~
-      ~[[%give %fact ~[path] %json !>(u.cached)]]
+      ~[[%give %fact ~[path] %json !>((materialize:ursketch-wire u.cached))]]
     ?:  (~(has by wex.bowl) [path target %ursketch])  [cards state]
     [(snoc cards [%pass path %agent [target %ursketch] %watch t.t.path]) state]
   ?:  ?=([%word-feedback @ @ ~] path)
@@ -551,17 +555,19 @@
   ?:  =(path /relay)
     ?>  =(src.bowl our.bowl)
     [~ state]
-  ?:  =(path /lobby)  [~[lobby-card] state]
-  ?:  ?=([%stream @ @ ~] path)
+  ?:  =(path /lobby)  [~[[%give %fact ~[path] %json !>(lobby-full)]] state]
+  ?:  =(path /lobby/v2)  [~[[%give %fact ~[path] %json !>(lobby-full)]] state]
+  ?:  ?|(?=([%stream @ @ ~] path) ?=([%stream @ @ %v2 ~] path))
+    ?>  ?=([%stream @ @ *] path)
     =/  rid=@t  i.t.path
     =/  viewer=@p  (slav %p i.t.t.path)
     ?>  =(src.bowl viewer)
-    [~[(stream-card rid viewer %.y)] state]
+    [~[[%give %fact ~[path] %json !>((single-view rid viewer %snapshot))]] state]
   ?>  ?=([%room @ @ ~] path)
   =/  rid=@t  i.t.path
   =/  viewer=@p  (slav %p i.t.t.path)
   ?>  =(src.bowl viewer)
-  [~[(view-card rid viewer)] state]
+  [~[[%give %fact ~[path] %json !>((single-view rid viewer %legacy))]] state]
 ++  leave
   |=  =path
   ^-  (quip card state-21)
@@ -591,12 +597,18 @@
   ?:  ?=([%proxy @ *] wire)
     ?+  -.sign  [~ state]
       %fact
-        =/  payload=json  !<(json q.cage.sign)
+        ::  Version-2 draw batches arrive as typed nouns; browsers get JSON.
+        =/  payload=json
+          ?:  =(%ursketch-draw p.cage.sign)
+            (draw-json:ursketch-wire ;;(draw:ursketch-wire q.q.cage.sign))
+          !<(json q.cage.sign)
         ?:  ?|(=('feedback' (text payload 'kind')) =('clock' (text payload 'kind')))
           [~[[%give %fact ~[wire] %json !>(payload)]] state]
         =/  cached=(unit json)
-          ?:  ?=([%proxy @ %stream @ @ ~] wire)
+          ?:  ?|(?=([%proxy @ %stream @ @ ~] wire) ?=([%proxy @ %stream @ @ %v2 ~] wire))
             (merge:ursketch-wire (~(get by proxies) wire) payload)
+          ?:  ?=([%proxy @ %lobby %v2 ~] wire)
+            (merge-lobby:ursketch-wire (~(get by proxies) wire) payload)
           `payload
         =.  proxies
           ?~  cached  (~(del by proxies) wire)
@@ -645,7 +657,7 @@
     (advance:ursketch-game r now.bowl)
   =.  r  (announce rid r)
   =.  state  (save-room rid r)
-  =/  cards=(list card)  (snoc (publish rid) lobby-card)
+  =/  cards=(list card)  (welp (publish rid) (lobby-cards `rid))
   ?:  (gth deadline.r now.bowl)
     [(snoc cards (timer rid r)) state]
   [cards state]
@@ -671,6 +683,10 @@
   =/  value=json  (need (~(get by p.j) key))
   ?>  ?=(%a -.value)
   p.value
+::  Presence leases last two minutes and renew on every action. Each lease
+::  has one Behn timer at a 30-second slot after its expiry: renewals within
+::  the same slot touch nothing; a new slot cancels the old timer first.
+::  Wakes only ever expire, they never re-arm, so timers cannot multiply.
 ++  touch
   |=  [rid=@t who=@p]
   ^-  (quip card state-21)
@@ -714,7 +730,7 @@
     (leave-room u.found who 'disconnected (two-minute timeout)')
   =.  r  ?:(!=(old-token token.r) (announce rid r) r)
   =.  state  (save-room rid r)
-  =/  cards=(list card)  (snoc (publish rid) lobby-card)
+  =/  cards=(list card)  (welp (publish rid) (lobby-cards `rid))
   ?:  ?&(!=(old-token token.r) (gth deadline.r now.bowl))
     [(snoc cards (timer rid r)) state]
   [cards state]
@@ -753,7 +769,16 @@
   =.  options  (~(put by options) rid o)
   =.  r  ?:((configured:ursketch-servers our.bowl rid) (idle:ursketch-servers r) r)
   =.  options  ?:((lth (lent players.r) 1) (~(put by options) rid o(away ~, locked %.n)) options)
-  state(rooms (~(put by rooms) rid r), extras (~(put by extras) rid (extra-for rid r)), logs (~(put by logs) rid (book-for rid r minimum)))
+  ::  +sync:ursketch-room-extras depends only on the token, members and phase.
+  =/  settled=?
+    ?&  ?=(^ previous)
+        (~(has by extras) rid)
+        =(token.u.previous token.r)
+        =(phase.u.previous phase.r)
+        =(players.u.previous players.r)
+    ==
+  =/  e=extra:ursketch-room-extras  ?:(settled (~(got by extras) rid) (extra-for rid r))
+  state(rooms (~(put by rooms) rid r), extras (~(put by extras) rid e), logs (~(put by logs) rid (book-for rid r minimum)))
 ++  find-player
   |=  [ps=(list player) who=@p]
   ^-  (unit player)
@@ -869,62 +894,92 @@
   =/  found=(unit report:fb)  (~(get by reports) [who nonce])
   =/  status=@t  ?~(found 'preparing' (scot %tas stage.u.found))
   [%give %fact ~[/word-feedback/[nonce]/[(scot %p who)]] %json !>((obj ~[['kind' s+'word-feedback'] ['nonce' s+nonce] ['host' s+(scot %p our.bowl)] ['status' s+status] ['error' s+?~(found '' error.u.found)]]))]
-++  lobby-card
-  ^-  card
-  =/  items=(list json)
-    %+  turn  ~(tap by rooms)
-    |=  [rid=@t r=room]
-    =/  people=(list json)
-      %+  turn  players.r
-      |=  p=player
-      (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['avatar' (avatar-json who.p)]])
-    (obj ~[['id' s+rid] ['mode' s+?:((unveil:ursketch-game r) 'unveil' 'ursketch')] ['title' s+title.r] ['count' (numb (lent players.r))] ['phase' s+phase.r] ['round' (numb (min rounds.r +(turn.r)))] ['rounds' (numb rounds.r)] ['capacity' (numb capacity:(options-for rid))] ['players' a+people]])
-  [%give %fact ~[/lobby] %json !>((obj ~[['kind' s+'lobby'] ['rooms' a+items]]))]
+::  Lobby protocol 1 (/lobby) re-sends every room; protocol 2 (/lobby/v2)
+::  sends the full list once, then only the room that changed.
+++  lobby-row
+  |=  [rid=@t r=room]
+  ^-  json
+  =/  people=(list json)
+    %+  turn  players.r
+    |=  p=player
+    (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['avatar' (avatar-json who.p)]])
+  (obj ~[['id' s+rid] ['mode' s+?:((unveil:ursketch-game r) 'unveil' 'ursketch')] ['title' s+title.r] ['count' (numb (lent players.r))] ['phase' s+phase.r] ['round' (numb (min rounds.r +(turn.r)))] ['rounds' (numb rounds.r)] ['capacity' (numb capacity:(options-for rid))] ['players' a+people]])
+++  lobby-full
+  ^-  json
+  (obj ~[['kind' s+'lobby'] ['rooms' a+(turn ~(tap by rooms) lobby-row)]])
+++  watching
+  |=  p=path
+  ^-  ?
+  (lien ~(tap by sup.bowl) |=([d=duct who=ship q=path] =(p q)))
+++  lobby-cards
+  |=  changed=(unit @t)
+  ^-  (list card)
+  =/  v1=(list card)
+    ?.  (watching /lobby)  ~
+    ~[[%give %fact ~[/lobby] %json !>(lobby-full)]]
+  ?.  (watching /lobby/v2)  v1
+  =/  patch=json
+    ?~  changed  lobby-full
+    =/  found=(unit room)  (~(get by rooms) u.changed)
+    ?~  found  (obj ~[['kind' s+'lobby-room'] ['id' s+u.changed] ['removed' b+%.y]])
+    (obj ~[['kind' s+'lobby-room'] ['room' (lobby-row u.changed u.found)]])
+  (snoc v1 [%give %fact ~[/lobby/v2] %json !>(patch)])
 ++  numb
   |=  n=@ud
   ^-  json
   (numb:enjs:format n)
+::  Room watchers, deduplicated by path, filtered by room before deduping.
+++  room-subs
+  |=  rid=@t
+  ^-  (list watcher)
+  =/  paths=(set path)
+    %-  silt
+    %+  murn  ~(tap by sup.bowl)
+    |=  [d=duct who=ship p=path]
+    ^-  (unit path)
+    ?.  ?=([?(%room %stream) @ *] p)  ~
+    ?.  =(rid i.t.p)  ~
+    `p
+  %+  murn  ~(tap in paths)
+  |=  p=path
+  ^-  (unit watcher)
+  ?+  p  ~
+    [%room @ @ ~]        `[p (slav %p i.t.t.p) %room]
+    [%stream @ @ ~]      `[p (slav %p i.t.t.p) %v1]
+    [%stream @ @ %v2 ~]  `[p (slav %p i.t.t.p) %v2]
+  ==
 ++  clock-cards
   |=  [rid=@t who=@p nonce=@t]
   ^-  (list card)
   =/  payload=json  (obj ~[['kind' s+'clock'] ['room' s+rid] ['nonce' s+nonce] ['hostNow' (numb (milliseconds now.bowl))]])
-  %+  murn  watched
-  |=  p=path
-  ?.  ?=([@ @ @ ~] p)  ~
-  ?.  ?&(?|(=(%stream i.p) =(%room i.p)) =(rid i.t.p) =((slav %p i.t.t.p) who))  ~
-  `[%give %fact ~[p] %json !>(payload)]
+  %+  murn  (room-subs rid)
+  |=  s=watcher
+  ?.  =(who viewer.s)  ~
+  `[%give %fact ~[path.s] %json !>(payload)]
 ++  close-cards
   |=  [rid=@t who=@p token=@ud request=@t text=@t channel=@t]
   ^-  (list card)
   =/  payload=json
     (obj ~[['kind' s+'feedback'] ['feedback' s+'close'] ['channel' s+channel] ['id' s+request] ['room' s+rid] ['token' (numb token)] ['text' s+text]])
-  %-  zing
-  %+  turn  watched
-  |=  p=path
-  ?.  ?=([@ @ @ ~] p)  ~
-  ?.  ?|(=(%stream i.p) =(%room i.p))  ~
-  ?.  ?&(=(rid i.t.p) =((slav %p i.t.t.p) who))  ~
-  ~[[%give %fact ~[p] %json !>(payload)]]
-++  view-card
-  |=  [rid=@t viewer=@p]
-  ^-  card
-  =/  r=(unit room)  (~(get by rooms) rid)
-  =/  view=json
-    ?~  r
-      (obj ~[['kind' s+'removed']])
-    (view-json rid u.r viewer %legacy)
-  [%give %fact ~[/room/[rid]/[(scot %p viewer)]] %json !>(view)]
-++  stream-card
-  |=  [rid=@t viewer=@p snapshot=?]
-  ^-  card
+  %+  murn  (room-subs rid)
+  |=  s=watcher
+  ?.  =(who viewer.s)  ~
+  `[%give %fact ~[path.s] %json !>(payload)]
+::  One viewer's complete view (subscription start, sync and legacy paths).
+++  single-view
+  |=  [rid=@t viewer=@p mode=view-mode]
+  ^-  json
   =/  found=(unit room)  (~(get by rooms) rid)
-  =/  view=json
-    ?~  found  (obj ~[['kind' s+'removed']])
-    (view-json rid u.found viewer ?:(snapshot %snapshot %state))
-  [%give %fact ~[/stream/[rid]/[(scot %p viewer)]] %json !>(view)]
-++  watched
-  ^-  (list path)
-  ~(tap in (silt (turn ~(tap by sup.bowl) |=([d=duct who=ship p=path] p))))
+  ?~  found  (obj ~[['kind' s+'removed']])
+  (viewer-json rid u.found viewer (build-frame rid u.found mode %.y) %.n)
+::  A snapshot to every stream this viewer watches (after a 'sync' request).
+++  stream-cards
+  |=  [rid=@t viewer=@p snapshot=?]
+  ^-  (list card)
+  =/  subs=(list watcher)  (skim (room-subs rid) |=(s=watcher ?&(=(viewer viewer.s) !?=(%room kind.s))))
+  ?~  subs  ~
+  =/  view=json  (single-view rid viewer ?:(snapshot %snapshot %state))
+  (turn subs |=(s=watcher [%give %fact ~[path.s] %json !>(view)]))
 ++  publish
   |=  rid=@t
   ^-  (list card)
@@ -932,132 +987,182 @@
 ++  publish-as
   |=  [rid=@t snapshot=?]
   ^-  (list card)
-  %-  zing
-  %+  turn  watched
-  |=  p=path
-  ?:  ?=([%stream @ @ ~] p)
-    ?.  =(rid i.t.p)  ~
-    ~[(stream-card rid (slav %p i.t.t.p) snapshot)]
-  ?.  ?=([%room @ @ ~] p)  ~
-  ?.  =(rid i.t.p)  ~
-  ~[(view-card rid (slav %p i.t.t.p))]
+  =/  subs=(list watcher)  (room-subs rid)
+  ?~  subs  ~
+  =/  found=(unit room)  (~(get by rooms) rid)
+  ?~  found
+    =/  gone=json  (obj ~[['kind' s+'removed']])
+    (turn subs |=(s=watcher [%give %fact ~[path.s] %json !>(gone)]))
+  =/  r=room  u.found
+  =/  current=frame  (build-frame rid r ?:(snapshot %snapshot %state) %.y)
+  =/  legacy=(unit frame)
+    ?.  (lien `(list watcher)`subs |=(s=watcher ?=(%room kind.s)))  ~
+    `(build-frame rid r %legacy %.y)
+  %+  turn  subs
+  |=  s=watcher
+  ^-  card
+  =/  view=json
+    ?:  ?=(%room kind.s)  (viewer-json rid r viewer.s (need legacy) %.n)
+    (viewer-json rid r viewer.s current ?&(?=(%v2 kind.s) !snapshot))
+  [%give %fact ~[path.s] %json !>(view)]
 ++  draw-cards
   |=  [rid=@t r=room start=@ud batch=(list line)]
   ^-  (list card)
+  =/  subs=(list watcher)  (room-subs rid)
+  ?~  subs  ~
+  =/  remaining=@ud  ?:((gth deadline.r now.bowl) (div (mul 1.000 (sub deadline.r now.bowl)) ~s1) 0)
   =/  seconds=@ud  ?:((gth deadline.r now.bowl) (div (sub deadline.r now.bowl) ~s1) 0)
-  =/  payload=json
-    %-  obj
-    :~  ['kind' s+'draw']
-        ['actor' s+(scot %p src.bowl)]
-        ['freeDrawArtists' a+(turn ?:(?&(?=(%waiting phase.r) !started.r) (contributors:fd r (extra-for rid r)) ~) |=(who=@p s+(scot %p who)))]
-        ['mosaic' a+?:((unveil:ursketch-game r) (turn (mosaic rid r) numb) ~)]
-        ['hostNow' (numb (milliseconds now.bowl))]
-        ['encoding' (numb 1)]
-        ['token' (numb token.r)]
-        ['from' (numb start)]
-        ['count' (numb (lent lines.r))]
-        ['seconds' (numb seconds)]
-        ['remainingMs' (numb ?:((gth deadline.r now.bowl) (div (mul 1.000 (sub deadline.r now.bowl)) ~s1) 0))]
-        ['lines' a+(turn batch pack:ursketch-wire)]
-    ==
-  %-  zing
-  %+  turn  watched
-  |=  p=path
-  ?:  ?=([%stream @ @ ~] p)
-    ?.  =(rid i.t.p)  ~
-    ?:  ?&((veiled:ursketch-game r now.bowl) !(preloading r) !=((slav %p i.t.t.p) who:(head players.r)))
-      ~[(stream-card rid (slav %p i.t.t.p) %.y)]
-    ~[[%give %fact ~[p] %json !>(payload)]]
-  ?.  ?=([%room @ @ ~] p)  ~
-  ?.  =(rid i.t.p)  ~
-  ~[(view-card rid (slav %p i.t.t.p))]
+  =/  artists=(list @p)
+    ?.  ?&(?=(%waiting phase.r) !started.r)  ~
+    (contributors:fd r (extra-for rid r))
+  =/  colors=(list @ud)  ?:((unveil:ursketch-game r) (mosaic rid r) ~)
+  =/  patch=draw:ursketch-wire
+    [%draw src.bowl artists colors (milliseconds now.bowl) token.r start (lent lines.r) seconds remaining (pack-groups:ursketch-wire batch)]
+  =/  payload=json  (draw-json:ursketch-wire patch)
+  ::  Viewers of a veiled canvas get a lineless snapshot instead of the patch.
+  =/  hidden=?  ?&((veiled:ursketch-game r now.bowl) !(preloading r))
+  =/  drawer=@p  ?~(players.r ~zod who.i.players.r)
+  =/  veiled=(unit frame)
+    ?.  hidden  ~
+    `(build-frame rid r %snapshot %.n)
+  =/  legacy=(unit frame)
+    ?.  (lien `(list watcher)`subs |=(s=watcher ?=(%room kind.s)))  ~
+    `(build-frame rid r %legacy %.y)
+  %+  turn  subs
+  |=  s=watcher
+  ^-  card
+  ?:  ?=(%room kind.s)
+    [%give %fact ~[path.s] %json !>((viewer-json rid r viewer.s (need legacy) %.n))]
+  ?:  ?&(hidden !=(viewer.s drawer))
+    [%give %fact ~[path.s] %json !>((viewer-json rid r viewer.s (need veiled) %.n))]
+  ?:  ?=(%v2 kind.s)  [%give %fact ~[path.s] %ursketch-draw !>(patch)]
+  [%give %fact ~[path.s] %json !>(payload)]
 ++  mosaic
   |=  [rid=@t r=room]
   ^-  (list @ud)
   =/  found=(unit [token=@ud colors=(list @ud)])  (~(get by veils) rid)
   ?:  ?&(?=(^ found) =(token.u.found token.r))  colors.u.found
   (reap 25 `@ud`0xff.ffff)
-++  view-json
-  |=  [rid=@t r=room viewer=@p mode=?(%legacy %snapshot %state)]
+::  .full: whether anyone receiving this frame may see the lines.
+++  build-frame
+  |=  [rid=@t r=room mode=view-mode full=?]
+  ^-  frame
   =/  e=extra:ursketch-room-extras  (extra-for rid r)
-  ^-  json
+  =/  o=options:opts  (options-for rid)
   =/  drawing=?  ?=(%drawing phase.r)
-  =/  private=?  ?&(?=(^ players.r) =(viewer who.i.players.r))
-  =/  obscured=?  ?&((veiled:ursketch-game r now.bowl) !private)
-  =/  visible=?  ?|(?=(%reveal phase.r) ?=(%finished phase.r) private)
-  =/  answer=@t
-    ?:  visible  answer.r
-    ''
+  =/  free=?  ?&(?=(%waiting phase.r) !started.r)
   =/  ps=(list json)
     %+  turn  players.r
     |=  p=player
-    (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['avatar' (avatar-json who.p)] ['score' (numb score.p)] ['team' s+(~(gut by teams.e) who.p '')] ['solved' b+solved.p] ['away' b+(~(has in away:(options-for rid)) who.p)]])
+    (obj ~[['ship' s+(scot %p who.p)] ['name' s+(player-name who.p)] ['avatar' (avatar-json who.p)] ['score' (numb score.p)] ['team' s+(~(gut by teams.e) who.p '')] ['solved' b+solved.p] ['away' b+(~(has in away.o) who.p)]])
   =/  ls=(list json)
-    ?:  ?|(?=(%state mode) ?&(obscured !(preloading r)))  ~
+    ?:  ?|(?=(%state mode) !full)  ~
     %+  turn  (flop lines.r)
     |=  l=line
     ?.  ?=(%legacy mode)  (pack:ursketch-wire l)
     (obj ~[['color' s+color.l] ['width' (numb width.l)] ['x1' (numb x1.l)] ['y1' (numb y1.l)] ['x2' (numb x2.l)] ['y2' (numb y2.l)] ['kind' s+kind.l] ['opacity' (numb opacity.l)] ['filled' b+filled.l] ['seed' (numb seed.l)] ['id' s+id.l]])
-  =/  ms=(list json)
-    %+  turn  ?:((member:ursketch-game r viewer) (visible:rl (~(gut by logs) rid empty:rl) viewer now.bowl) ~)
-    |=  e=entry:rl
-    =/  m=message  value.e
-    (obj ~[['id' (numb id.e)] ['at' (numb (milliseconds:rl at.e))] ['who' s+who.m] ['text' s+text.m] ['kind' s+kind.m] ['ship' s+?~(actor.m '' (scot %p u.actor.m))]])
-  =/  choices=(list json)
-    ?:  private  (turn choices.r |=(w=@t [%s w]))
-    ~
   =/  seconds=@ud
     ?:  (gth deadline.r now.bowl)  (div (sub deadline.r now.bowl) ~s1)
     0
-  %-  obj
-  :~  ['kind' s+?:(?=(%state mode) 'state' 'room')]
-      ['encoding' (numb ?:(?=(%legacy mode) 0 1))]
-      ['count' (numb ?:(?&(obscured !(preloading r)) 0 (lent lines.r)))]
-      ['mode' s+?:((unveil:ursketch-game r) 'unveil' 'ursketch')]
-      ['hostNow' (numb (milliseconds now.bowl))]
-      ['unveilAt' (numb ?:(?&((unveil:ursketch-game r) drawing) (milliseconds (sub deadline.r ~s20)) 0))]
-      ['preloaded' b+(preloading r)]
-      ['unveiled' b+!(veiled:ursketch-game r now.bowl)]
-      ['unveilSeconds' (numb seconds.settings.r)]
-      ['mosaic' a+(turn ?:(obscured (mosaic rid r) ~) numb)]
-      ['title' s+title.r]
-      ['owner' s+(scot %p owner.r)]
-      ['artist' s+(scot %p artist.r)]
-      ['artistName' s+(player-name artist.r)]
-      ['phase' s+phase.r]
-      ['started' b+started.r]
-      ['freeDraw' b+?&(?=(%waiting phase.r) !started.r)]
-      ['freeDrawArtists' a+(turn ?:(?&(?=(%waiting phase.r) !started.r) (contributors:fd r e) ~) |=(who=@p s+(scot %p who)))]
-      ['profileUpdates' b+%.y]
-      ['teamsEnabled' b+%.y]
-      ['teams' a+(turn (scores:ursketch-room-extras r e) |=([name=@t score=@ud] (obj ~[['name' s+name] ['score' (numb score)]])))]
-      ['teamWinners' a+(turn ?~(final.e ~ u.final.e) |=([name=@t score=@ud] (obj ~[['name' s+name] ['score' (numb score)]])))]
-      ['turn' (numb turn.r)]
-      ['rounds' (numb rounds.r)]
-      ['capacity' (numb capacity:(options-for rid))]
-      ['token' (numb token.r)]
-      ['seconds' (numb seconds)]
-      ['remainingMs' (numb ?:((gth deadline.r now.bowl) (div (mul 1.000 (sub deadline.r now.bowl)) ~s1) 0))]
-      ['celebrating' b+?&(?=(%finished phase.r) (gth deadline.r now.bowl))]
-      ['winner' ?~(outcome.r ~ (obj ~[['name' s+label.u.outcome.r] ['score' (numb score.u.outcome.r)]]))]
-      ['finishing' b+?&(drawing finish-clock.r)]
-      ['duration' (numb ?:(drawing ?:(finish-clock.r 20 (round-seconds:ursketch-game r)) ?:(?=(%reveal phase.r) 3 ?:(?=(%finished phase.r) 40 seconds.settings.r))))]
-      ['canStart' b+(admin-allowed rid viewer r)]
-      ['gameAdmin' b+(game-admin:ursketch-admins viewer)]
-      ['admin' ?:((admin-allowed rid viewer r) (admin-json r rid viewer) ~)]
-      ['value' (numb (guess-points:ursketch-game solves.r))]
-      ['hintCount' (numb hints.r)]
-      ['hint' s+(hint-mask:ursketch-game r)]
-      ['artistValue' (numb (drawer-points:ursketch-game 0 hints.r))]
-      ['answer' s+answer]
-      ['choices' a+choices]
-      ['players' a+ps]
-      ['lines' a+ls]
-      ['undoTargets' b+%.y]
-      ['ownActions' a+(turn (murn ~(tap by authors.e) |=([key=@t author=@p] ?:(=(author viewer) `key ~))) |=(key=@t s+key))]
-      ['logVersion' (numb 1)]
-      ['messages' a+ms]
+  =/  base=(map @t json)
+    %-  ~(gas by *(map @t json))
+    :~  ['kind' s+?:(?=(%state mode) 'state' 'room')]
+        ['encoding' (numb ?:(?=(%legacy mode) 0 1))]
+        ['mode' s+?:((unveil:ursketch-game r) 'unveil' 'ursketch')]
+        ['hostNow' (numb (milliseconds now.bowl))]
+        ['unveilAt' (numb ?:(?&((unveil:ursketch-game r) drawing) (milliseconds (sub deadline.r ~s20)) 0))]
+        ['preloaded' b+(preloading r)]
+        ['unveiled' b+!(veiled:ursketch-game r now.bowl)]
+        ['unveilSeconds' (numb seconds.settings.r)]
+        ['title' s+title.r]
+        ['owner' s+(scot %p owner.r)]
+        ['artist' s+(scot %p artist.r)]
+        ['artistName' s+(player-name artist.r)]
+        ['phase' s+phase.r]
+        ['started' b+started.r]
+        ['freeDraw' b+free]
+        ['freeDrawArtists' a+(turn ?:(free (contributors:fd r e) ~) |=(who=@p s+(scot %p who)))]
+        ['profileUpdates' b+%.y]
+        ['teamsEnabled' b+%.y]
+        ['teams' a+(turn (scores:ursketch-room-extras r e) |=([name=@t score=@ud] (obj ~[['name' s+name] ['score' (numb score)]])))]
+        ['teamWinners' a+(turn ?~(final.e ~ u.final.e) |=([name=@t score=@ud] (obj ~[['name' s+name] ['score' (numb score)]])))]
+        ['turn' (numb turn.r)]
+        ['rounds' (numb rounds.r)]
+        ['capacity' (numb capacity.o)]
+        ['token' (numb token.r)]
+        ['seconds' (numb seconds)]
+        ['remainingMs' (numb ?:((gth deadline.r now.bowl) (div (mul 1.000 (sub deadline.r now.bowl)) ~s1) 0))]
+        ['celebrating' b+?&(?=(%finished phase.r) (gth deadline.r now.bowl))]
+        ['winner' ?~(outcome.r ~ (obj ~[['name' s+label.u.outcome.r] ['score' (numb score.u.outcome.r)]]))]
+        ['finishing' b+?&(drawing finish-clock.r)]
+        ['duration' (numb ?:(drawing ?:(finish-clock.r 20 (round-seconds:ursketch-game r)) ?:(?=(%reveal phase.r) 3 ?:(?=(%finished phase.r) 40 seconds.settings.r))))]
+        ['value' (numb (guess-points:ursketch-game solves.r))]
+        ['hintCount' (numb hints.r)]
+        ['hint' s+(hint-mask:ursketch-game r)]
+        ['artistValue' (numb (drawer-points:ursketch-game 0 hints.r))]
+        ['players' a+ps]
+        ['undoTargets' b+%.y]
+    ==
+  =/  owned=(jug @p @t)
+    %+  roll  ~(tap by authors.e)
+    |=  [[key=@t author=@p] acc=(jug @p @t)]
+    (~(put ju acc) author key)
+  =/  veil=?  (veiled:ursketch-game r now.bowl)
+  :*  mode
+      base
+      ls
+      (lent lines.r)
+      ?:(veil (turn (mosaic rid r) numb) ~)
+      (preloading r)
+      veil
+      owned
   ==
+::  Fields that differ by viewer, on top of a shared +frame.
+::
+::    With .delta (protocol-2 state updates) 'messages' holds only the
+::    newest entries: every visible entry with an ID above 'messageFrom',
+::    or the whole log when 'messageComplete' is set.
+++  viewer-json
+  |=  [rid=@t r=room viewer=@p f=frame delta=?]
+  ^-  json
+  =/  private=?  ?&(?=(^ players.r) =(viewer who.i.players.r))
+  =/  obscured=?  ?&(veil.f !private)
+  =/  hidden=?  ?&(obscured !preload.f)
+  =/  visible=?  ?|(?=(%reveal phase.r) ?=(%finished phase.r) private)
+  =/  allowed=?  (admin-allowed rid viewer r)
+  =/  journal=(list entry:rl)
+    ?.  (member:ursketch-game r viewer)  ~
+    (visible:rl (~(gut by logs) rid empty:rl) viewer now.bowl)
+  =/  size=@ud  (lent journal)
+  =/  recent=?  ?&(delta (gth size message-window))
+  =/  shown=(list entry:rl)  ?.(recent journal (slag (sub size message-window) journal))
+  =/  fields=(list [@t json])
+    :~  ['count' (numb ?:(hidden 0 count.f))]
+        ['mosaic' a+?:(obscured mosaic.f ~)]
+        ['lines' a+?:(hidden ~ lines.f)]
+        ['answer' s+?:(visible answer.r '')]
+        ['choices' a+?:(private (turn choices.r |=(w=@t [%s w])) ~)]
+        ['canStart' b+allowed]
+        ['gameAdmin' b+(game-admin:ursketch-admins viewer)]
+        ['admin' ?:(allowed (admin-json r rid viewer) ~)]
+        ['ownActions' a+(turn ~(tap in (~(get ju owned.f) viewer)) |=(key=@t s+key))]
+        ['messages' a+(turn shown message-json)]
+        ['logVersion' (numb ?:(delta 2 1))]
+    ==
+  =?  fields  delta
+    :*  ['messageComplete' b+!recent]
+        ['messageFrom' (numb ?~(shown 0 ?:(recent (dec id.i.shown) 0)))]
+        fields
+    ==
+  [%o (~(gas by base.f) fields)]
+::  Log entries per protocol-2 state update. One event adds at most a few,
+::  and clients that see a gap request a snapshot.
+++  message-window  12
+++  message-json
+  |=  e=entry:rl
+  ^-  json
+  =/  m=message  value.e
+  (obj ~[['id' (numb id.e)] ['at' (numb (milliseconds:rl at.e))] ['who' s+who.m] ['text' s+text.m] ['kind' s+kind.m] ['ship' s+?~(actor.m '' (scot %p u.actor.m))]])
 ++  options-for
   |=  rid=@t
   ^-  options:opts

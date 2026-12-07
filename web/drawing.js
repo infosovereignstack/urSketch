@@ -63,7 +63,7 @@ function createDrawing({canvas, colors, canDraw, canSend=canDraw, send, error, s
   let selected='pen', color='#000000', filled=true, gesture=null, space=false;
   let retryAt=0,retryWarning=false,pending=[],optimistic=new Map(),sending=null,sendingBatch=[],canonical=[],ownActions=null,hiddenActions=new Set(),undoQueue=Promise.resolve(),sequence=0,action=0,serverCount=0,serverLast='',serverToken=null;
   let zoom=1,panX=0,panY=0,surfaceDirty=true;
-  const uid=crypto.randomUUID(), sizes=[1,2,3,4,5,6,7,8,16,32];
+  const uid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''), sizes=[1,2,3,4,5,6,7,8,16,32];
   const $=id=>document.getElementById(id);
   const paths={
     undo:'<path d="M8 6 3 11l5 5M3 11h10a7 7 0 0 1 7 7" fill="none" stroke-width="2"/>',

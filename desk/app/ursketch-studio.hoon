@@ -68,10 +68,11 @@
     ?:  ?|(=(path /events) =(path /invitations))
       ?>  =(src.bowl our.bowl)
       [~[[%give %fact ~[path] %json !>((obj:cor ~[['kind' s+'studio-invitations'] ['entries' a+(turn ~(tap by incoming.s) |=([who=@p j=json] j))]]))]] this]
-    ?:  =(path /studio)
+    ?:  ?|(=(path /studio) =(path /studio/v2))
       ?>  =(src.bowl our.bowl)
       [~[[%give %fact ~[path] %json !>(view:cor)]] this]
-    ?>  ?=([%studio @ @ ~] path)
+    ?>  ?|(?=([%studio @ @ ~] path) ?=([%studio @ @ %v2 ~] path))
+    ?>  ?=([%studio @ @ *] path)
     ?>  ?&(=((slav %p i.t.path) src.bowl) =((slav %ud i.t.t.path) session.s) (admitted:cor src.bowl))
     [~[[%give %fact ~[path] %json !>(view:cor)]] this]
   ++  on-leave
@@ -153,11 +154,26 @@
   =/  member=(unit peer:st)  (~(get by members.s) who)
   ?~  member  %.n
   active.u.member
-++  view
-  ^-  json
+++  view-head
+  ^-  (list [@t json])
   =/  peers=(list json)
     (turn (skim ~(tap by members.s) |=([who=@p p=peer:st] (present:st p now.bowl))) |=([who=@p p=peer:st] (obj ~[['ship' s+(scot %p who)] ['name' s+name.p] ['avatar' avatar.p]])))
-  (obj ~[['kind' s+'studio'] ['host' s+(scot %p our.bowl)] ['session' (numb session.s)] ['until' (numb ?:(=(until.s ~2000.1.1) 0 (div (mul 1.000 (sub until.s ~1970.1.1)) ~s1)))] ['active' b+active.s] ['access' s+access.s] ['revision' (numb revision.s)] ['prompt' s+prompt.s] ['players' a+peers] ['lines' a+(turn lines.s pack:ursketch-wire)] ['authors' (obj (turn ~(tap by authors.s) |=([key=@t who=@p] [key s+(scot %p who)])))]])
+  :~  ['host' s+(scot %p our.bowl)]
+      ['session' (numb session.s)]
+      ['until' (numb ?:(=(until.s ~2000.1.1) 0 (div (mul 1.000 (sub until.s ~1970.1.1)) ~s1)))]
+      ['active' b+active.s]
+      ['access' s+access.s]
+      ['revision' (numb revision.s)]
+      ['prompt' s+prompt.s]
+      ['players' a+peers]
+  ==
+++  view
+  ^-  json
+  (obj (welp ~[['kind' s+'studio'] ['lines' a+(turn lines.s pack:ursketch-wire)] ['authors' (obj (turn ~(tap by authors.s) |=([key=@t who=@p] [key s+(scot %p who)])))]] view-head))
+::  Protocol 2: everything but the canvas, for updates that leave it alone.
+++  meta
+  ^-  json
+  (obj (welp ~[['kind' s+'studio-meta'] ['count' (numb (lent lines.s))]] view-head))
 ::  Friends discover metadata directly from the host, never via the public directory.
 ++  listing
   ^-  json
@@ -167,24 +183,67 @@
     ?.  ?&(=(access.s 'friends') (gth until.s now.bowl))  ~
     (obj ~[['id' s+'free-draw'] ['host' s+(scot %p our.bowl)] ['title' s+(cat 3 'Free Draw by ' label)] ['mode' s+'free-draw'] ['access' s+'friends'] ['phase' s+'drawing'] ['session' (numb session.s)] ['count' (numb (lent (skim ~(tap by members.s) |=([who=@p p=peer:st] (present:st p now.bowl)))))] ['capacity' (numb 25)] ['expires' (numb (div (mul 1.000 (sub until.s ~1970.1.1)) ~s1))]])
   (obj ~[['kind' s+'studio-listing'] ['room' room]])
+::  Mutual Pals friends, scried once per publish rather than per watcher.
+++  circle
+  ^-  (set @p)
+  ?.  .^(? %gu /[(scot %p our.bowl)]/pals/[(scot %da now.bowl)]/$)  ~
+  =/  records=pals-records:st  .^(pals-records:st %gx /[(scot %p our.bowl)]/pals/[(scot %da now.bowl)]/noun)
+  (silt (skim ~(tap in incoming.records) |=(who=@p (~(has by outgoing.records) who))))
+++  admitted-in
+  |=  [who=@p friends=(set @p)]
+  ^-  ?
+  ?.  ?&(!(expired:st s now.bowl) (allowed:st s our.bowl who ?:(=(access.s 'friends') (~(has in friends) who) %.n)))  %.n
+  =/  member=(unit peer:st)  (~(get by members.s) who)
+  ?~  member  %.n
+  active.u.member
 ++  listings
   ^-  (list card:agent:gall)
-  =/  paths=(set path)  (silt (turn ~(tap by sup.bowl) |=([duct who=ship p=path] p)))
-  %+  murn  ~(tap in paths)
+  =/  paths=(list path)
+    %+  skim  ~(tap in (silt (turn ~(tap by sup.bowl) |=([duct who=ship p=path] p))))
+    |=(p=path ?=([%listing @ ~] p))
+  ?~  paths  ~
+  =/  friends=(set @p)  circle
+  =/  current=json  listing
+  %+  murn  `(list path)`paths
   |=  p=path
   ?.  ?=([%listing @ ~] p)  ~
   =/  who=@p  (slav %p i.t.p)
-  ?.  ?|(=(who our.bowl) (friend who))  `[%give %kick ~[p] ~]
-  `[%give %fact ~[p] %json !>(listing)]
-++  publish
-  ^-  (list card:agent:gall)
-  =/  paths=(set path)  (silt (turn ~(tap by sup.bowl) |=([duct who=ship p=path] p)))
-  %+  murn  ~(tap in paths)
+  ?.  ?|(=(who our.bowl) (~(has in friends) who))  `[%give %kick ~[p] ~]
+  `[%give %fact ~[p] %json !>(current)]
+::  Canvas watchers: [path protocol-2?]. Owner paths are local only.
+++  studio-subs
+  ^-  (list [p=path v2=?])
+  %+  murn  ~(tap in (silt (turn ~(tap by sup.bowl) |=([duct who=ship p=path] p))))
   |=  p=path
-  ?:  =(p /studio)  `[%give %fact ~[p] %json !>(view)]
-  ?.  ?=([%studio @ @ ~] p)  ~
-  ?:  ?&(=((slav %ud i.t.t.p) session.s) (admitted (slav %p i.t.p)))  `[%give %fact ~[p] %json !>(view)]
-  `[%give %kick ~[p] ~]
+  ^-  (unit [p=path v2=?])
+  ?+  p  ~
+    [%studio ~]            `[p %.n]
+    [%studio %v2 ~]        `[p %.y]
+    [%studio @ @ ~]        `[p %.n]
+    [%studio @ @ %v2 ~]    `[p %.y]
+  ==
+::  The full view to protocol-1 watchers; .update, if any, to protocol 2.
+++  sends
+  |=  update=(unit json)
+  ^-  (list card:agent:gall)
+  =/  subs=(list [p=path v2=?])  studio-subs
+  ?~  subs  ~
+  =/  friends=(set @p)  ?.(=(access.s 'friends') ~ circle)
+  =/  full=(unit json)
+    ?:  ?&(?=(^ update) !(lien `(list [p=path v2=?])`subs |=([p=path v2=?] !v2)))  ~
+    `view
+  %+  turn  `(list [p=path v2=?])`subs
+  |=  [p=path v2=?]
+  ^-  card:agent:gall
+  =/  packet=json  ?:(?&(v2 ?=(^ update)) u.update (need full))
+  ?.  ?=([%studio @ @ *] p)  [%give %fact ~[p] %json !>(packet)]
+  ?.  ?&(=((slav %ud i.t.t.p) session.s) (admitted-in (slav %p i.t.p) friends))
+    [%give %kick ~[p] ~]
+  [%give %fact ~[p] %json !>(packet)]
+++  publish  (sends ~)
+++  publish-meta  (sends `meta)
+::  Expiry timers sit at the 30-second slot after .until. Renewals in the
+::  same slot touch nothing; a moved slot cancels the previous one first.
 ++  expiry-slot
   |=  until=@da
   ^-  @da
@@ -215,6 +274,8 @@
 ++  directory-card
   ^-  card:agent:gall
   [%give %fact ~[/directory] %json !>((obj ~[['kind' s+'studio-directory'] ['rooms' a+(turn ~(tap by live-directory) |=([who=@p j=json] j))]]))]
+::  The coordinator's directory ticks at aligned 30-second slots, so the
+::  pending timer is always at the next slot and re-arming can cancel it.
 ++  directory-cards
   |=  rearm=?
   ^-  (list card:agent:gall)
@@ -259,23 +320,33 @@
     ?:  =(src.bowl our.bowl)
       =.  s  s(active %.y, until (add now.bowl ~m2))
       =.  s  s(members (~(put by members.s) src.bowl [(text j 'name') (field j 'avatar') %.y now.bowl now.bowl]))
-      [(welp publish (snoc (expiry-cards session.was until.was) advertise)) s]
+      [(welp publish-meta (snoc (expiry-cards session.was until.was) advertise)) s]
     ?>  ?&((gth until.s now.bowl) =((number j 'session') session.s) (permitted src.bowl) ?|((~(has by members.s) src.bowl) (lth (lent (skim ~(tap by members.s) |=([who=@p p=peer:st] (present:st p now.bowl)))) 25)))
     =/  name=@t  (text j 'name')
     ?>  ?&((gth (met 3 name) 0) (lte (met 3 name) 96) (lte (met 3 (en:json:html (field j 'avatar'))) 4.096))
     =.  s  s(members (~(put by members.s) src.bowl [name (field j 'avatar') %.y now.bowl now.bowl]))
-    [(snoc publish advertise) s]
+    [(snoc publish-meta advertise) s]
   ?>  ?&((admitted src.bowl) =((number j 'session') session.s))
+  ::  Protocol-2 watchers that saw a gap ask for the full canvas again.
+  ?:  =(action 'sync')
+    =/  full=json  view
+    :_  s
+    %+  murn  studio-subs
+    |=  [p=path v2=?]
+    ^-  (unit card:agent:gall)
+    ?.  v2  ~
+    ?.  ?|(?&(=(p /studio/v2) =(src.bowl our.bowl)) ?&(?=([%studio @ @ %v2 ~] p) =((slav %p i.t.p) src.bowl)))  ~
+    `[%give %fact ~[p] %json !>(full)]
   ?:  =(action 'heartbeat')
     =/  member=peer:st  (~(got by members.s) src.bowl)
     =.  s  s(members (~(put by members.s) src.bowl member(seen now.bowl)))
     =.  s  ?:(=(src.bowl our.bowl) s(until (add now.bowl ~m2)) s)
-    [(welp publish (welp ?:(=(src.bowl our.bowl) (expiry-cards session.was until.was) ~) ~[advertise])) s]
+    [(welp publish-meta (welp ?:(=(src.bowl our.bowl) (expiry-cards session.was until.was) ~) ~[advertise])) s]
   ?:  =(action 'leave')
     =/  member=peer:st  (~(got by members.s) src.bowl)
     =.  s  s(members (~(put by members.s) src.bowl member(active %.n, seen now.bowl)))
     =.  s  ?:(=(src.bowl our.bowl) s(active %.n, until (add now.bowl ~m2)) s)
-    [(welp publish (welp ?:(=(src.bowl our.bowl) (expiry-cards session.was until.was) ~) ~[advertise])) s]
+    [(welp publish-meta (welp ?:(=(src.bowl our.bowl) (expiry-cards session.was until.was) ~) ~[advertise])) s]
   ?:  =(action 'invite')
     ?>  =(src.bowl our.bowl)
     =/  who=@p  (slav %p (text j 'ship'))
@@ -287,7 +358,7 @@
     =/  access=@t  (text j 'access')
     ?>  (lien `(list @t)`~['private' 'friends' 'public'] |=(v=@t =(v access)))
     =.  s  s(access access)
-    [(snoc publish advertise) s]
+    [(snoc publish-meta advertise) s]
   ?:  =(action 'import')
     ?>  =(src.bowl our.bowl)
     =/  raw=json  (field j 'lines')
@@ -300,17 +371,24 @@
     ?>  (gth (lent bank) 0)
     =/  index=@ud  (mod (mug [now.bowl revision.s]) (lent bank))
     =.  s  s(prompt (snag index bank), revision +(revision.s))
-    [publish s]
+    [publish-meta s]
   ?:  =(action 'chat')
     =/  message=@t  (text j 'text')
     ?>  ?&((gth (met 3 message) 0) (lte (met 3 message) 240))
     =/  member=peer:st  (~(got by members.s) src.bowl)
-    =/  paths=(list path)  (skim (turn ~(tap by sup.bowl) |=([duct who=ship p=path] p)) |=(p=path ?|(=(p /studio) ?&(?=([%studio @ @ ~] p) =((slav %ud i.t.t.p) session.s) (admitted (slav %p i.t.p))))))
+    =/  friends=(set @p)  ?.(=(access.s 'friends') ~ circle)
+    =/  paths=(list path)
+      %+  murn  studio-subs
+      |=  [p=path v2=?]
+      ^-  (unit path)
+      ?.  ?=([%studio @ @ *] p)  `p
+      ?.  ?&(=((slav %ud i.t.t.p) session.s) (admitted-in (slav %p i.t.p) friends))  ~
+      `p
     [~[[%give %fact paths %json !>((obj ~[['kind' s+'studio-chat'] ['name' s+name.member] ['text' s+message] ['ship' s+(scot %p src.bowl)]]))]] s]
   ?:  =(action 'undo')
     =/  key=@t  (text j 'undoAction')
     ?>  =(`src.bowl (~(get by authors.s) key))
-    =.  s  s(lines (skip lines.s |=(l=line =((action-key:ursketch-game id.l) key))), authors (~(del by authors.s) key), revision +(revision.s))
+    =.  s  s(lines (skip lines.s |=(l=line (has-key:ursketch-game id.l key))), authors (~(del by authors.s) key), revision +(revision.s))
     [publish s]
   ?>  =(action 'draw')
   =/  raw=json  (field j 'lines')
@@ -325,6 +403,8 @@
     =/  key=@t  (action-key:ursketch-game id.i.rest)
     ?>  ?&(!=('' key) =(src.bowl (~(gut by acc) key src.bowl)))
     $(rest t.rest, acc (~(put by acc) key src.bowl))
+  ::  Retries can arrive long after newer strokes. Retain the full ID guard.
+  =/  before=@ud  (lent lines.s)
   =/  known=(set @t)  (silt (turn lines.s |=(l=line id.l)))
   =/  fresh=(list line)
     =/  out=(list line)  ~
@@ -333,5 +413,15 @@
     ?:  (~(has in known) id.i.batch)  $(batch t.batch)
     $(batch t.batch, known (~(put in known) id.i.batch), out [i.batch out])
   =.  s  s(lines (welp lines.s fresh), authors authors, revision +(revision.s))
-  [publish s]
+  ::  Protocol 2 gets only the new commands and their owners.
+  =/  update=json
+    %-  obj
+    :~  ['kind' s+'studio-draw']
+        ['session' (numb session.s)]
+        ['revision' (numb revision.s)]
+        ['from' (numb before)]
+        ['lines' a+(turn fresh pack:ursketch-wire)]
+        ['authors' (obj (turn fresh |=(l=line [(action-key:ursketch-game id.l) s+(scot %p src.bowl)])))]
+    ==
+  [(sends `update) s]
 --

@@ -27,3 +27,28 @@ and the original two-minute expiry retained.
 Native tests run on the suspended validation desk. They exercise reloads, stale
 wakes, same-slot renewals, cancellation and social recovery. Returned Behn, Pals,
 Groups and Ames cards are never executed by those synthetic tests.
+
+## Drawing protocols
+
+Versioned `/stream/.../v2`, `/lobby/v2` and Free Draw `/studio/.../v2` paths
+preserve older clients and fall back to the original paths on older hosts.
+Room frames are shared across recipients; private answers and messages remain
+viewer-specific. Drawing batches travel between ships as compact typed nouns,
+then become the existing JSON at the recipient's ship. State updates carry a
+recent message window, with snapshot recovery if a gap is detected. Lobby
+updates carry the changed room instead of every room.
+
+Free Draw sends stroke deltas and canvas-free metadata. Duplicate deltas are
+ignored and gaps request a full snapshot. Full views are computed only when
+needed. All retained command IDs remain eligible for duplicate checking: the
+proposed 1,024-ID shortcut was rejected because a delayed retry could duplicate
+an old stroke. Drawing action prefixes retain 128 bits of randomness. Gallery
+metadata is indexed independently of compact drawing payloads; existing state
+versions migrate without discarding saved art.
+
+Native tests cover codec equivalence, proxy reconstruction, missing/duplicate
+patches, mixed legacy/v1/v2 delivery, private viewer fields, forged viewer paths,
+retained-stroke retries, gallery migration and contributor-only local saves.
+Browser tests cover Free Draw deltas, gap recovery, old-host fallback and the
+complete mode-navigation/local-save flow. Tests do not transmit real drawings
+or create production rooms.
