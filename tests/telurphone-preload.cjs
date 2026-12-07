@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 (async()=>{
  const browser=await chromium.launch(),page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.setContent('<canvas id="canvas"></canvas>');await page.clock.install();
- for(const file of ['web/drawing.js','web/archive.js','web/telurphone.js'])await page.addScriptTag({content:read(file)});
+ for(const file of ['web/drawing.js','web/archive.js','web/telephone-screens.js','web/telurphone.js'])await page.addScriptTag({content:read(file)});
  await page.evaluate(()=>{
   window.calls=[];window.changes=0;window.server=new Map();window.dropNext=false;window.holdChunks=false;window.held=[];
   window.cache=createTelurphoneAssets({changed:()=>changes++,command:async(action,body)=>{

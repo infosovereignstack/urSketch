@@ -20,7 +20,7 @@ async function openGroupsLounge(join){
   if(tab.closed)throw new Error('The Groups tab was closed. Open the Lounge again.');
   tab.location.replace(URSKETCH_LOUNGE_ROUTE);return tab;
 }
-function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify,join,getPrefs=()=>({}),watchDms=null,onFriendsChange=()=>{},chat=null,voice=null,inviteRoom=null,studio=()=>null,currentRoom=()=>null,joinLounge=async()=>{throw new Error('Lounge joining is unavailable.');}}){
+function createSocial({self,externalNotifications=()=>0,perform,subscribe,unsubscribe,profile,inspect,notify,join,getPrefs=()=>({}),watchDms=null,onFriendsChange=()=>{},chat=null,voice=null,inviteRoom=null,studio=()=>null,currentRoom=()=>null,joinLounge=async()=>{throw new Error('Lounge joining is unavailable.');}}){
   const $=id=>document.getElementById(id);
   let data={peers:[]},sub=null,opening=null,inspected=null,signature='',presenceAt=0,presenceKey='';
   const alertKey='ursketch.social-alerts.v1';
@@ -103,7 +103,7 @@ function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify
   }
   const context=node('div','friend-context');context.setAttribute('role','menu');context.hidden=true;$('friends-dialog').append(context);
   function hideContext(){context.hidden=true;}
-  function roomLabel(p){const room=p?.room||'',mode=p?.mode==='telurphone'||room.startsWith('phone-')?'telurphone':p?.mode==='free-draw'||room.startsWith('free-draw-')?'Free Draw':p?.mode==='unveil'?'Unveil':'urSketch';return mode===p.title?mode:mode+' - '+p.title;}
+  function roomLabel(p){const room=p?.room||'',mode=p?.mode==='voicemail'||room.startsWith('vm-')?'Voicemail':p?.mode==='telurphone'||room.startsWith('phone-')?'telurphone':p?.mode==='free-draw'||room.startsWith('free-draw-')?'Free Draw':p?.mode==='unveil'?'Unveil':'urSketch';return mode===p.title?mode:mode+' - '+p.title;}
   function group(p){return livePresence(p.presence)?0:p.presence?.expires>Date.now()?1:2;}
   async function invite(p){if(studio()?.canInvite)return studio().invite(p.ship);if(inviteRoom&&currentRoom())return inviteRoom(p);throw Error('Join a room before inviting a friend.');}
   function openContext(p,anchor,event){
@@ -125,7 +125,7 @@ function createSocial({self,perform,subscribe,unsubscribe,profile,inspect,notify
     for(const link of document.querySelectorAll('.pals-open'))link.parentElement.hidden=data.palsReady!==true;
     for(const note of document.querySelectorAll('.pals-install-note'))note.hidden=data.palsReady===true;
     const unseen=visibleAlerts().filter(a=>a.unread);
-    for(const dot of document.querySelectorAll('.friend-dot'))dot.hidden=!pending.length&&!unseen.length;
+    for(const dot of document.querySelectorAll('.friend-dot'))dot.hidden=!pending.length&&!unseen.length&&!externalNotifications();
     for(const id of ['friends-open','browser-friends'])$(id).setAttribute('aria-label',pending.length||unseen.length?`Friends — ${pending.length} friend requests, ${unseen.length} new notifications`:'Friends');
     if(!$('friends-dialog').open)return;
     const noticeList=$('friend-alerts');if(noticeList){const notices=visibleAlerts().filter(a=>a.kind==='start');$('friend-alerts-section').hidden=!notices.length;noticeList.replaceChildren();for(const a of notices.slice().reverse()){const row=node('div','friend-alert'),p=peer(a.ship);row.append(node('span','',`${p.name||a.name} opened urSketch.`));noticeList.append(row);}}

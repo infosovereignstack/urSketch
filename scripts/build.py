@@ -17,6 +17,9 @@ from wordlists import build as build_wordlists
 from release import VERSION, LOGO_SVG, ICON_DATA_URL, FAVICON_URL
 
 ROOT = Path(__file__).resolve().parents[1]
+voicemail_host=json.loads((ROOT/'web/voicemail-config.json').read_text())['host']
+if not re.fullmatch(r'~[a-z-]+',voicemail_host) or not re.search(r'^\+\+  host  '+re.escape(voicemail_host)+r'$',(ROOT/'desk/lib/ursketch-voicemail.hoon').read_text(),re.M):
+    raise ValueError('Voicemail frontend and native host must match')
 build_wordlists()
 prompt_path=ROOT/'wordlists/telurphone-prompts.md'
 telephone_prompts=re.findall(r'^- (.+)$',prompt_path.read_text(),re.M)
@@ -82,11 +85,11 @@ for name in ('swing','peter','goblin'):
     theme_css=theme_css.replace('SPIDER_MAN_'+name.upper()+'_IMAGE',assets['themes/spider-man/'+name+'.png']['url'])
 editor_css=(ROOT/'web/theme-editor.css').read_text().replace('THEME_EDITOR_FROST_IMAGE',assets['themes/winter/frost.jpg']['url']).replace('THEME_EDITOR_CLASSIC_METAL_IMAGE','data:image/svg+xml;base64,'+base64.b64encode((ROOT/'web/classic-assets/metal.svg').read_bytes()).decode()).replace('THEME_EDITOR_LOGO_IMAGE',assets['images/ursketch-logo.png']['url'])
 html = html.replace('/* URSKETCH_CSS */', (ROOT / 'web/style.css').read_text().replace('/* URSKETCH_CLASSIC */', classic).replace('/* URSKETCH_CONNECT */', (ROOT/'web/connect.css').read_text()).replace('/* URSKETCH_BROWSER */', (ROOT/'web/browser.css').read_text()+'\n'+(ROOT/'web/gallery.css').read_text()).replace('/* URSKETCH_BLINGEE */', (ROOT/'web/blingee.css').read_text()).replace('/* URSKETCH_THEMES */',theme_css))
-html=html.replace('</style>',(ROOT/'web/settings-layout.css').read_text()+(ROOT/'web/social.css').read_text()+(ROOT/'web/chrome.css').read_text()+(ROOT/'web/solo.css').read_text()+(ROOT/'web/telurphone.css').read_text()+(ROOT/'web/friends-panel.css').read_text()+editor_css+'</style>',1)
+html=html.replace('</style>',(ROOT/'web/settings-layout.css').read_text()+(ROOT/'web/social.css').read_text()+(ROOT/'web/chrome.css').read_text()+(ROOT/'web/solo.css').read_text()+(ROOT/'web/telurphone.css').read_text()+(ROOT/'web/friends-panel.css').read_text()+(ROOT/'web/voicemail.css').read_text()+editor_css+'</style>',1)
 for name in ('skip', 'done'):
     uri = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / f'web/hint-{name}.svg').read_bytes()).decode()
     html = html.replace(f'DEFAULT_HINT_{name.upper()}_IMAGE', uri)
-html=html.replace('/* URSKETCH_TELURPHONE */',(ROOT/'web/telurphone.js').read_text().replace('/* URSKETCH_TELEPHONE_EXAMPLES */null',json.dumps(telephone_prompts)))
+html=html.replace('/* URSKETCH_TELURPHONE */',((ROOT/'web/telephone-screens.js').read_text()+'\n'+(ROOT/'web/telurphone.js').read_text()+'\n'+(ROOT/'web/voicemail.js').read_text()).replace('/* URSKETCH_TELEPHONE_EXAMPLES */null',json.dumps(telephone_prompts)))
 html = html.replace('/* URSKETCH_DRAWING */', 'window.URSKETCH_SHIP=URSKETCH_SHIP_VALUE;/* URSKETCH_DRAWING */', 1)
 html=html.replace('/* URSKETCH_SCREENSHOT */', '')
 characters=json.loads((ROOT/'web/characters.json').read_text())
@@ -108,7 +111,7 @@ discovery_host=json.loads((ROOT/'web/discovery-config.json').read_text())['host'
 if not re.fullmatch(r'~[a-z-]+',discovery_host): raise ValueError('Invalid discovery coordinator')
 html=html.replace('/* URSKETCH_SOLO */',(ROOT/'web/solo.js').read_text())
 assert ('++  coordinator  '+discovery_host) in (ROOT/'desk/lib/ursketch-social-config.hoon').read_text(), 'Discovery coordinator mismatch'
-html = html.replace('/* URSKETCH_JS */', (ROOT / 'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',assets['images/pencil.svg']['url']).replace('URSKETCH_DISCOVERY_HOST', json.dumps(discovery_host)).replace('URSKETCH_SERVER_CATALOG',json.dumps(servers,separators=(',',':'))).replace('URSKETCH_TELURPHONE_SERVERS',json.dumps(telephone_servers,separators=(',',':'))).replace('URSKETCH_CUE_URLS', json.dumps(cue_urls)))
+html = html.replace('/* URSKETCH_JS */', (ROOT / 'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',assets['images/pencil.svg']['url']).replace('URSKETCH_DISCOVERY_HOST', json.dumps(discovery_host)).replace('URSKETCH_SERVER_CATALOG',json.dumps(servers,separators=(',',':'))).replace('URSKETCH_TELURPHONE_SERVERS',json.dumps(telephone_servers,separators=(',',':'))).replace('URSKETCH_CUE_URLS', json.dumps(cue_urls)).replace('URSKETCH_VOICEMAIL_HOST',json.dumps(json.loads((ROOT/'web/voicemail-config.json').read_text())['host'])))
 html=html.replace('/* URSKETCH_STORE */',(ROOT/'web/ship-store.js').read_text())
 html=html.replace('/* URSKETCH_THEME_EDITOR */',(ROOT/'web/theme-editor.js').read_text())
 before, after = html.split('URSKETCH_SHIP_VALUE', 1)

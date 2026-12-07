@@ -1,5 +1,5 @@
 /* Room-admin actions are validated again by the hosting ship. */
-function createRoomAdmin({getState,perform,notify,hasCreatedRooms=()=>false}){
+function createRoomAdmin({getState,perform,notify,hasCreatedRooms=()=>false,externalAdmin=()=>false}){
   const $=id=>document.getElementById(id);let signature='',busy=false;
   const choices=[['default','Default'],['easy','Easy'],['hard','Hard'],['urbit','Urbit Words'],['milady','Milady Words']];
   const lorem='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vitae erat at neque interdum facilisis. Sed posuere, arcu quis commodo tincidunt, justo urna consequat velit, vitae aliquet nisl augue quis ipsum.';
@@ -35,7 +35,7 @@ function createRoomAdmin({getState,perform,notify,hasCreatedRooms=()=>false}){
     }catch(e){$('admin-status').textContent=e.message;}finally{event.target.value='';}
   };
   function render(state){
-    const allowed=!!state?.admin;const visible=allowed||hasCreatedRooms();$('tab-admin').hidden=!visible;if(!visible&&$('tab-admin').getAttribute('aria-selected')==='true')$('tab-general').click();$('admin-controls').hidden=!allowed;$('admin-unavailable').hidden=allowed;document.body.classList.toggle('room-owner',allowed);
+    const allowed=!!state?.admin;const visible=allowed||hasCreatedRooms()||externalAdmin();$('tab-admin').hidden=!visible;if(!visible&&$('tab-admin').getAttribute('aria-selected')==='true')$('tab-general').click();$('admin-controls').hidden=!allowed;$('admin-unavailable').hidden=allowed;document.body.classList.toggle('room-owner',allowed);
     if(!allowed){signature='';return;}
     $('admin-access-section').hidden=!state.gameAdmin;
     $('admin-end-game').disabled=busy||state.phase==='waiting'&&!state.started;$('admin-reset-timer').disabled=state.phase!=='drawing'||busy;

@@ -1,0 +1,102 @@
+/+  *ursketch-types, v=ursketch-voicemail, t=ursketch-telurphone
+/=  vm  /app/ursketch-voicemail
+:-  %say
+|=  [[now=@da eny=@uvJ bek=beak:clay] [[desk=@tas ~] *]]
+=/  a=person:v  ['Alice' ['white' 'neutral' 'none']]
+=/  b=person:v  ['Bob' ['black' 'neutral' 'none']]
+=/  stamp=@da  ~2026.12.6
+=/  r=thread:v  (fresh:v 'An unexpected afternoon' ~zod a 10 120 420 120 stamp)
+?>  ?&((eligible:v r ~zod) =((duration:v r) 120) =((task:v r) 'write'))
+?>  (same-title:v 'A purple kitten' 'I drew a purple kitten sleeping')
+?>  (same-title:v 'abcdefghij' 'Here is abcdefghiX on a wall')
+?>  !(same-title:v 'Voicemail with friends' 'A kitten riding a bicycle')
+=.  r  (join:v r ~nec b)
+=.  r  (reserve:v r ~zod 'first' stamp)
+?>  =((expiry:v (need claim.r)) (add stamp ~m3))
+?>  ?=(~ (mole |.((reserve:v r ~nec 'second' stamp))))
+=.  r  (ready:v r ~zod 'first' stamp)
+?>  =(deadline:(need claim.r) (add stamp ~s120))
+=/  c=reservation:v  (need claim.r)
+=.  r  r(claim `c(draft draft.c(text 'A kitten riding a bicycle')))
+=.  r  (finish:v r ~zod 'first' stamp)
+?>  ?&((~(has in used.r) ~zod) !(eligible:v r ~zod) =((task:v r) 'draw') =(1 (lent entries.r)))
+=.  r  (reserve:v r ~nec 'drawing' stamp)
+=.  r  (ready:v r ~nec 'drawing' stamp)
+?>  =(deadline:(need claim.r) (add stamp ~s420))
+=/  ink=line  ['#000000' 3 10 10 100 100 %stroke 100 %.n 0 'stroke:1']
+=/  c=reservation:v  (need claim.r)
+=.  r  r(claim `c(draft draft.c(lines ~[ink])))
+=.  r  (finish:v r ~nec 'drawing' stamp)
+=.  r  (join:v r ~bud a)
+=.  r  (reserve:v r ~bud 'guessing' stamp)
+?>  =(need:(need claim.r) 1)
+?>  ?=(~ (mole |.((ready:v r ~bud 'guessing' stamp))))
+=.  r  (loaded:v r ~bud 'guessing' 1 hash:(need claim.r) stamp)
+=.  r  (ready:v r ~bud 'guessing' stamp)
+?>  =(deadline:(need claim.r) (add stamp ~s120))
+=/  expired=thread:v  (release:v r)
+?>  ?&(?=(~ claim.expired) !(~(has in used.expired) ~bud) =(entries.expired entries.r) (eligible:v expired ~bud))
+=/  agent=agent:gall  vm
+::  Exercise the real agent with synthetic state; returned cards are not executed.
+=/  bowl=bowl:gall  *bowl:gall
+=.  bowl  bowl(our host:v, src ~bud, now stamp)
+=/  saved=state:v  [%0 (~(put by *(map @t thread:v)) 'vm-test' r) ~]
+=/  initial=agent:gall  ~(. agent bowl)
+=/  restored  (on-load:initial !>(saved))
+=/  claimant=agent:gall  +.restored
+=/  watched  (on-watch:claimant /thread/vm-test/~bud)
+=/  fact=card:agent:gall  (snag 0 -.watched)
+?>  ?=([%give %fact *] fact)
+=/  packet=json  !<(json +.+.+.+.fact)
+?>  ?=(%o -.packet)
+?>  ?&(!(~(has by p.packet) 'lines') !(~(has by p.packet) 'previous') (~(has by p.packet) 'nonce'))
+?>  ?=(^ (mole |.((on-watch:claimant /asset/vm-test/~bud/guessing/previous/0))))
+=/  outsider=agent:gall  ~(. claimant bowl(src ~wes))
+?>  ?=(~ (mole |.((on-watch:outsider /asset/vm-test/~bud/guessing/previous/0))))
+?>  ?=(~ (mole |.((on-watch:outsider /asset/vm-test/~wes/guessing/previous/0))))
+?>  ?=(~ (mole |.((on-watch:claimant /album/vm-test/~bud/0/0))))
+=/  owner=agent:gall  ~(. claimant bowl(src ~zod))
+=/  end=json  (need (de:json:html '{"action":"end","host":"~picter-dozzod-sarhut","room":"vm-test","request":"end"}'))
+?>  ?=(~ (mole |.((on-poke:outsider %json !>(end)))))
+=/  ended  (on-poke:owner %json !>(end))
+=/  ended-state=state:v  !<(state:v on-save:+.ended)
+?>  ended:(~(got by threads.ended-state) 'vm-test')
+=/  viewer=agent:gall  ~(. +.ended bowl(src ~wes))
+?>  ?=(^ (mole |.((on-watch:viewer /album/vm-test/~wes/0/0))))
+=/  delete=json  (need (de:json:html '{"action":"delete","host":"~picter-dozzod-sarhut","room":"vm-test","request":"delete"}'))
+?>  ?=(~ (mole |.((on-poke:owner %json !>(delete)))))
+=/  admin=agent:gall  ~(. claimant bowl(src ~sarhut))
+=/  deleted  (on-poke:admin %json !>(delete))
+=/  deleted-state=state:v  !<(state:v on-save:+.deleted)
+?>  ?=(~ threads.deleted-state)
+::  Drawing commands are bounded, idempotent, and private to the claim.
+=/  dr=thread:v  r(entries (scag 1 entries.r), used (silt ~[~zod]), claim ~)
+=.  dr  (reserve:v dr ~nec 'ink' stamp)
+=.  dr  (ready:v dr ~nec 'ink' stamp)
+=/  drawing-state=state:v  [%0 (~(put by *(map @t thread:v)) 'vm-test' dr) ~]
+=/  painter=agent:gall  +:(on-load:~(. agent bowl(src ~nec)) !>(drawing-state))
+=/  ink-json=json  (need (de:json:html '{"action":"draw","host":"~picter-dozzod-sarhut","room":"vm-test","request":"ink","nonce":"ink","lines":[[0,0,3,10,10,100,100,100,false,0,"pen:1"]],"width":1000,"height":700}'))
+=/  painted  (on-poke:painter %json !>(ink-json))
+=/  duplicate  (on-poke:+.painted %json !>(ink-json))
+=/  painted-state=state:v  !<(state:v on-save:+.duplicate)
+=/  drawn=thread:v  (~(got by threads.painted-state) 'vm-test')
+?>  =(1 (lent lines.draft:(need claim.drawn)))
+=/  ink-fact=card:agent:gall  (snag 0 -.painted)
+?>  ?=([%give %fact *] ink-fact)
+?>  =(~[/thread/vm-test/~nec] -.+.+.ink-fact)
+::  A real expired alarm releases the claim and never adds an entry.
+=/  late=agent:gall  ~(. +.painted bowl(src ~nec, now (add stamp ~s421)))
+=/  alarm-path=wire  /turn/vm-test/[(scot %ud token.drawn)]/[(scot %da (expiry:v (need claim.drawn)))]
+=/  elapsed  (on-arvo:late alarm-path [%behn %wake ~])
+=/  elapsed-state=state:v  !<(state:v on-save:+.elapsed)
+=/  released=thread:v  (~(got by threads.elapsed-state) 'vm-test')
+?>  ?&(?=(~ claim.released) =(1 (lent entries.released)) !(~(has in used.released) ~nec))
+::  Notification spoofing is rejected even when the client agent is local.
+=/  client=agent:gall  ~(. agent bowl(our ~zod, src ~wes))
+=/  notice=json  (need (de:json:html '{"action":"notification","id":"notice","room":"vm-test","at":1,"read":false}'))
+?>  ?=(~ (mole |.((on-poke:client %json !>(notice)))))
+=/  sender=agent:gall  ~(. client bowl(our ~zod, src host:v))
+=/  notified  (on-poke:sender %json !>(notice))
+=/  inbox-state=state:v  !<(state:v on-save:+.notified)
+?>  (~(has by inbox.inbox-state) 'notice')
+[%noun 'PASS: durable one-player start, title similarity, atomic claims, single completed participation, private transfer readiness before timers, 120/420/120 durations, and timeout release without submission; native agent compiled; private assets, finished-only albums, creator management, admin-only deletion and authenticated notifications']
