@@ -184,7 +184,7 @@
     |=  [rid=@t r=room]
     (publish rid)
   :_  state
-  (welp retired (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp (welp views (lobby-cards ~)) (welp turns (welp (preload-cards *(map @t room)) presence)))))
+  (welp retired (welp ~[[%pass /bind %arvo %e %connect [~ /apps/ursketch] %ursketch]] (welp eyre-cache (welp (welp views (lobby-cards ~)) (welp turns (welp (preload-cards *(map @t room)) presence))))))
 ++  poke
   |=  [=mark =vase]
   ^-  (quip card state-21)
@@ -869,16 +869,49 @@
       [%give %fact ~[/http-response/[id]] %http-response-data !>(`[(met 3 body) body])]
       [%give %kick ~[/http-response/[id]] ~]
   ==
+++  media-headers
+  |=  [mime=@t etag=@t]
+  ^-  (list [@t @t])
+  :~  ['Content-Type' mime]
+      ['Cache-Control' 'private, max-age=31536000, immutable']
+      ['ETag' etag]
+      ['Accept-Ranges' 'none']
+      ['X-Content-Type-Options' 'nosniff']
+  ==
+::  Script and style bundles go into Eyre's response cache, so loading them
+::  never pokes this agent (and the runtime can answer without an event).
+::  One previous bundle generation remains available during updates. Older
+::  cache entries are cleared without touching other media. Authentication is
+::  still required: Eyre answers unauthenticated requests with 403.
+++  eyre-cache
+  ^-  (list card)
+  ::  Synthetic bowls have no running desk. Never scry a missing foreign desk.
+  ?:  =(q.byk.bowl %$)  ~
+  =/  current=(set @t)  (silt (turn cached:ursketch-media |=([url=@t *] url)))
+  =/  known=(map @t [@ud (unit *)])
+    %-  fall  :_  ~
+    (mole |.(.^((map @t [@ud (unit *)]) %e /[(scot %p our.bowl)]/cache/[(scot %da now.bowl)])))
+  =/  stale=(list card)
+    %+  murn  ~(tap by known)
+    |=  [url=@t aeon=@ud entry=(unit *)]
+    ^-  (unit card)
+    ?~  entry  ~
+    ?.  ?&(=('/apps/ursketch/media/' (end [3 21] url)) ?=(^ (find (trip '/web/') (trip url))))  ~
+    ?:  (~(has in current) url)  ~
+    `[%pass /eyre-cache %arvo %e %set-response url ~]
+  %+  weld  stale
+  %+  murn  cached:ursketch-media
+  |=  [url=@t mime=@t etag=@t file=path]
+  ^-  (unit card)
+  =/  location=path  (weld /[(scot %p our.bowl)]/[(scot %tas q.byk.bowl)]/[(scot %da now.bowl)] file)
+  ?.  .^(? %cu location)  ~
+  =/  data=(unit octs)  (mole |.(.^(octs %cx location)))
+  ?~  data  ~
+  `[%pass /eyre-cache %arvo %e %set-response url `[%.y %payload [200 (media-headers mime etag)] `u.data]]
 ++  respond-media
   |=  [id=@ta mime=@t etag=@t body=octs]
   ^-  (quip card state-21)
-  =/  headers=(list [@t @t])
-    :~  ['Content-Type' mime]
-        ['Cache-Control' 'private, max-age=31536000, immutable']
-        ['ETag' etag]
-        ['Accept-Ranges' 'none']
-        ['X-Content-Type-Options' 'nosniff']
-    ==
+  =/  headers=(list [@t @t])  (media-headers mime etag)
   :_  state
   :~  [%give %fact ~[/http-response/[id]] %http-response-header !>([200 headers])]
       [%give %fact ~[/http-response/[id]] %http-response-data !>(`body)]

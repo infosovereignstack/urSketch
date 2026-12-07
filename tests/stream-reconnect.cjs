@@ -2,7 +2,7 @@
 const fs=require('fs'),assert=require('assert/strict');const{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');const app=fs.readFileSync('web/app.js','utf8');
 (async()=>{const b=await chromium.launch(),p=await b.newPage();await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<div></div>'}));await p.goto('http://localhost:18889/test');await p.addScriptTag({content:`
 const SELF='~zod';let recoveryTarget='',recoverySub=null,savedRoom=null,state={},globalChatSub=null,connectionReady=false,connectPage=false;const knownHosts=new Map();
-window.calls=[];function connection(s,ready){connectionReady=ready;}function restartRoomUpdates(){calls.push('room-rewatch');}function connectLoungeAfterRooms(){calls.push('lounge');}function watchHost(){}const social={reconnect(){calls.push('social');}},sketchbook={reconnect(){}},solo={reconnect(){}},phone={reconnect(){}};
+window.calls=[];function connection(s,ready){connectionReady=ready;}function restartRoomUpdates(){calls.push('room-rewatch');}function connectLoungeAfterRooms(){calls.push('lounge');}function watchHost(){}const social={reconnect(){calls.push('social');}},sketchbook={reconnect(){}},solo={reconnect(){}},phone={reconnect(){}},voicemail={reconnect(){}};
 window.EventSource=class {static CLOSED=2;constructor(url){this.url=url;this.readyState=1;}close(){this.readyState=2;}};
 ${app.slice(app.indexOf('class Eyre {'),app.indexOf('// A restored lobby'))}
 window.api=new Eyre();api.send=async()=>1;api.subscribe=async()=>99;api.unsubscribe=async()=>{};

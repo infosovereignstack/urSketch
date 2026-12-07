@@ -52,3 +52,25 @@ retained-stroke retries, gallery migration and contributor-only local saves.
 Browser tests cover Free Draw deltas, gap recovery, old-host fallback and the
 complete mode-navigation/local-save flow. Tests do not transmit real drawings
 or create production rooms.
+
+## Asset caching
+
+Play/Connect and Intro now load content-hashed JS/CSS files. The Hoon page
+contains about 76 KB of markup instead of the client code and styles. The first
+visit still downloads those bundles; repeat visits can reuse the browser cache.
+Eyre also receives authenticated immutable responses for the bundles, avoiding
+an agent event for each cached file request. Both import tooling and JS/CSS marks
+preserve exact byte lengths, including trailing zero bytes.
+
+The cache loader uses the running desk from Gall's bowl and checks file existence
+before reading. Synthetic bowls skip loading, and missing files skip without a
+pending scry. Only old urSketch `/web/` bundle entries are cleared. The current
+and previous bundle versions remain available so an update does not invalidate
+a page loading the previous version. Older state molds and test generators stay
+on the desk, and the existing Landscape tile is retained.
+
+Validation includes native cache-card authentication and absent-file checks;
+browser tests run the actual split Intro, Connect and game client, plus private
+Voicemail claims/admin screens, Telurphone drawing/preload/replay, Free Draw and
+reconnection. Publication verification checks authenticated bundle bytes and
+MIME/cache headers and rejects unauthenticated bundle access.

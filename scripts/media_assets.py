@@ -3,7 +3,7 @@ import hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MIMES = {'.mp4':'video/mp4','.mp3':'audio/mpeg','.jpg':'image/jpeg','.png':'image/png','.ogg':'audio/ogg','.wav':'audio/wav','.webm':'video/webm','.svg':'image/svg+xml'}
+MIMES = {'.mp4':'video/mp4','.mp3':'audio/mpeg','.jpg':'image/jpeg','.png':'image/png','.ogg':'audio/ogg','.wav':'audio/wav','.webm':'video/webm','.svg':'image/svg+xml','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'}
 
 def media_assets():
     assets = {}
@@ -21,5 +21,13 @@ def write_media(assets):
         parts = ['media',*name.rsplit('.',1)[0].split('/'),name.rsplit('.',1)[1]]
         path = '/' + '/'.join("['"+part+"']" for part in parts)
         lines.extend([f"  ?:  =(url '{asset['url']}')",f"    `['{asset['mime']}' '\"{asset['sha256']}\"' {path}]"])
-    lines += ['  ~','--','']
+    lines += ['  ~']
+    # Script and style bundles, preloaded into Eyre's response cache.
+    lines += ['++  cached','  ^-  (list [url=@t mime=@t etag=@t file=path])','  :~']
+    for name,asset in assets.items():
+        if not name.startswith('web/'): continue
+        parts = ['media',*name.rsplit('.',1)[0].split('/'),name.rsplit('.',1)[1]]
+        path = '/' + '/'.join("['"+part+"']" for part in parts)
+        lines.append(f"    ['{asset['url']}' '{asset['mime']}' '\"{asset['sha256']}\"' {path}]")
+    lines += ['  ==','--','']
     (ROOT/'desk/lib/ursketch-media.hoon').write_text('\n'.join(lines))

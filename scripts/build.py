@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Embed the dependency-free browser client in a Hoon cord."""
+"""Build lightweight Hoon pages and immutable dependency-free browser bundles."""
 from pathlib import Path
+import hashlib
 import base64
 import json
 import re
@@ -111,10 +112,9 @@ discovery_host=json.loads((ROOT/'web/discovery-config.json').read_text())['host'
 if not re.fullmatch(r'~[a-z-]+',discovery_host): raise ValueError('Invalid discovery coordinator')
 html=html.replace('/* URSKETCH_SOLO */',(ROOT/'web/solo.js').read_text())
 assert ('++  coordinator  '+discovery_host) in (ROOT/'desk/lib/ursketch-social-config.hoon').read_text(), 'Discovery coordinator mismatch'
-html = html.replace('/* URSKETCH_JS */', (ROOT / 'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',assets['images/pencil.svg']['url']).replace('URSKETCH_DISCOVERY_HOST', json.dumps(discovery_host)).replace('URSKETCH_SERVER_CATALOG',json.dumps(servers,separators=(',',':'))).replace('URSKETCH_TELURPHONE_SERVERS',json.dumps(telephone_servers,separators=(',',':'))).replace('URSKETCH_CUE_URLS', json.dumps(cue_urls)).replace('URSKETCH_VOICEMAIL_HOST',json.dumps(json.loads((ROOT/'web/voicemail-config.json').read_text())['host'])))
+html = html.replace('/* URSKETCH_JS */', (ROOT / 'web/app.js').read_text().replace('URSKETCH_PENCIL_URL',assets['images/pencil.svg']['url']).replace('URSKETCH_DISCOVERY_HOST', 'window.URSKETCH_DISCOVERY_HOST').replace('URSKETCH_SERVER_CATALOG',json.dumps(servers,separators=(',',':'))).replace('URSKETCH_TELURPHONE_SERVERS',json.dumps(telephone_servers,separators=(',',':'))).replace('URSKETCH_CUE_URLS', json.dumps(cue_urls)).replace('URSKETCH_VOICEMAIL_HOST',json.dumps(json.loads((ROOT/'web/voicemail-config.json').read_text())['host'])))
 html=html.replace('/* URSKETCH_STORE */',(ROOT/'web/ship-store.js').read_text())
 html=html.replace('/* URSKETCH_THEME_EDITOR */',(ROOT/'web/theme-editor.js').read_text())
-before, after = html.split('URSKETCH_SHIP_VALUE', 1)
 intro = (ROOT/'web/intro.html').read_text().replace('URSKETCH_FAVICON_URL', FAVICON_URL)
 settings_dialog = re.search(r'<dialog id="settings-dialog".*?</dialog>', html, re.DOTALL).group()
 intro = intro.replace('<!-- URSKETCH_SETTINGS_DIALOG -->', settings_dialog).replace('/* URSKETCH_SETTINGS */', (ROOT/'web/settings.js').read_text())
@@ -126,6 +126,54 @@ intro = intro.replace('/* URSKETCH_INTRO_JS */', ((ROOT/'web/button-click.js').r
 intro = intro.replace('URSKETCH_INTRO_MOTION', (ROOT/'web/intro-motion.json').read_text().strip())
 for marker,name in [('VIDEO','video/intro.mp4'),('AUDIO','audio/music/theme_song.mp3'),('POSTER','images/intro-poster.jpg'),('MASK','images/intro-wordmark-mask.png'),('WORDMARK','images/ursketch-logo.png')]:
     intro = intro.replace('URSKETCH_INTRO_'+marker+'_URL', assets[name]['url'])
+# Move the large inline style and script blocks into cacheable files.
+def split_page(page, stem):
+    open_style = page.index('<style>')
+    close_style = page.index('</style>', open_style)
+    css = page[open_style+len('<style>'):close_style]
+    open_script = page.rindex('<script>')
+    close_script = page.index('</script>', open_script)
+    js = page[open_script+len('<script>'):close_script]
+    if '</script' in js.lower() or '</style' in css.lower():
+        raise ValueError('Inline bundle contains a closing tag')
+    head = ''
+    if stem == 'play':
+        marker = 'window.URSKETCH_SHIP=URSKETCH_SHIP_VALUE;'
+        if js.count(marker) != 1:
+            raise ValueError('Ship marker missing from the page script')
+        before_marker, after_marker = js.split(marker, 1)
+        if before_marker.strip():
+            raise ValueError('Unexpected script before the ship marker')
+        # Ship and coordinator stay in the page, so tests can still rewrite them.
+        head, js = marker+'window.URSKETCH_DISCOVERY_HOST='+json.dumps(discovery_host)+';', after_marker
+    web = ROOT/'desk/media/web'
+    web.mkdir(parents=True, exist_ok=True)
+    names={}
+    history_path=ROOT/'artifacts/web-bundles.json'
+    history=json.loads(history_path.read_text()) if history_path.exists() else {}
+    for extension, content in [('css',css),('js',js)]:
+        key=stem+'.'+extension
+        name=stem+'-'+hashlib.sha256(content.encode()).hexdigest()[:16]+'.'+extension
+        prior=history.get(key,[])
+        history[key]=[name]+[old for old in prior if old!=name][:1]
+        atomic_text(web/name,content)
+        names[key]=name
+        for old in web.glob(stem+'-*.'+extension):
+            if old.name not in history[key]: old.unlink()
+    atomic_text(history_path,json.dumps(history,indent=2)+'\n')
+    def assemble(urls):
+        styled = page[:open_style]+'<link rel="stylesheet" href="'+urls[names[stem+'.css']]+'">'+page[close_style+len('</style>'):open_script]
+        inline = '<script>'+head+'</script>' if head else ''
+        return styled+inline+'<script src="'+urls[names[stem+'.js']]+'"></script>'+page[close_script+len('</script>'):]
+    return assemble
+assemble_play = split_page(html, 'play')
+assemble_intro = split_page(intro, 'intro')
+assets = media_assets()
+write_media(assets)
+web_urls = {name[len('web/'):]:asset['url'] for name,asset in assets.items() if name.startswith('web/')}
+html = assemble_play(web_urls)
+intro = assemble_intro(web_urls)
+before, after = html.split('URSKETCH_SHIP_VALUE', 1)
 (ROOT/'artifacts/media-manifest.json').write_text(json.dumps({k:{field:value for field,value in v.items() if field!='data'} for k,v in assets.items()},indent=2)+'\n')
 
 def cord(text):
@@ -136,4 +184,5 @@ def cord(text):
 
 result = "::  Generated by scripts/build.py; edit web/ sources.\n|%\n++  index\n  |=  who=@p\n  ^-  @t\n  (cat 3 " + cord(before) + " (cat 3 (cat 3 '\\27' (cat 3 (scot %p who) '\\27')) " + cord(after) + "))\n++  intro\n  ^-  @t\n  " + cord(intro) + "\n--\n"
 atomic_text(ROOT/'desk/lib/ursketch-assets.hoon',result)
-print(f'Embedded {len(html.encode()):,} bytes → desk/lib/ursketch-assets.hoon')
+print(f'Embedded {len(html.encode())+len(intro.encode()):,} bytes of markup → desk/lib/ursketch-assets.hoon')
+print('Bundles: '+', '.join(f"{name} {asset['bytes']:,} bytes" for name,asset in assets.items() if name.startswith('web/')))

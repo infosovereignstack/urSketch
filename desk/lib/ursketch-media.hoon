@@ -127,5 +127,21 @@
     `['image/png' '"c4918a52d0c969ba581ffc975ca15f757ee315dd54f0a2b0ee193ba0a5cd1ade"' /['media']/['themes']/['winter']/['igloo']/['png']]
   ?:  =(url '/apps/ursketch/media/03b6bde870e95c7c/video/intro.mp4')
     `['video/mp4' '"03b6bde870e95c7c19774f632d14fde6bb650ee33155b5fb08209c41a7979e9a"' /['media']/['video']/['intro']/['mp4']]
+  ?:  =(url '/apps/ursketch/media/b028204a1c283da6/web/intro-b028204a1c283da6.js')
+    `['text/javascript; charset=utf-8' '"b028204a1c283da6b18f7835174faf5fc0a83adc48afcb66263445ec3a23cd53"' /['media']/['web']/['intro-b028204a1c283da6']/['js']]
+  ?:  =(url '/apps/ursketch/media/d1de13fb453a638e/web/intro-d1de13fb453a638e.css')
+    `['text/css; charset=utf-8' '"d1de13fb453a638e5a57b85e077aba3cb7781704656abfd0995998831be0365f"' /['media']/['web']/['intro-d1de13fb453a638e']/['css']]
+  ?:  =(url '/apps/ursketch/media/7bcf04436e26be86/web/play-7bcf04436e26be86.css')
+    `['text/css; charset=utf-8' '"7bcf04436e26be86c39fb7909134903f01d9b602465c43bcd9eceed82c70507e"' /['media']/['web']/['play-7bcf04436e26be86']/['css']]
+  ?:  =(url '/apps/ursketch/media/8dcfe3d7bf7353d8/web/play-8dcfe3d7bf7353d8.js')
+    `['text/javascript; charset=utf-8' '"8dcfe3d7bf7353d865eca48d9729f2eab3c27e9ebcd434e2d68c292df2efd551"' /['media']/['web']/['play-8dcfe3d7bf7353d8']/['js']]
   ~
+++  cached
+  ^-  (list [url=@t mime=@t etag=@t file=path])
+  :~
+    ['/apps/ursketch/media/b028204a1c283da6/web/intro-b028204a1c283da6.js' 'text/javascript; charset=utf-8' '"b028204a1c283da6b18f7835174faf5fc0a83adc48afcb66263445ec3a23cd53"' /['media']/['web']/['intro-b028204a1c283da6']/['js']]
+    ['/apps/ursketch/media/d1de13fb453a638e/web/intro-d1de13fb453a638e.css' 'text/css; charset=utf-8' '"d1de13fb453a638e5a57b85e077aba3cb7781704656abfd0995998831be0365f"' /['media']/['web']/['intro-d1de13fb453a638e']/['css']]
+    ['/apps/ursketch/media/7bcf04436e26be86/web/play-7bcf04436e26be86.css' 'text/css; charset=utf-8' '"7bcf04436e26be86c39fb7909134903f01d9b602465c43bcd9eceed82c70507e"' /['media']/['web']/['play-7bcf04436e26be86']/['css']]
+    ['/apps/ursketch/media/8dcfe3d7bf7353d8/web/play-8dcfe3d7bf7353d8.js' 'text/javascript; charset=utf-8' '"8dcfe3d7bf7353d865eca48d9729f2eab3c27e9ebcd434e2d68c292df2efd551"' /['media']/['web']/['play-8dcfe3d7bf7353d8']/['js']]
+  ==
 --

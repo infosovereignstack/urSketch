@@ -37,7 +37,7 @@ def change(name):
         # Native noun for the clauses in desk/desk.docket-0.
         version_noun = ' '.join(map(str, VERSION_PARTS))
         value = f"[%1 'urSketch' 'Draw, guess, and laugh together. Multiplayer drawing rooms hosted on Urbit ships.' {TILE_COLOR_HOON} [%site /apps/ursketch] [~ {cord(ICON_DATA_URL)}] [{version_noun}] '' 'Unspecified']"
-    elif mark in ('mp3','mp4','jpg','png','ogg','wav','webm','svg'):
+    elif mark in ('mp3','mp4','jpg','png','ogg','wav','webm','svg','js','css'):
         data = path.read_bytes()
         chunks = []
         for start in range(0,len(data),512):
