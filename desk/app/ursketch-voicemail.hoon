@@ -7,7 +7,11 @@
   +*  this  .
       cor  ~(. +> bowl)
   ++  on-init
-    [(snoc (murn ~(tap by threads.s) |=([id=@t r=thread:v] ?~(claim.r ~ `(alarm:cor id r)))) inbox-card:cor) this]
+    =/  cancels=(list card:agent:gall)
+      (murn ~(tap by threads.s) |=([id=@t r=thread:v] ?~(claim.r ~ `(cancel-alarm:cor id r))))
+    =/  waits=(list card:agent:gall)
+      (murn ~(tap by threads.s) |=([id=@t r=thread:v] ?~(claim.r ~ `(alarm:cor id r))))
+    [(snoc (welp cancels waits) inbox-card:cor) this]
   ++  on-save  !>(s)
   ++  on-load
     |=  old=vase
@@ -130,6 +134,17 @@
   ^-  card:agent:gall
   =/  c=reservation:v  (need claim.r)
   [%pass /turn/[rid]/[(scot %ud token.r)]/[(scot %da (expiry:v c))] %arvo %b %wait (expiry:v c)]
+++  cancel-alarm
+  |=  [rid=@t r=thread:v]
+  ^-  card:agent:gall
+  =/  c=reservation:v  (need claim.r)
+  [%pass /turn/[rid]/[(scot %ud token.r)]/[(scot %da (expiry:v c))] %arvo %b %rest (expiry:v c)]
+++  alarm-reset
+  |=  [rid=@t r=thread:v]
+  ^-  (list card:agent:gall)
+  =/  c=reservation:v  (need claim.r)
+  =/  path=wire  /turn/[rid]/[(scot %ud token.r)]/[(scot %da (expiry:v c))]
+  ~[[%pass path %arvo %b %rest (expiry:v c)] [%pass path %arvo %b %wait (expiry:v c)]]
 ++  metadata
   |=  [rid=@t r=thread:v]
   ^-  json
@@ -261,15 +276,15 @@
     =.  r  ?:(?~(claim.r %.n (lte (expiry:v u.claim.r) now.bowl)) (release:v r) r)
     =.  r  (reserve:v r src.bowl nonce now.bowl)
     =.  s  s(threads (~(put by threads.s) rid r))
-    [(snoc (publish rid) (alarm rid r)) s]
+    [(welp (publish rid) (alarm-reset rid r)) s]
   ?>  (owns:v r src.bowl nonce now.bowl)
   ?:  =(action 'loaded')
     =.  r  (loaded:v r src.bowl nonce (number:w j 'upto') (number:w j 'hash') now.bowl)
-    [~[(alarm rid r)] s(threads (~(put by threads.s) rid r))]
+    [(alarm-reset rid r) s(threads (~(put by threads.s) rid r))]
   ?:  =(action 'ready')
     =.  r  (ready:v r src.bowl nonce now.bowl)
     =.  s  s(threads (~(put by threads.s) rid r))
-    [(snoc (publish rid) (alarm rid r)) s]
+    [(welp (publish rid) (alarm-reset rid r)) s]
   ?:  =(action 'release')
     =.  r  (release:v r)
     =.  s  s(threads (~(put by threads.s) rid r))

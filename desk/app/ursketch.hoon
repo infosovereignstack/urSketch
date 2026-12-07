@@ -165,12 +165,14 @@
     |=  [rid=@t r=room]
     ^-  (list card)
     ?:  ?&(?|(?=(%choosing phase.r) ?=(%drawing phase.r) ?=(%reveal phase.r) ?=(%finished phase.r)) (gth deadline.r now.bowl))
-      ~[(timer rid r)]
+      ~[(cancel-timer rid r) (timer rid r)]
     ~
   =/  presence=(list card)
+    %-  zing
     %+  turn  ~(tap by leases)
     |=  [key=lease-key until=@da]
-    (lease-timer rid.key who.key until)
+    =/  slot=@da  (lease-slot until)
+    ~[(lease-cancel rid.key who.key slot) (lease-timer rid.key who.key slot)]
   =/  views=(list card)
     %-  zing
     %+  turn  ~(tap by rooms)
@@ -615,7 +617,7 @@
 ++  arvo
   |=  [=wire =sign-arvo]
   ^-  (quip card state-21)
-  ?:  ?=([%presence @ @ ~] wire)
+  ?:  ?=([%presence @ @ *] wire)
     ?.  ?=([%behn %wake *] sign-arvo)  [~ state]
     (expire i.t.wire (slav %p i.t.t.wire))
   ?:  ?=([%preload @ @ @ ~] wire)
@@ -672,23 +674,37 @@
 ++  touch
   |=  [rid=@t who=@p]
   ^-  (quip card state-21)
-  =/  exists=?  (~(has by leases) [rid who])
+  =/  old=(unit @da)  (~(get by leases) [rid who])
   =/  until=@da  (add now.bowl ~m2)
   =.  leases  (~(put by leases) [rid who] until)
-  :-  ?:  exists  ~
-        ~[(lease-timer rid who until)]
-  state
+  =/  slot=@da  (lease-slot until)
+  ?~  old  [~[(lease-timer rid who slot)] state]
+  =/  prior=@da  (lease-slot u.old)
+  ?:  =(prior slot)  [~ state]
+  [~[(lease-cancel rid who prior) (lease-timer rid who slot)] state]
+++  lease-slot
+  |=  until=@da
+  ^-  @da
+  (add until (sub ~s30 (mod until ~s30)))
+++  lease-wire
+  |=  [rid=@t who=@p slot=@da]
+  ^-  wire
+  /presence/[rid]/[(scot %p who)]/[(scot %da slot)]
 ++  lease-timer
-  |=  [rid=@t who=@p until=@da]
+  |=  [rid=@t who=@p slot=@da]
   ^-  card
-  [%pass /presence/[rid]/[(scot %p who)] %arvo %b %wait (max until (add now.bowl ~s1))]
+  [%pass (lease-wire rid who slot) %arvo %b %wait slot]
+++  lease-cancel
+  |=  [rid=@t who=@p slot=@da]
+  ^-  card
+  [%pass (lease-wire rid who slot) %arvo %b %rest slot]
 ++  expire
   |=  [rid=@t who=@p]
   ^-  (quip card state-21)
   =/  until=(unit @da)  (~(get by leases) [rid who])
   ?~  until  [~ state]
-  ?:  (gth u.until now.bowl)
-    [~[(lease-timer rid who u.until)] state]
+  ::  A renewed lease already has its own timer (stale or pre-slot wakes).
+  ?:  (gth u.until now.bowl)  [~ state]
   =.  leases  (~(del by leases) [rid who])
   =/  found=(unit room)  (~(get by rooms) rid)
   ?~  found  [~ state]
@@ -759,6 +775,10 @@
   |=  r=room
   ^-  ?
   ?&((unveil:ursketch-game r) ?=(%drawing phase.r) (gte now.bowl (sub deadline.r ~s25)))
+++  cancel-timer
+  |=  [rid=@t r=room]
+  ^-  card
+  [%pass /turn/[rid]/[(scot %ud token.r)] %arvo %b %rest ?:(?&((unveil:ursketch-game r) ?=(%drawing phase.r) !finish-clock.r) (sub deadline.r ~s20) deadline.r)]
 ++  timer
   |=  [rid=@t r=room]
   ^-  card

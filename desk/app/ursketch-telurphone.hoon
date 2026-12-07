@@ -9,7 +9,9 @@
   ++  on-init
     =.  s  s(rooms (provision:cs rooms.s our.bowl))
     =^  cleanup  s  prune:cor
-    [(welp ~[directory-alarm:cor advertise:cor] (welp cleanup (welp (turn ~(tap by rooms.s) |=([id=@t r=room:t] (alarm:cor id r))) (turn ~(tap by leases.s) |=([key=[id=@t who=@p] at=@da] (lease-alarm:cor id.key who.key at)))))) this]
+    =/  cancels=(list card:agent:gall)
+      (turn ~(tap by rooms.s) |=([id=@t r=room:t] (cancel-alarm:cor id r)))
+    [(welp (snoc directory-alarms:cor advertise:cor) (welp cancels (welp cleanup (welp (turn ~(tap by rooms.s) |=([id=@t r=room:t] (alarm:cor id r))) (turn ~(tap by leases.s) |=([key=[id=@t who=@p] at=@da] (lease-alarm:cor id.key who.key at))))))) this]
   ++  on-save  !>(s)
   ++  on-load
     |=  old=vase
@@ -125,10 +127,14 @@
   ++  on-arvo
     |=  [=wire =sign-arvo]
     ?.  ?=([%behn %wake *] sign-arvo)  [~ this]
-    ?:  =(wire /directory-tick)
+    ?:  ?=([%directory-tick *] wire)
       =/  previous  directory.s
       =.  s  s(directory live-directory:cor)
-      [(welp ~[directory-alarm:cor] (welp ?:(?=(~ rooms.s) ~ ~[advertise:cor]) ?:(?&(=(our.bowl coordinator) !=(previous directory.s)) ~[directory-card:cor] ~))) this]
+      =/  cards=(list card:agent:gall)
+        (welp ?:(?=(~ rooms.s) ~ ~[advertise:cor]) ?:(?&(=(our.bowl coordinator) !=(previous directory.s)) ~[directory-card:cor] ~))
+      ::  Retire old slotless chains; coalesce every next-slot wait, even late wakes.
+      ?.  ?=([%directory-tick @ ~] wire)  [cards this]
+      [(welp cards directory-alarms:cor) this]
     ?:  ?=([%lease @ @ @ ~] wire)
       =/  rid=@t  i.t.wire
       =/  who=@p  (slav %p i.t.t.wire)
@@ -208,8 +214,16 @@
 ++  alarm
   |=  [id=@t r=room:t]
   ^-  card:agent:gall
-  ::  An inert far-future wake avoids special card unions for waiting rooms.
-  [%pass /turn/[id]/[(scot %ud token.r)]/[(scot %da deadline.r)] %arvo %b %wait ?:(?|(?=(%playing phase.r) ?&(?=(%exhibit phase.r) running.r automatic.r (lth shown.r (lent players.r)))) (max deadline.r now.bowl) ~2100.1.1)]
+  =/  =wire  /turn/[id]/[(scot %ud token.r)]/[(scot %da deadline.r)]
+  ?:  ?|(?=(%playing phase.r) ?&(?=(%exhibit phase.r) running.r automatic.r (lth shown.r (lent players.r))))
+    [%pass wire %arvo %b %wait (max deadline.r now.bowl)]
+  ::  Waiting rooms need no wake. Earlier versions armed a never-firing
+  ::  ~2100 timer on this wire; cancelling it is a no-op when it is absent.
+  [%pass wire %arvo %b %rest ~2100.1.1]
+++  cancel-alarm
+  |=  [id=@t r=room:t]
+  ^-  card:agent:gall
+  [%pass /turn/[id]/[(scot %ud token.r)]/[(scot %da deadline.r)] %arvo %b %rest ?:(?|(?=(%playing phase.r) ?&(?=(%exhibit phase.r) running.r automatic.r (lth shown.r (lent players.r)))) deadline.r ~2100.1.1)]
 ++  lease-alarm
   |=  [id=@t who=@p at=@da]
   ^-  card:agent:gall
@@ -224,9 +238,23 @@
 ++  lobby-card
   ^-  card:agent:gall
   [%give %fact ~[/lobby] %json !>((obj:w ~[['kind' s+'lobby'] ['rooms' a+lobby-rows]]))]
-++  directory-alarm
+++  ticking
+  ^-  ?
+  ?|(=(our.bowl coordinator) ?=(^ rooms.s))
+++  next-tick
+  ^-  @da
+  (add now.bowl (sub ~s30 (mod now.bowl ~s30)))
+++  directory-wait
+  |=  at=@da
   ^-  card:agent:gall
-  [%pass /directory-tick %arvo %b %wait (add now.bowl ~s30)]
+  [%pass /directory-tick/[(scot %da at)] %arvo %b %wait at]
+++  directory-alarms
+  ^-  (list card:agent:gall)
+  ?.  ticking  ~
+  =/  at=@da  next-tick
+  :~  [%pass /directory-tick/[(scot %da at)] %arvo %b %rest at]
+      (directory-wait at)
+  ==
 ++  advertise
   ^-  card:agent:gall
   [%pass /advertise %agent [coordinator %ursketch-telurphone] %poke %json !>((obj:w ~[['action' s+'advertise'] ['rooms' a+lobby-rows]]))]
@@ -404,7 +432,7 @@
     =.  r  r(capacity capacity, writing writing, drawing drawing, describing describing)
     =.  s  s(rooms (~(put by rooms.s) rid r), last `[our.bowl rid])
     =.  s  s(leases (~(put by leases.s) [rid src.bowl] (add now.bowl ~m2)))
-    [~[lobby-card (lease-alarm rid src.bowl (add now.bowl ~m2))] s]
+    [(welp ~[lobby-card (lease-alarm rid src.bowl (add now.bowl ~m2))] directory-alarms) s]
   =/  r=room:t  (~(got by rooms.s) rid)
   =/  old=room:t  r
   =/  member=?  (lien players.r |=(who=@p =(who src.bowl)))

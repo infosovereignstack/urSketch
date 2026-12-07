@@ -18,7 +18,12 @@
       ?.  ?&(=(app %ursketch-studio) =(remote /directory) !=(who coordinator))  ~
       ~[[%pass p %agent [who app] %leave ~] [%give %kick ~[p] ~]]
     =.  s  s(proxies (~(gas by *(map path json)) (skip ~(tap by proxies.s) |=([p=path j=json] ?&(?=([%proxy @ %directory ~] p) !=((slav %p i.t.p) coordinator))))))
-    =/  timers=(list card:agent:gall)  (welp ?:((gth until.s now.bowl) ~[expiry-card:cor advertise:cor] ~) ?:(=(our.bowl coordinator) ~[directory-timer:cor] ~))
+    =/  timers=(list card:agent:gall)
+      %+  welp
+        ?.  (gth until.s now.bowl)  ~
+        (snoc expiry-reset:cor advertise:cor)
+      ?.  =(our.bowl coordinator)  ~
+      (directory-cards:cor %.y)
     [(welp retired timers) this]
   ++  on-save  !>(s)
   ++  on-load
@@ -100,12 +105,12 @@
     |=  [=wire =sign-arvo]
     ?.  ?=([%behn %wake *] sign-arvo)  [~ this]
     ?:  ?=([%expire @ @ ~] wire)
-      ?.  ?&(=((slav %ud i.t.wire) session.s) =((slav %da i.t.t.wire) until.s) (expired:st s now.bowl))  [~ this]
+      ?.  ?&(=((slav %ud i.t.wire) session.s) (expired:st s now.bowl))  [~ this]
       =.  s  (reset:st s)
       [(welp publish:cor (snoc listings:cor advertise:cor)) this]
     ?.  ?&(?=([%directory-tick *] wire) =(our.bowl coordinator))  [~ this]
     =.  s  s(directory live-directory:cor)
-    [~[directory-card:cor directory-timer:cor] this]
+    [(welp ~[directory-card:cor] ?.(?=([%directory-tick @ ~] wire) ~ (directory-cards:cor %.y))) this]
   ++  on-fail  |=([term tang] [~ this])
 --
 |_  =bowl:gall
@@ -180,9 +185,25 @@
   ?.  ?=([%studio @ @ ~] p)  ~
   ?:  ?&(=((slav %ud i.t.t.p) session.s) (admitted (slav %p i.t.p)))  `[%give %fact ~[p] %json !>(view)]
   `[%give %kick ~[p] ~]
-++  expiry-card
-  ^-  card:agent:gall
-  [%pass /expire/[(scot %ud session.s)]/[(scot %da until.s)] %arvo %b %wait until.s]
+++  expiry-slot
+  |=  until=@da
+  ^-  @da
+  (add until (sub ~s30 (mod until ~s30)))
+++  expiry-cards
+  |=  [old-session=@ud old-until=@da]
+  ^-  (list card:agent:gall)
+  =/  slot=@da  (expiry-slot until.s)
+  =/  prior=@da  (expiry-slot old-until)
+  ?:  ?&(=(old-session session.s) =(prior slot))  ~
+  :~  [%pass /expire/[(scot %ud old-session)]/[(scot %da prior)] %arvo %b %rest prior]
+      [%pass /expire/[(scot %ud session.s)]/[(scot %da slot)] %arvo %b %wait slot]
+  ==
+::  On load: exactly one timer at the current slot, whatever came before.
+++  expiry-reset
+  ^-  (list card:agent:gall)
+  =/  slot=@da  (expiry-slot until.s)
+  =/  =wire  /expire/[(scot %ud session.s)]/[(scot %da slot)]
+  ~[[%pass wire %arvo %b %rest slot] [%pass wire %arvo %b %wait slot]]
 ++  advertise
   ^-  card:agent:gall
   =/  owner=(unit peer:st)  (~(get by members.s) our.bowl)
@@ -194,9 +215,12 @@
 ++  directory-card
   ^-  card:agent:gall
   [%give %fact ~[/directory] %json !>((obj ~[['kind' s+'studio-directory'] ['rooms' a+(turn ~(tap by live-directory) |=([who=@p j=json] j))]]))]
-++  directory-timer
-  ^-  card:agent:gall
-  [%pass /directory-tick %arvo %b %wait (add now.bowl ~s30)]
+++  directory-cards
+  |=  rearm=?
+  ^-  (list card:agent:gall)
+  =/  at=@da  (add now.bowl (sub ~s30 (mod now.bowl ~s30)))
+  =/  =wire  /directory-tick/[(scot %da at)]
+  ~[[%pass wire %arvo %b %rest at] [%pass wire %arvo %b %wait at]]
 ++  poke
   |=  j=json
   ^-  (quip card:agent:gall state:st)
@@ -230,11 +254,12 @@
     ?>  ?&((lte (met 3 request) 80) (gth (met 3 request) 0))
     [~[[%pass /command/[request]/[(scot %p target)] %agent [target %ursketch-studio] %poke %json !>(j)]] s]
   =.  s  ?:((expired:st s now.bowl) (reset:st s) s)
+  =/  was=[session=@ud until=@da]  [session.s until.s]
   ?:  ?|(=(action 'open') =(action 'join'))
     ?:  =(src.bowl our.bowl)
       =.  s  s(active %.y, until (add now.bowl ~m2))
       =.  s  s(members (~(put by members.s) src.bowl [(text j 'name') (field j 'avatar') %.y now.bowl now.bowl]))
-      [(welp publish ~[expiry-card advertise]) s]
+      [(welp publish (snoc (expiry-cards session.was until.was) advertise)) s]
     ?>  ?&((gth until.s now.bowl) =((number j 'session') session.s) (permitted src.bowl) ?|((~(has by members.s) src.bowl) (lth (lent (skim ~(tap by members.s) |=([who=@p p=peer:st] (present:st p now.bowl)))) 25)))
     =/  name=@t  (text j 'name')
     ?>  ?&((gth (met 3 name) 0) (lte (met 3 name) 96) (lte (met 3 (en:json:html (field j 'avatar'))) 4.096))
@@ -245,12 +270,12 @@
     =/  member=peer:st  (~(got by members.s) src.bowl)
     =.  s  s(members (~(put by members.s) src.bowl member(seen now.bowl)))
     =.  s  ?:(=(src.bowl our.bowl) s(until (add now.bowl ~m2)) s)
-    [(welp publish (welp ?:(=(src.bowl our.bowl) ~[expiry-card] ~) ~[advertise])) s]
+    [(welp publish (welp ?:(=(src.bowl our.bowl) (expiry-cards session.was until.was) ~) ~[advertise])) s]
   ?:  =(action 'leave')
     =/  member=peer:st  (~(got by members.s) src.bowl)
     =.  s  s(members (~(put by members.s) src.bowl member(active %.n, seen now.bowl)))
     =.  s  ?:(=(src.bowl our.bowl) s(active %.n, until (add now.bowl ~m2)) s)
-    [(welp publish (welp ?:(=(src.bowl our.bowl) ~[expiry-card] ~) ~[advertise])) s]
+    [(welp publish (welp ?:(=(src.bowl our.bowl) (expiry-cards session.was until.was) ~) ~[advertise])) s]
   ?:  =(action 'invite')
     ?>  =(src.bowl our.bowl)
     =/  who=@p  (slav %p (text j 'ship'))
@@ -269,7 +294,7 @@
     ?>  ?=(%a -.raw)
     ?>  (lte (lent p.raw) 12.000)
     =.  s  s(lines (turn p.raw decode:ursketch-wire), prompt (text j 'prompt'), revision +(revision.s), access 'private', invited ~, members (~(put by *(map @p peer:st)) our.bowl (~(got by members.s) our.bowl)), session +(session.s), authors (~(gas by *(map @t @p)) (turn (turn p.raw decode:ursketch-wire) |=(l=line [(action-key:ursketch-game id.l) our.bowl]))))
-    [(welp publish ~[expiry-card advertise]) s]
+    [(welp publish (snoc (expiry-cards session.was until.was) advertise)) s]
   ?:  =(action 'prompt')
     =/  bank=(list @t)  default:ursketch-words
     ?>  (gth (lent bank) 0)

@@ -6,6 +6,8 @@
 +$  shared-room
   [host=@p room=@t ready=? count=@ud round=@ud rounds=@ud until=@da]
 +$  state-0  [%0 peers=(map @p contact) label=@t portrait=json title=@t room-host=@p room-id=@t presence-until=@da install-at=(unit @da) next=@ud tick-at=@da shared=(unit shared-room) waiters=(map @p @t) destination=json claim-at=(unit @da) hosting=(unit @t) hosting-ready=? lobby=json sent-at=@da]
+::  .sent-at: the presence expiry last broadcast to friends. (.lobby is a
+::  retired cache; the local lobby subscription is closed on init.)
 +$  state-1  [%1 tags=(map @p (set @ta)) peers=(map @p contact) label=@t portrait=json title=@t room-host=@p room-id=@t presence-until=@da install-at=(unit @da) next=@ud tick-at=@da shared=(unit shared-room) waiters=(map @p @t) destination=json claim-at=(unit @da) hosting=(unit @t) hosting-ready=? lobby=json sent-at=@da]
 +$  pals-records  [outgoing=(map @p (set @ta)) incoming=(set @p) receipts=(map @p ?)]
 --
@@ -32,29 +34,33 @@
     |=  [=mark =vase]
     ?>  =(mark %json)
     =^  cards  state  (poke:cor !<(json vase))
-    [cards this]
+    =^  timer  state  schedule:cor
+    [(welp cards timer) this]
   ++  on-watch
     |=  =path
     =^  cards  state  (watch:cor path)
-    [cards this]
+    =^  timer  state  schedule:cor
+    [(welp cards timer) this]
   ++  on-leave  |=(path [~ this])
   ++  on-peek  |=(path ~)
   ++  on-agent
     |=  [=wire =sign:agent:gall]
     =^  cards  state  (agent:cor wire sign)
-    [cards this]
+    =^  timer  state  schedule:cor
+    [(welp cards timer) this]
   ++  on-arvo
     |=  [=wire =sign-arvo]
     ?.  ?&(?=([%tick @ ~] wire) ?=([%behn %wake *] sign-arvo))  [~ this]
     ?.  =((slav %da i.t.wire) tick-at)  [~ this]
+    =.  tick-at  ~2000.1.1
     =^  cards  state  work:cor
-    =^  timer  state  arm:cor
+    =^  timer  state  schedule:cor
     [(welp cards timer) this]
   ++  on-fail
     |=  [=term =tang]
     ~&  tang
     ?:  (gth tick-at now.bowl)  [~ this]
-    =^  cards  state  arm:cor
+    =^  cards  state  schedule:cor
     [cards this]
 --
 |_  =bowl:gall
@@ -155,18 +161,71 @@
     |=  [who=@p p=contact]
     (obj ~[['ship' s+(scot %p who)] ['name' s+name.p] ['avatar' avatar.p] ['incoming' b+incoming.p] ['outgoing' b+outgoing.p] ['stage' s+stage.p] ['mode' s+mode.p] ['error' s+error.p] ['presence' presence.p] ['tags' a+(turn ~(tap in (~(gut by tags) who ~)) |=(tag=@ta [%s tag]))]])
   [%give %fact ~[/friends] %json !>((obj ~[['kind' s+'friends'] ['palsReady' b+pals-up] ['peers' a+rows] ['slate' shared-json] ['destination' destination]]))]
-++  arm
+::  Ticks run only while something is pending: a friend request moving
+::  through Pals, a friend to (re)watch, live presence to expire or a
+::  directory claim. Pals changes arrive by subscription, not polling.
+++  pending-stage
+  |=  p=contact
+  ^-  ?
+  ?|(=(stage.p 'checking') =(stage.p 'installing') =(stage.p 'pals') =(stage.p 'delivering') =(stage.p 'confirming'))
+++  next-tick
+  ^-  (unit @da)
+  =/  times=(list @da)
+    ;:  weld
+      ?.((lien ~(val by peers) pending-stage) ~ ~[(add now.bowl ~s5)])
+      ?.(?=(^ install-at) ~ ~[(add now.bowl ~s5)])
+      %+  murn  ~(tap by peers)
+      |=  [who=@p p=contact]
+      ^-  (unit @da)
+      ?.  =(stage.p 'friend')  ~
+      ?:  (~(has by wex.bowl) [/friend/[(scot %p who)] who %ursketch-social])  ~
+      `(max probe.p (add now.bowl ~s1))
+      ?.(?&(pals-up ?|(!(~(has by wex.bowl) [/pals/targets our.bowl %pals]) !(~(has by wex.bowl) [/pals/leeches our.bowl %pals]))) ~ ~[(add now.bowl ~s15)])
+      ?.(?&(!=('' title) (gth presence-until now.bowl)) ~ ~[presence-until])
+      ?~(claim-at ~ ~[(add u.claim-at ~m2)])
+    ==
+  ?~  times  ~
+  `(head (sort `(list @da)`times lth))
+::  One tick chain: .tick-at names the only live timer, and a sooner
+::  wake cancels the later one.
+++  arm-at
+  |=  at=@da
   ^-  (quip card state-1)
-  =.  tick-at  (add now.bowl ~s5)
-  [~[[%pass /tick/[(scot %da tick-at)] %arvo %b %wait tick-at]] state]
+  ?:  ?&((gth tick-at now.bowl) (lte tick-at at))  [~ state]
+  =/  cancel=(list card)
+    ?.  (gth tick-at now.bowl)  ~
+    ~[[%pass /tick/[(scot %da tick-at)] %arvo %b %rest tick-at]]
+  =.  tick-at  at
+  [(snoc cancel [%pass /tick/[(scot %da at)] %arvo %b %wait at]) state]
+++  schedule
+  ^-  (quip card state-1)
+  =/  at=(unit @da)  next-tick
+  ?^  at  (arm-at u.at)
+  =/  cards=(list card)  ?:((gth tick-at now.bowl) ~[[%pass /tick/[(scot %da tick-at)] %arvo %b %rest tick-at]] ~)
+  [cards state(tick-at ~2000.1.1)]
+++  pals-watches
+  ^-  (list card)
+  ?.  pals-up  ~
+  %+  murn  `(list [wire path])`~[[/pals/targets /targets] [/pals/leeches /leeches]]
+  |=  [=wire =path]
+  ^-  (unit card)
+  ?:  (~(has by wex.bowl) [wire our.bowl %pals])  ~
+  `[%pass wire %agent [our.bowl %pals] %watch path]
+::  Presence as friends see it, apart from its expiry.
+++  presence-shape
+  ^-  [@t json @t @p @t ?]
+  [label portrait title room-host room-id ?&(!=('' title) (gth presence-until now.bowl))]
 ++  init
   ^-  (quip card state-1)
   =.  shared  ~
   =.  waiters  ~
   =.  hosting  ~
   =.  claim-at  ~
-  =^  cards  state  arm
-  =.  cards  ?:((~(has by wex.bowl) [/lobby our.bowl %ursketch]) cards (snoc cards [%pass /lobby %agent [our.bowl %ursketch] %watch /lobby]))
+  =/  cancel=(list card)  ?:((gth tick-at now.bowl) ~[[%pass /tick/[(scot %da tick-at)] %arvo %b %rest tick-at]] ~)
+  =.  tick-at  ~2000.1.1
+  =^  cards  state  schedule
+  =.  cards  (welp cancel (welp cards pals-watches))
+  =.  cards  ?.((~(has by wex.bowl) [/lobby our.bowl %ursketch]) cards (snoc cards [%pass /lobby %agent [our.bowl %ursketch] %leave ~]))
   =.  cards
     %+  welp  cards
     %+  murn  ~(tap by wex.bowl)
@@ -182,6 +241,7 @@
   =/  records=(unit pals-records)
     ?:  pals-up  `.^(pals-records %gx /[(scot %p our.bowl)]/pals/[(scot %da now.bowl)]/noun)
     ~
+  =.  cards  pals-watches
   =.  tags  ?~(records tags outgoing.u.records)
   =.  install-at  ?:(pals-up ~ install-at)
   =/  pending-claim=(unit @da)  claim-at
@@ -256,6 +316,7 @@
   =/  action=@t  (text j 'action')
   ?:  ?|(=(action 'profile') =(action 'presence'))
     ?>  =(src.bowl our.bowl)
+    =/  shown=[@t json @t @p @t ?]  presence-shape
     =.  label  (safe-label (text j 'name'))
     =.  portrait  (safe-avatar (json-field j 'avatar'))
     ?:  =(action 'profile')  [(snoc presence-cards friends-card) state]
@@ -264,7 +325,12 @@
     =.  room-id  (optional j 'room')
     =.  room-host  (slav %p (text j 'host'))
     =.  presence-until  (add now.bowl ~m2)
-    [presence-cards state]
+    =^  timer  state  schedule
+    ::  Clients renew presence every ten seconds. Friends hear only changes,
+    ::  plus a refresh once their copy has under two minutes left.
+    ?:  ?&(=(shown presence-shape) (gth sent-at (add now.bowl ~m1)))  [timer state]
+    =.  sent-at  presence-until
+    [(welp timer presence-cards) state]
   ?:  =(action 'clean-slate')
     ?>  =(src.bowl our.bowl)
     =.  destination  (public-destination (text j 'nonce'))
@@ -363,11 +429,13 @@
     ?.  =(op.p (slav %ud i.t.t.wire))  [~ state]
     =.  peers  (~(put by peers) who ?~(p.sign p(stage 'denied') p(stage 'error', outgoing %.y, error 'Pals could not cancel the request. Please retry Cancel.')))
     [~[friends-card] state]
-  ?:  =(wire /lobby)
-    ?.  ?=(%fact -.sign)  [~ state]
-    =.  lobby  !<(json q.cage.sign)
-    =.  sent-at  ~2000.1.1
-    maintain-slate
+  ?:  =(wire /lobby)  [~ state]
+  ::  Pals changes: batch a burst of effects into one +work, a second later.
+  ?:  ?=([%pals ?(%targets %leeches) ~] wire)
+    ?+  -.sign  [~ state]
+      %fact  (arm-at (add now.bowl ~s1))
+      %kick  [~ state]
+    ==
   ?:  =(wire /slate)  [~ state]
   ?:  ?=([%friend @ ~] wire)
     =/  who=@p  (slav %p i.t.wire)
