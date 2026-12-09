@@ -127,27 +127,30 @@
     `['image/png' '"c4918a52d0c969ba581ffc975ca15f757ee315dd54f0a2b0ee193ba0a5cd1ade"' /['media']/['themes']/['winter']/['igloo']/['png']]
   ?:  =(url '/apps/ursketch/media/03b6bde870e95c7c/video/intro.mp4')
     `['video/mp4' '"03b6bde870e95c7c19774f632d14fde6bb650ee33155b5fb08209c41a7979e9a"' /['media']/['video']/['intro']/['mp4']]
+  ?:  =(url '/apps/ursketch/media/8afc55ddd8befdf3/web/intro-8afc55ddd8befdf3.css')
+    `['text/css; charset=utf-8' '"8afc55ddd8befdf384f863dd411cf6884434c2dbe8a06b2ab25aeae71f633736"' /['media']/['web']/['intro-8afc55ddd8befdf3']/['css']]
   ?:  =(url '/apps/ursketch/media/b028204a1c283da6/web/intro-b028204a1c283da6.js')
     `['text/javascript; charset=utf-8' '"b028204a1c283da6b18f7835174faf5fc0a83adc48afcb66263445ec3a23cd53"' /['media']/['web']/['intro-b028204a1c283da6']/['js']]
   ?:  =(url '/apps/ursketch/media/d1de13fb453a638e/web/intro-d1de13fb453a638e.css')
     `['text/css; charset=utf-8' '"d1de13fb453a638e5a57b85e077aba3cb7781704656abfd0995998831be0365f"' /['media']/['web']/['intro-d1de13fb453a638e']/['css']]
+  ?:  =(url '/apps/ursketch/media/2cfd3bd7c4a6f531/web/play-2cfd3bd7c4a6f531.css')
+    `['text/css; charset=utf-8' '"2cfd3bd7c4a6f531e80ffa79a9579a0cc7c9920ef83a3de79208f1ddb71dfeb0"' /['media']/['web']/['play-2cfd3bd7c4a6f531']/['css']]
   ?:  =(url '/apps/ursketch/media/4a53f7ead1d2964c/web/play-4a53f7ead1d2964c.css')
     `['text/css; charset=utf-8' '"4a53f7ead1d2964cffbfa9816dee49963f1315624b417253205d7b472ce40335"' /['media']/['web']/['play-4a53f7ead1d2964c']/['css']]
-  ?:  =(url '/apps/ursketch/media/7bcf04436e26be86/web/play-7bcf04436e26be86.css')
-    `['text/css; charset=utf-8' '"7bcf04436e26be86c39fb7909134903f01d9b602465c43bcd9eceed82c70507e"' /['media']/['web']/['play-7bcf04436e26be86']/['css']]
-  ?:  =(url '/apps/ursketch/media/8dcfe3d7bf7353d8/web/play-8dcfe3d7bf7353d8.js')
-    `['text/javascript; charset=utf-8' '"8dcfe3d7bf7353d865eca48d9729f2eab3c27e9ebcd434e2d68c292df2efd551"' /['media']/['web']/['play-8dcfe3d7bf7353d8']/['js']]
+  ?:  =(url '/apps/ursketch/media/b7b9e332ac4a3c8c/web/play-b7b9e332ac4a3c8c.js')
+    `['text/javascript; charset=utf-8' '"b7b9e332ac4a3c8cae1b6883566e51c06708d3cc3bdaab3e48922b67ef4fc152"' /['media']/['web']/['play-b7b9e332ac4a3c8c']/['js']]
   ?:  =(url '/apps/ursketch/media/c5bc667d14a427eb/web/play-c5bc667d14a427eb.js')
     `['text/javascript; charset=utf-8' '"c5bc667d14a427eb212be545ac9c0b706c347c256165ab57747a790d1cb926fd"' /['media']/['web']/['play-c5bc667d14a427eb']/['js']]
   ~
 ++  cached
   ^-  (list [url=@t mime=@t etag=@t file=path])
   :~
+    ['/apps/ursketch/media/8afc55ddd8befdf3/web/intro-8afc55ddd8befdf3.css' 'text/css; charset=utf-8' '"8afc55ddd8befdf384f863dd411cf6884434c2dbe8a06b2ab25aeae71f633736"' /['media']/['web']/['intro-8afc55ddd8befdf3']/['css']]
     ['/apps/ursketch/media/b028204a1c283da6/web/intro-b028204a1c283da6.js' 'text/javascript; charset=utf-8' '"b028204a1c283da6b18f7835174faf5fc0a83adc48afcb66263445ec3a23cd53"' /['media']/['web']/['intro-b028204a1c283da6']/['js']]
     ['/apps/ursketch/media/d1de13fb453a638e/web/intro-d1de13fb453a638e.css' 'text/css; charset=utf-8' '"d1de13fb453a638e5a57b85e077aba3cb7781704656abfd0995998831be0365f"' /['media']/['web']/['intro-d1de13fb453a638e']/['css']]
+    ['/apps/ursketch/media/2cfd3bd7c4a6f531/web/play-2cfd3bd7c4a6f531.css' 'text/css; charset=utf-8' '"2cfd3bd7c4a6f531e80ffa79a9579a0cc7c9920ef83a3de79208f1ddb71dfeb0"' /['media']/['web']/['play-2cfd3bd7c4a6f531']/['css']]
     ['/apps/ursketch/media/4a53f7ead1d2964c/web/play-4a53f7ead1d2964c.css' 'text/css; charset=utf-8' '"4a53f7ead1d2964cffbfa9816dee49963f1315624b417253205d7b472ce40335"' /['media']/['web']/['play-4a53f7ead1d2964c']/['css']]
-    ['/apps/ursketch/media/7bcf04436e26be86/web/play-7bcf04436e26be86.css' 'text/css; charset=utf-8' '"7bcf04436e26be86c39fb7909134903f01d9b602465c43bcd9eceed82c70507e"' /['media']/['web']/['play-7bcf04436e26be86']/['css']]
-    ['/apps/ursketch/media/8dcfe3d7bf7353d8/web/play-8dcfe3d7bf7353d8.js' 'text/javascript; charset=utf-8' '"8dcfe3d7bf7353d865eca48d9729f2eab3c27e9ebcd434e2d68c292df2efd551"' /['media']/['web']/['play-8dcfe3d7bf7353d8']/['js']]
+    ['/apps/ursketch/media/b7b9e332ac4a3c8c/web/play-b7b9e332ac4a3c8c.js' 'text/javascript; charset=utf-8' '"b7b9e332ac4a3c8cae1b6883566e51c06708d3cc3bdaab3e48922b67ef4fc152"' /['media']/['web']/['play-b7b9e332ac4a3c8c']/['js']]
     ['/apps/ursketch/media/c5bc667d14a427eb/web/play-c5bc667d14a427eb.js' 'text/javascript; charset=utf-8' '"c5bc667d14a427eb212be545ac9c0b706c347c256165ab57747a790d1cb926fd"' /['media']/['web']/['play-c5bc667d14a427eb']/['js']]
   ==
 --

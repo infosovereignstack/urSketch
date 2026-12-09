@@ -101,3 +101,5 @@
 #admin-reset-confirm{max-width:calc(100vw - 32px);padding:24px}#admin-reset-confirm h2{font-size:17px}
 #settings-sound .volume-control input[type=range]::-webkit-slider-thumb{box-sizing:border-box}
 #settings-sound .volume-control input[type=range]::-moz-range-thumb{box-sizing:border-box}
+
+#admin-connection-log{max-height:220px;overflow:auto;padding-left:24px;font-size:11px;line-height:1.5;overflow-wrap:anywhere}#admin-connection-log li{margin:5px 0}

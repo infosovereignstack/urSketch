@@ -124,3 +124,6 @@ body.browsing #lobby:not(:has(>#room-recovery:not([hidden]))){grid-template-rows
 @media(max-width:680px){body.browsing #lobby:not(:has(>#room-recovery:not([hidden]))){grid-template-rows:42% minmax(0,1fr)}}
 
 body.playing[data-layout=classic][data-mobile=true].room-owner #guess{padding-left:29px}
+
+/* Informational notices never intercept drawing or chat clicks. */
+#toast{pointer-events:none}

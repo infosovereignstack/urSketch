@@ -10,13 +10,30 @@ const UrSketchWire={
 };
 /* Shared replay/export renderer. Flood fills export as vector scanline paths. */
 const UrSketchArt=(()=>{
-  function flood(target,x,y,hex,trace=null){
-    const image=target.getImageData(0,0,1000,700),d=image.data,start=(y*1000+x)*4;
+  function flood(target,x,y,hex,trace=null,width=1000,height=700){
+    x=Math.max(0,Math.min(width-1,Math.floor(x)));y=Math.max(0,Math.min(height-1,Math.floor(y)));
+    const image=target.getImageData(0,0,width,height),d=image.data,start=(y*width+x)*4,total=width*height;
     const old=[d[start],d[start+1],d[start+2],d[start+3]],rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16));
     if(old[0]===rgb[0]&&old[1]===rgb[1]&&old[2]===rgb[2]&&old[3]===255)return;
-    const match=p=>p>=0&&p<700000&&!(d[p*4]===rgb[0]&&d[p*4+1]===rgb[1]&&d[p*4+2]===rgb[2]&&d[p*4+3]===255)&&Math.abs(d[p*4]-old[0])+Math.abs(d[p*4+1]-old[1])+Math.abs(d[p*4+2]-old[2])+Math.abs(d[p*4+3]-old[3])<=24;
-    const stack=[y*1000+x];
-    while(stack.length){let p=stack.pop();if(!match(p))continue;const row=Math.floor(p/1000),left=row*1000,right=left+1000;while(p>left&&match(p-1))p--;const runStart=p-left;let above=false,below=false;for(;p<right&&match(p);p++){const i=p*4;d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2];d[i+3]=255;const a=row>0&&match(p-1000),b=row<699&&match(p+1000);if(a&&!above)stack.push(p-1000);if(b&&!below)stack.push(p+1000);above=a;below=b;}if(trace){const n=p-left-runStart;trace.push(`M${runStart} ${row}h${n}v1h${-n}z`);}}
+    const seen=new Uint8Array(total),edge=new Set();
+    const match=p=>p>=0&&p<total&&!seen[p]&&Math.abs(d[p*4]-old[0])+Math.abs(d[p*4+1]-old[1])+Math.abs(d[p*4+2]-old[2])+Math.abs(d[p*4+3]-old[3])<=24;
+    const fringe=p=>{if(p>=0&&p<total&&!seen[p]&&!match(p))edge.add(p);};
+    const stack=[y*width+x];
+    while(stack.length){let p=stack.pop();if(!match(p))continue;const row=Math.floor(p/width),left=row*width,right=left+width;while(p>left&&match(p-1))p--;const runStart=p-left;fringe(p>left?p-1:-1);let above=false,below=false;
+      for(;p<right&&match(p);p++){const i=p*4;seen[p]=1;d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2];d[i+3]=255;const a=row>0&&match(p-width),b=row<height-1&&match(p+width);if(a&&!above)stack.push(p-width);if(b&&!below)stack.push(p+width);if(row>0&&!a)fringe(p-width);if(row<height-1&&!b)fringe(p+width);above=a;below=b;}
+      fringe(p<right?p:-1);if(trace){const n=p-left-runStart;trace.push(`M${runStart} ${row}h${n}v1h${-n}z`);}
+    }
+    // Replace only the old background contribution in adjacent antialiased
+    // pixels. Solid outlines remain intact; this never expands flood traversal.
+    const edits=[];
+    for(const p of edge){if(seen[p])continue;const px=p%width,py=Math.floor(p/width),i=p*4;let pigment=null,distance=0;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=px+dx,yy=py+dy;if(xx<0||xx>=width||yy<0||yy>=height)continue;const q=yy*width+xx;if(seen[q])continue;const j=q*4,dist=(d[j]-old[0])**2+(d[j+1]-old[1])**2+(d[j+2]-old[2])**2;if(dist>distance){distance=dist;pigment=[d[j],d[j+1],d[j+2]];}}
+      if(!pigment||distance<64)continue;const axis=old.slice(0,3).map((v,k)=>v-pigment[k]);const coverage=axis.reduce((v,n,k)=>v+(d[i+k]-pigment[k])*n,0)/distance;
+      if(coverage<=0.02||coverage>=1)continue;const residual=axis.reduce((v,n,k)=>v+Math.abs(d[i+k]-(pigment[k]+coverage*n)),0);if(residual>18)continue;
+      edits.push([p,rgb.map((v,k)=>Math.max(0,Math.min(255,Math.round(d[i+k]+coverage*(v-old[k])))))]);
+    }
+    if(trace)trace.edges=[];
+    for(const [p,color]of edits){const i=p*4;d[i]=color[0];d[i+1]=color[1];d[i+2]=color[2];if(trace)trace.edges.push({path:`M${p%width} ${Math.floor(p/width)}h1v1h-1z`,color:'#'+color.map(v=>v.toString(16).padStart(2,'0')).join('')});}
     target.putImageData(image,0,0);
   }
   function paint(target,l){
@@ -38,7 +55,7 @@ const UrSketchArt=(()=>{
     let parts=['<rect width="1000" height="700" fill="#fff"/>'];
     for(const raw of lines){const l=UrSketchWire.unpack(raw),kind=l.kind||'stroke',colour=escape(l.color),opacity=(l.opacity??100)/100,x=Math.min(l.x1,l.x2),y=Math.min(l.y1,l.y2),w=Math.max(1,Math.abs(l.x2-l.x1)),h=Math.max(1,Math.abs(l.y2-l.y1));
       if(!/^#[0-9a-f]{6}$/i.test(l.color))throw new Error('Invalid drawing colour');
-      if(kind==='fill'){const runs=[];flood(ctx,Math.min(999,l.x2),Math.min(699,l.y2),l.color,runs);if(runs.length)parts.push(`<path d="${runs.join('')}" fill="${colour}"/>`);continue;}
+      if(kind==='fill'){const runs=[];flood(ctx,Math.min(999,l.x2),Math.min(699,l.y2),l.color,runs);if(runs.length)parts.push(`<path d="${runs.join('')}" fill="${colour}"/>`);for(const edge of runs.edges||[])parts.push(`<path d="${edge.path}" fill="${edge.color}"/>`);continue;}
       paint(ctx,l);
       if(kind==='clear'){parts=[`<rect width="1000" height="700" fill="${colour}"/>`];continue;}
       const style=`stroke="${colour}" stroke-width="${l.width}" fill="none" stroke-linecap="${kind==='eraser'?'square':'round'}" stroke-linejoin="round" opacity="${opacity}"`;
@@ -110,9 +127,9 @@ function createDrawing({canvas, colors, canDraw, canSend=canDraw, send, error, s
   $('custom-color').oninput=e=>setColor(e.target.value);
   const paint=UrSketchArt.paint;
   function resetBase(){surfaceDirty=true;base.globalAlpha=1;base.fillStyle='#ffffff';base.fillRect(0,0,1000,700);if(displayBase!==base){displayBase.globalAlpha=1;displayBase.fillStyle='#ffffff';displayBase.fillRect(0,0,1000,700);}serverCount=0;serverLast='';}
-  // Flood-fill decisions stay on the canonical 1000×700 grid. Its scanline mask
-  // is then painted as paths on the high-density presentation surface.
-  function paintPair(target,logical,l){if((l.kind||'stroke')==='fill'){const runs=[];UrSketchArt.flood(logical,Math.min(999,l.x2),Math.min(699,l.y2),l.color,runs);if(runs.length){target.save();target.globalAlpha=1;target.fillStyle=l.color;target.fill(new Path2D(runs.join('')));target.restore();}}else{paint(logical,l);paint(target,l);}}
+  // Fill at presentation density too, preserving the vector outline's smooth
+  // edge rather than enlarging a coarse scanline mask over it.
+  function paintPair(target,logical,l){if((l.kind||'stroke')==='fill'){UrSketchArt.flood(logical,l.x2,l.y2,l.color);const w=target.canvas.width,h=target.canvas.height;UrSketchArt.flood(target,l.x2*w/1000,l.y2*h/700,l.color,null,w,h);}else{paint(logical,l);paint(target,l);}}
   function resolution(width,height,dpr=1){
     let w=Math.max(1,Math.ceil(width*dpr)),h=Math.max(1,Math.ceil(height*dpr));const limit=Math.min(1,8192/w,8192/h,Math.sqrt(16000000/(w*h)));w=Math.max(1,Math.floor(w*limit));h=Math.max(1,Math.floor(h*limit));
     if(canvas.width===w&&canvas.height===h)return;

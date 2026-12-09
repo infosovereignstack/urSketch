@@ -1,6 +1,11 @@
 /* Room-admin actions are validated again by the hosting ship. */
 function createRoomAdmin({getState,perform,notify,hasCreatedRooms=()=>false,externalAdmin=()=>false}){
   const $=id=>document.getElementById(id);let signature='',busy=false;
+  const connectionKey='ursketch.connection-log.v1';let connectionEvents=[];
+  try{const saved=JSON.parse(UrSketchStore.getItem(connectionKey)||'[]');if(Array.isArray(saved))connectionEvents=saved.filter(e=>Number.isFinite(e.at)&&typeof e.event==='string').slice(-50);}catch{}
+  function connectionLog(){const list=$('admin-connection-log');if(!list)return;list.replaceChildren(...connectionEvents.slice().reverse().map(e=>{const li=document.createElement('li');li.textContent=new Date(e.at).toLocaleString()+' — '+e.event+(e.host?' · '+e.host:'')+(e.room?' / '+e.room:'')+(e.detail?' · '+e.detail:'');return li;}));$('admin-connection-empty').hidden=!!connectionEvents.length;}
+  function recordConnection(entry){connectionEvents.push({at:Date.now(),event:String(entry.event).slice(0,80),host:String(entry.host||'').slice(0,100),room:String(entry.room||'').slice(0,80),detail:String(entry.detail||'').slice(0,180)});connectionEvents=connectionEvents.slice(-50);try{UrSketchStore.setItem(connectionKey,JSON.stringify(connectionEvents));}catch{}connectionLog();}
+  if($('admin-connection-clear'))$('admin-connection-clear').onclick=()=>{connectionEvents=[];try{UrSketchStore.removeItem(connectionKey);}catch{}connectionLog();};connectionLog();
   const choices=[['default','Default'],['easy','Easy'],['hard','Hard'],['urbit','Urbit Words'],['milady','Milady Words']];
   const lorem='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vitae erat at neque interdum facilisis. Sed posuere, arcu quis commodo tincidunt, justo urna consequat velit, vitae aliquet nisl augue quis ipsum.';
   function row(id,label,disabled=false){const item=document.createElement('div');item.className='word-list-row';const check=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=id;input.disabled=disabled;check.append(input,document.createTextNode(label+(disabled?' (unavailable)':'')));const info=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('p');summary.textContent='i';summary.setAttribute('aria-label','About '+label);text.textContent=lorem;info.append(summary,text);item.append(check,info);return item;}
@@ -51,7 +56,7 @@ function createRoomAdmin({getState,perform,notify,hasCreatedRooms=()=>false,exte
     const customCheck=document.querySelector('#admin-word-lists input[value=custom]');customCheck.disabled=!select.options.length;customCheck.checked=!!select.options.length&&a.enabled.some(id=>id.startsWith('custom-'));
 
   }
-  return {render};
+  return {render,recordConnection};
 }
 function parseWordList(markdown){
   const words=[];let fenced=false;

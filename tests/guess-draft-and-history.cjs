@@ -20,7 +20,7 @@ const root=path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(roo
  assert(!(await page.locator('#notify-friend-start').isChecked()));assert(!(await page.locator('#notify-friend-dm').isChecked()));
  await page.locator('#notify-friend-start').check();await page.locator('#notify-friend-dm').check();await page.evaluate(()=>settings.refresh());
  assert(await page.locator('#notify-friend-start').isChecked());assert(await page.locator('#notify-friend-dm').isChecked());
- const notificationFields=await page.locator('#settings-social fieldset').evaluateAll(es=>es.map(e=>e.querySelector('legend').textContent));assert.deepEqual(notificationFields,['Friends and DMs notifications','Server browser']);
+ const notificationFields=await page.locator('#settings-social fieldset').evaluateAll(es=>es.map(e=>e.querySelector('legend').textContent));assert.deepEqual(notificationFields,['Friends notifications','Server browser']);
  await page.locator('#tab-drawings').click();
  assert(await page.locator('#show-previous-drawings').isChecked());assert(await page.locator('#previous-drawings-library').isVisible());
  await page.locator('#show-previous-drawings').uncheck();assert(!await page.locator('#previous-drawings-library').isVisible());

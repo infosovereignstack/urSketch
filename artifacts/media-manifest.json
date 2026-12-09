@@ -371,6 +371,12 @@
     "bytes": 1668395,
     "sha256": "03b6bde870e95c7c19774f632d14fde6bb650ee33155b5fb08209c41a7979e9a"
   },
+  "web/intro-8afc55ddd8befdf3.css": {
+    "url": "/apps/ursketch/media/8afc55ddd8befdf3/web/intro-8afc55ddd8befdf3.css",
+    "mime": "text/css; charset=utf-8",
+    "bytes": 45402,
+    "sha256": "8afc55ddd8befdf384f863dd411cf6884434c2dbe8a06b2ab25aeae71f633736"
+  },
   "web/intro-b028204a1c283da6.js": {
     "url": "/apps/ursketch/media/b028204a1c283da6/web/intro-b028204a1c283da6.js",
     "mime": "text/javascript; charset=utf-8",
@@ -383,23 +389,23 @@
     "bytes": 45237,
     "sha256": "d1de13fb453a638e5a57b85e077aba3cb7781704656abfd0995998831be0365f"
   },
+  "web/play-2cfd3bd7c4a6f531.css": {
+    "url": "/apps/ursketch/media/2cfd3bd7c4a6f531/web/play-2cfd3bd7c4a6f531.css",
+    "mime": "text/css; charset=utf-8",
+    "bytes": 258935,
+    "sha256": "2cfd3bd7c4a6f531e80ffa79a9579a0cc7c9920ef83a3de79208f1ddb71dfeb0"
+  },
   "web/play-4a53f7ead1d2964c.css": {
     "url": "/apps/ursketch/media/4a53f7ead1d2964c/web/play-4a53f7ead1d2964c.css",
     "mime": "text/css; charset=utf-8",
     "bytes": 258673,
     "sha256": "4a53f7ead1d2964cffbfa9816dee49963f1315624b417253205d7b472ce40335"
   },
-  "web/play-7bcf04436e26be86.css": {
-    "url": "/apps/ursketch/media/7bcf04436e26be86/web/play-7bcf04436e26be86.css",
-    "mime": "text/css; charset=utf-8",
-    "bytes": 255348,
-    "sha256": "7bcf04436e26be86c39fb7909134903f01d9b602465c43bcd9eceed82c70507e"
-  },
-  "web/play-8dcfe3d7bf7353d8.js": {
-    "url": "/apps/ursketch/media/8dcfe3d7bf7353d8/web/play-8dcfe3d7bf7353d8.js",
+  "web/play-b7b9e332ac4a3c8c.js": {
+    "url": "/apps/ursketch/media/b7b9e332ac4a3c8c/web/play-b7b9e332ac4a3c8c.js",
     "mime": "text/javascript; charset=utf-8",
-    "bytes": 401434,
-    "sha256": "8dcfe3d7bf7353d865eca48d9729f2eab3c27e9ebcd434e2d68c292df2efd551"
+    "bytes": 406765,
+    "sha256": "b7b9e332ac4a3c8cae1b6883566e51c06708d3cc3bdaab3e48922b67ef4fc152"
   },
   "web/play-c5bc667d14a427eb.js": {
     "url": "/apps/ursketch/media/c5bc667d14a427eb/web/play-c5bc667d14a427eb.js",
