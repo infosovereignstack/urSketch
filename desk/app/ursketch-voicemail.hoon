@@ -7,6 +7,7 @@
   +*  this  .
       cor  ~(. +> bowl)
   ++  on-init
+    =.  s  prune-backups:cor
     =/  cancels=(list card:agent:gall)
       (murn ~(tap by threads.s) |=([id=@t r=thread:v] ?~(claim.r ~ `(cancel-alarm:cor id r))))
     =/  waits=(list card:agent:gall)
@@ -15,7 +16,10 @@
   ++  on-save  !>(s)
   ++  on-load
     |=  old=vase
-    =.  s  !<(state:v old)
+    =.  s
+      ?:  =(%1 -.q.old)  !<(state:v old)
+      =/  previous=old-state:v  !<(old-state:v old)
+      [%1 (~(run by threads.previous) |=(r=thread:v ?~(claim.r r r(claim `u.claim.r(until (max until.u.claim.r (add now.bowl ~h1))))))) ~ ~ ~]
     =.  s  s(inbox ~)
     on-init
   ++  on-poke
@@ -24,6 +28,29 @@
     =/  j=json  !<(json vase)
     ?>  ?=(%o -.j)
     =/  action=@t  (text:w j 'action')
+    ?:  ?|(=(action 'checkpoint') =(action 'forget-checkpoint'))
+      ?>  =(src.bowl our.bowl)
+      =/  rid=@t  (text:w j 'room')
+      =/  nonce=@t  (text:w j 'nonce')
+      ?>  ?&((lte (met 3 rid) 64) (lte (met 3 nonce) 100))
+      ?:  =(action 'forget-checkpoint')
+        [~ this(s s(backups (~(del by backups.s) [rid nonce])))]
+      =.  s  prune-backups:cor
+      =/  old=backup:v  (~(gut by backups.s) [rid nonce] [0 %.y now.bowl ~ ''])
+      =/  remaining=@ud  (number:w j 'remaining')
+      ?>  (lte remaining 600.000)
+      =/  lines=(list line)
+        ?.  (~(has by p.j) 'lines')  lines.old
+        (turn (array:w j 'lines') decode:w)
+      =?  lines  (~(has by p.j) 'pending')
+        =/  batch=(list line)  (turn (array:w j 'pending') decode:w)
+        =/  known=(set @t)  (silt (turn lines |=(l=line id.l)))
+        (welp lines (skip batch |=(l=line (~(has in known) id.l))))
+      ?>  (lte (lent lines) 40.000)
+      =/  text=@t  (optional-text:w j 'text' text.old)
+      ?>  (lte (met 3 text) 1.200)
+      =/  next=backup:v  [remaining (bo:dejs:format (field:cor j 'paused')) now.bowl lines text]
+      [~ this(s s(backups (~(put by backups.s) [rid nonce] next)))]
     ::  Retire the old Friends inbox; accept in-flight legacy packets harmlessly.
     ?:  =(action 'notification')
       ?>  =(src.bowl host:v)
@@ -36,11 +63,19 @@
       ?>  =(src.bowl our.bowl)
       =/  request=@t  (text:w j 'request')
       ?>  (lte (met 3 request) 150)
+      =.  s  (remember:cor j)
       [~[[%pass /command/[request] %agent [host:v %ursketch-voicemail] %poke %json !>(j)]] this]
     =^  cards  s  (poke:cor j)
     [(snoc cards (ack:cor (text:w j 'request') %.y)) this]
   ++  on-watch
     |=  =path
+    ?:  ?=([%checkpoint @ @ @ ~] path)
+      ?>  =(src.bowl our.bowl)
+      =/  old=(unit backup:v)  (~(get by backups.s) [i.t.path i.t.t.path])
+      =/  b=backup:v  ?~(old [0 %.y now.bowl ~ ''] u.old)
+      =/  from=@ud  (slav %ud i.t.t.t.path)
+      ?>  (lte from (lent lines.b))
+      [~[[%give %fact ~[path] %json !>((obj:w ~[['kind' s+'voicemail-checkpoint'] ['found' b+?=(^ old)] ['remaining' (numb:w remaining.b)] ['text' s+text.b] ['from' (numb:w from)] ['count' (numb:w (lent lines.b))] ['lines' a+(turn (scag 320 (slag from lines.b)) pack:w)]]))]] this]
     ?:  ?=([%proxy @ *] path)
       ?>  ?&(=(src.bowl our.bowl) =((slav %p i.t.path) host:v))
       [~[[%pass path %agent [host:v %ursketch-voicemail] %watch t.t.path]] this]
@@ -53,7 +88,7 @@
     ?>  =(our.bowl host:v)
     ?:  ?=([%browser @ ~] path)
       [~[(browser-card:cor path)] this]
-    ?>  ?=([?(%thread %asset %album) @ @ *] path)
+    ?>  ?=([?(%thread %asset %album %audio %audio-album) @ @ *] path)
     =/  rid=@t  i.t.path
     =/  r=thread:v  (~(got by threads.s) rid)
     =/  viewer=@p  (slav %p i.t.t.path)
@@ -61,23 +96,27 @@
     ?:  ?=([%thread @ @ ~] path)
       ?>  ?|((joined:v r viewer) ended.r (admin:v viewer))
       [~[(view-card:cor path rid viewer)] this]
-    ?:  ?=([%album @ @ @ @ ~] path)
+    ?:  ?=([?(%album %audio-album) @ @ @ @ ~] path)
       ?>  ended.r
       =/  step=@ud  (slav %ud i.t.t.t.path)
       ?>  (lth step (lent entries.r))
-      [~[(asset-card:cor path (snag step entries.r) (slav %ud i.t.t.t.t.path))] this]
-    ?>  ?=([%asset @ @ @ @ @ ~] path)
+      ?:  =(%audio-album i.path)
+        [~[(audio-card:cor path rid (cat 3 'entry-' (scot %ud step)) (slav %ud i.t.t.t.t.path))] this]
+      [~[(asset-card:cor path (snag step entries.r) (slav %ud i.t.t.t.t.path) (~(get by clips.s) [rid (cat 3 'entry-' (scot %ud step))]))] this]
+    ?>  ?=([?(%asset %audio) @ @ @ @ @ ~] path)
     =/  nonce=@t  i.t.t.t.path
     ?>  (owns:v r viewer nonce now.bowl)
     =/  kind=@tas  i.t.t.t.t.path
     ?>  ?|(=(kind %previous) =(kind %draft))
     =/  c=reservation:v  (need claim.r)
+    ?:  =(%audio i.path)
+      [~[(audio-card:cor path rid ?:(=(kind %previous) (cat 3 'entry-' (scot %ud (dec (lent entries.r)))) nonce) (slav %ud i.t.t.t.t.t.path))] this]
     =/  item=entry:t
       ?:  =(kind %previous)
         (need (last-entry:t entries.r))
       =/  p=person:v  (~(got by people.r) viewer)
       [viewer name.p avatar.p %drawing text.draft.c lines.draft.c width.draft.c height.draft.c]
-    [~[(asset-card:cor path item (slav %ud i.t.t.t.t.t.path))] this]
+    [~[(asset-card:cor path item (slav %ud i.t.t.t.t.t.path) (~(get by clips.s) [rid ?:(=(kind %previous) (cat 3 'entry-' (scot %ud (dec (lent entries.r)))) nonce)]))] this]
   ++  on-leave
     |=  =path
     ?:  ?=([%proxy @ *] path)
@@ -105,12 +144,40 @@
     ?.  ?&(=(token.r (slav %ud i.t.t.wire)) =((expiry:v u.claim.r) (slav %da i.t.t.t.wire)) (gte now.bowl (expiry:v u.claim.r)))
       [~ this]
     =/  next=thread:v  (release:v r)
-    =.  s  s(threads (~(put by threads.s) rid next))
+    =.  s  s(threads (~(put by threads.s) rid next), clips (~(del by clips.s) [rid nonce.u.claim.r]))
     [(welp (publish:cor rid) (available:cor rid next %.n)) this]
   ++  on-peek  |=(path ~)
   ++  on-fail  |=([term tang] [~ this])
 --
 |_  =bowl:gall
+++  field
+  |=  [j=json key=@t]
+  ^-  json
+  ?>  ?=(%o -.j)
+  (need (~(get by p.j) key))
+++  prune-backups
+  ^-  state:v
+  s(backups (~(gas by *(map [room=@t nonce=@t] backup:v)) (skim ~(tap by backups.s) |=([k=[room=@t nonce=@t] b=backup:v] (gth (add at.b ~h2) now.bowl)))))
+++  remember
+  |=  j=json
+  ^-  state:v
+  =/  action=@t  (text:w j 'action')
+  ?.  (lien `(list @t)`~['draw' 'undo' 'text'] |=(a=@t =(a action)))  s
+  =/  rid=@t  (text:w j 'room')
+  =/  nonce=@t  (text:w j 'nonce')
+  =/  old=backup:v  (~(gut by backups.s) [rid nonce] [0 %.n now.bowl ~ ''])
+  =/  lines=(list line)  lines.old
+  =?  lines  =(action 'draw')
+    =/  batch=(list line)  (turn (array:w j 'lines') decode:w)
+    ?>  (lte (lent batch) 160)
+    =/  known=(set @t)  (silt (turn lines |=(l=line id.l)))
+    (welp lines (skip batch |=(l=line (~(has in known) id.l))))
+  =?  lines  =(action 'undo')
+    =/  key=@t  (text:w j 'undoAction')
+    (skip lines |=(l=line (has-key:g id.l key)))
+  ?>  (lte (lent lines) 40.000)
+  =/  text=@t  ?:(=(action 'text') (text:w j 'text') text.old)
+  s(backups (~(put by backups.s) [rid nonce] old(lines lines, text text, at now.bowl)))
 ++  ack
   |=  [request=@t ok=?]
   ^-  card:agent:gall
@@ -198,14 +265,27 @@
     ==
   =.  fields
     ?.  own  fields
-    (welp fields ~[['nonce' s+nonce.c] ['need' (numb:w need.c)] ['hash' (numb:w hash.c)] ['draftCount' (numb:w (lent lines.draft.c))] ['text' s+text.draft.c] ['deadline' (numb:w ?:(=(deadline.c ~2000.1.1) 0 (clock-ms:t deadline.c)))]])
+    (welp fields ~[['audio' ?~((~(get by clips.s) [rid nonce.c]) ~ (clip-json (~(got by clips.s) [rid nonce.c])))] ['claimUntil' (numb:w (clock-ms:t until.c))] ['nonce' s+nonce.c] ['need' (numb:w need.c)] ['hash' (numb:w hash.c)] ['draftCount' (numb:w (lent lines.draft.c))] ['text' s+text.draft.c] ['deadline' (numb:w ?:(=(deadline.c ~2000.1.1) 0 (clock-ms:t deadline.c)))]])
   [%give %fact ~[path] %json !>((obj:w fields))]
 ++  asset-card
-  |=  [path=path e=entry:t offset=@ud]
+  |=  [path=path e=entry:t offset=@ud found=(unit clip:v)]
   ^-  card:agent:gall
   ?>  (lte offset (lent lines.e))
-  =/  descriptor=json  (json-entry:t e(lines ~))
+  =/  raw=json  (json-entry:t e(lines ~))
+  ?>  ?=(%o -.raw)
+  =/  descriptor=json  [%o (~(put by p.raw) 'audio' ?~(found ~ (clip-json u.found)))]
   [%give %fact ~[path] %json !>((obj:w ~[['kind' s+'voicemail-asset'] ['entry' descriptor] ['from' (numb:w offset)] ['count' (numb:w (lent lines.e))] ['lines' a+(turn (scag 320 (slag offset lines.e)) pack:w)]]))]
+++  clip-json
+  |=  c=clip:v
+  ^-  json
+  (obj:w ~[['mime' s+mime.c] ['size' (numb:w size.c)] ['voice' s+voice.c] ['lang' s+lang.c] ['text' s+text.c] ['complete' b+=(size.c (met 3 data.c))]])
+++  audio-card
+  |=  [p=path rid=@t key=@t offset=@ud]
+  ^-  card:agent:gall
+  =/  c=clip:v  (~(got by clips.s) [rid key])
+  ?>  ?&(=(size.c (met 3 data.c)) (lte offset size.c))
+  =/  chunk=@t  (cut 3 [offset (min 32.000 (sub size.c offset))] data.c)
+  [%give %fact ~[p] %json !>((obj:w ~[['kind' s+'voicemail-audio'] ['from' (numb:w offset)] ['count' (numb:w size.c)] ['data' s+chunk]]))]
 ++  publish
   |=  rid=@t
   ^-  (list card:agent:gall)
@@ -230,7 +310,7 @@
   =/  action=@t  (text:w j 'action')
   =/  rid=@t  (text:w j 'room')
   ?>  ?&((gth (met 3 rid) 0) (lte (met 3 rid) 64) (levy (trip rid) |=(c=@tD ?|(?&((gte c 'a') (lte c 'z')) ?&((gte c '0') (lte c '9')) =(c '-')))))
-  ?:  =(action 'create')
+  ?:  ?|(=(action 'create') =(action 'seed'))
     ?:  (~(has by threads.s) rid)
       ?>  =(owner:(~(got by threads.s) rid) src.bowl)
       [~ s]
@@ -238,12 +318,18 @@
     =/  title=@t  (text:w j 'title')
     ?>  (levy (trip title) |=(c=@tD (gte c 32)))
     =/  r=thread:v  (fresh:v title src.bowl (identity j) (number:w j 'hops') (number:w j 'writing') (number:w j 'drawing') (number:w j 'guessing') now.bowl)
+    =?  r  =(action 'seed')
+      ?>  ?|((admin:v src.bowl) =(our.bowl src.bowl))
+      =/  prompt=@t  (text:w j 'prompt')
+      ?>  ?&((gth (met 3 prompt) 0) (lte (met 3 prompt) 1.200) (levy (trip prompt) |=(ch=@tD (gte ch 32))))
+      =/  creator=person:v  (identity j)
+      r(entries ~[[src.bowl name.creator avatar.creator %text prompt ~ 1.000 700]], used (silt ~[src.bowl]), token 1)
     =.  s  s(threads (~(put by threads.s) rid r))
     [(publish rid) s]
   =/  r=thread:v  (~(got by threads.s) rid)
   ?:  =(action 'delete')
     ?>  (admin:v src.bowl)
-    =.  s  s(threads (~(del by threads.s) rid))
+    =.  s  s(threads (~(del by threads.s) rid), clips (~(gas by *(map [room=@t key=@t] clip:v)) (skip ~(tap by clips.s) |=([k=[room=@t key=@t] c=clip:v] =(room.k rid)))))
     =/  paths=(set path)  (silt (turn ~(tap by sup.bowl) |=([d=duct who=@p p=path] p)))
     =/  cards=(list card:agent:gall)
       %+  murn  ~(tap in paths)
@@ -259,6 +345,8 @@
   ?>  ?|((joined:v r src.bowl) (admin:v src.bowl))
   ?:  =(action 'end')
     ?>  ?|(=(owner.r src.bowl) (admin:v src.bowl))
+    =?  clips.s  ?=(^ claim.r)
+      (~(del by clips.s) [rid nonce.u.claim.r])
     =.  r  r(ended %.y, claim ~, token +(token.r))
     =.  s  s(threads (~(put by threads.s) rid r))
     [(publish rid) s]
@@ -267,6 +355,9 @@
     =/  who=@p  (slav %p (text:w j 'player'))
     ?>  ?&(!=(who owner.r) !(admin:v who))
     =/  releases=?  ?~(claim.r %.n =(who who.u.claim.r))
+    =?  clips.s  releases
+      =/  c=reservation:v  (need claim.r)
+      (~(del by clips.s) [rid nonce.c])
     =.  r  r(people (~(del by people.r) who), removed (~(put in removed.r) who))
     =.  r  ?:(?~(claim.r %.n =(who who.u.claim.r)) (release:v r) r)
     =.  s  s(threads (~(put by threads.s) rid r))
@@ -286,13 +377,49 @@
     =.  s  s(threads (~(put by threads.s) rid r))
     [(welp (publish rid) (alarm-reset rid r)) s]
   ?:  =(action 'release')
+    =.  clips.s  (~(del by clips.s) [rid nonce])
     =.  r  (release:v r)
     =.  s  s(threads (~(put by threads.s) rid r))
     [(welp (publish rid) (available rid r %.n)) s]
   =/  c=reservation:v  (need claim.r)
-  ?>  ?&(!=(deadline.c ~2000.1.1) (gth deadline.c now.bowl))
+  ?>  !=(deadline.c ~2000.1.1)
+  ?:  =(action 'clear-audio')
+    [~ s(clips (~(del by clips.s) [rid nonce]))]
+  ?:  =(action 'audio')
+    ?>  =((task:v r) 'describe')
+    =/  mime=@t  (text:w j 'mime')
+    ?>  (lien `(list @t)`~['speech' 'audio/webm' 'audio/webm;codecs=opus' 'audio/ogg' 'audio/ogg;codecs=opus' 'audio/mp4'] |=(v=@t =(v mime)))
+    =/  chunk=@t  (text:w j 'data')
+    =/  offset=@ud  (number:w j 'offset')
+    =/  size=@ud  (number:w j 'size')
+    =/  voice=@t  (text:w j 'voice')
+    =/  lang=@t  (text:w j 'lang')
+    =/  text=@t  (text:w j 'text')
+    ?>  ?&((lte (met 3 chunk) 32.000) (lte size 2.000.000) (lte (met 3 voice) 150) (lte (met 3 lang) 40) (lte (met 3 text) 1.200))
+    ?>  (levy (trip chunk) |=(ch=@tD ?|(?&((gte ch 'A') (lte ch 'Z')) ?&((gte ch 'a') (lte ch 'z')) ?&((gte ch '0') (lte ch '9')) =(ch '+') =(ch '/') =(ch '='))))
+    ?>  ?:(=(mime 'speech') ?&(=(size 0) (gth (met 3 text) 0)) (gth size 0))
+    =/  upload=@t  (text:w j 'upload')
+    ?>  ?&((gth (met 3 upload) 0) (lte (met 3 upload) 100))
+    =/  cached=(unit clip:v)  (~(get by clips.s) [rid nonce])
+    =/  prior=clip:v
+      ?:  ?&(?=(^ cached) =(upload upload.u.cached))  u.cached
+      ?>  =(offset 0)
+      [upload mime '' size voice lang text]
+    ?>  ?&(=(size size.prior) =(mime mime.prior) (lte offset (met 3 data.prior)))
+    =/  next=@t
+      ?:  (lth offset (met 3 data.prior))
+        ?>  =(chunk (cut 3 [offset (met 3 chunk)] data.prior))
+        data.prior
+      (cat 3 data.prior chunk)
+    ?>  (lte (met 3 next) size)
+    [~ s(clips (~(put by clips.s) [rid nonce] prior(data next)))]
   ?:  =(action 'done')
-    =.  r  (finish:v r src.bowl nonce now.bowl)
+    =/  clip=(unit clip:v)  (~(get by clips.s) [rid nonce])
+    ?>  ?~(clip %.y =(size.u.clip (met 3 data.u.clip)))
+    =/  index=@t  (cat 3 'entry-' (scot %ud (lent entries.r)))
+    =.  r  (finish-spoken:v r src.bowl nonce now.bowl ?=(^ clip))
+    =?  clips.s  ?=(^ clip)
+      (~(put by (~(del by clips.s) [rid nonce])) [rid index] u.clip)
     =.  s  s(threads (~(put by threads.s) rid r))
     [(welp (publish rid) (available rid r %.y)) s]
   =/  d=draft:t  draft.c
@@ -309,7 +436,7 @@
       =/  batch=(list line)  (turn (array:w j 'lines') decode:w)
       ?>  (lte (lent batch) 160)
       =.  batch  (skip batch |=(l=line (~(has in ids.c) id.l)))
-      ?>  (lte (add before (lent batch)) 12.000)
+      ?>  (lte (add before (lent batch)) 40.000)
       d(lines (welp lines.d batch), redo ~, width (optional-number:w j 'width' width.d), height (optional-number:w j 'height' height.d))
     ?>  =(action 'undo')
     =/  key=@t  (text:w j 'undoAction')

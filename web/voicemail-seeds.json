@@ -1,0 +1,62 @@
+[
+  {
+    "id": "vm-voicemail-1",
+    "title": "Voicemail 1",
+    "prompt": "A dragon blowing bubbles instead of fire.",
+    "hops": 10
+  },
+  {
+    "id": "vm-voicemail-2",
+    "title": "Voicemail 2",
+    "prompt": "A lobster serving tea to an octopus.",
+    "hops": 10
+  },
+  {
+    "id": "vm-voicemail-3",
+    "title": "Voicemail 3",
+    "prompt": "A butterfly helping a caterpillar choose shoes.",
+    "hops": 10
+  },
+  {
+    "id": "vm-voicemail-4",
+    "title": "Voicemail 4",
+    "prompt": "A horse wearing roller skates at a disco.",
+    "hops": 10
+  },
+  {
+    "id": "vm-voicemail-5",
+    "title": "Voicemail 5",
+    "prompt": "A frog wearing a crown and riding a bicycle.",
+    "hops": 10
+  },
+  {
+    "id": "vm-christmas-1",
+    "title": "Christmas Voicemail 1",
+    "prompt": "An elf is trapped on the shelf. The other elves are trying to help him, and their elf-sized ladder is still too small for the shelf.",
+    "hops": 10
+  },
+  {
+    "id": "vm-christmas-2",
+    "title": "Christmas Voicemail 2",
+    "prompt": "A reindeer munching on a gingerbread house while the gingerbread man tries to shoo it off.",
+    "hops": 10
+  },
+  {
+    "id": "vm-christmas-3",
+    "title": "Christmas Voicemail 3",
+    "prompt": "Three children in snow gear jumping in the snow and making snow angels in the middle of a heavy blizzard.",
+    "hops": 10
+  },
+  {
+    "id": "vm-christmas-4",
+    "title": "Christmas Voicemail 4",
+    "prompt": "A father bringing in an armful of logs to feed the fire for his family in the family room. There is a Christmas tree.",
+    "hops": 10
+  },
+  {
+    "id": "vm-christmas-5",
+    "title": "Christmas Voicemail 5",
+    "prompt": "Rudolf the Red Nosed reindeer using his nose as a flashlight while playing hide and seek with the other reindeer.",
+    "hops": 10
+  }
+]

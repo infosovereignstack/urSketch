@@ -43,6 +43,19 @@
       'A frog enjoying a bubble bath.'
       'A dragon blowing bubbles instead of fire.'
       'A cat painting a portrait of itself.'
+      'Santa having just come down the chimney and he is surprised at the amount of cookies left for him.'
+      'Rudolf the Red Nosed reindeer using his nose as a flashlight while playing hide and seek with the other reindeer.'
+      'An elf is trapped on the shelf. The other elves are trying to help him, and their elf-sized ladder is still too small for the shelf.'
+      'Santa on his sleigh leaving the North Pole. He is startled by a little kitty that snuck into Santa\27s gift sack.'
+      'A fidget spinner has been sent to the Island of Misfit Toys.'
+      'A reindeer munching on a gingerbread house while the gingerbread man tries to shoo it off.'
+      'A scene of a family member\27s car stuck in snow. Everyone is out trying to help get it moving. You can see a Christmas Tree in the window.'
+      'A little kitty batting at ornaments on the Christmas Tree.'
+      'A little boy sitting at the dinner table decorating Christmas ornaments with his mother.'
+      'A father bringing in an armful of logs to feed the fire for his family in the family room. There is a Christmas tree.'
+      'Three children in snow gear jumping in the snow and making snow angels in the middle of a heavy blizzard.'
+      'Three children making a snow man that is twice as large as their house. There is a fourth child that is operating a crane and he is lowering the head of the snow man onto the torso.'
+      'A group of children in a snowball fight against elves at the North Pole. Santa is on the side of the Children.'
   ==
 ++  pick
   |=  seed=@

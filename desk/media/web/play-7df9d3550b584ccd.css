@@ -788,6 +788,9 @@ body.browsing #lobby:not(:has(>#room-recovery:not([hidden]))){grid-template-rows
 @media(max-width:680px){body.browsing #lobby:not(:has(>#room-recovery:not([hidden]))){grid-template-rows:42% minmax(0,1fr)}}
 
 body.playing[data-layout=classic][data-mobile=true].room-owner #guess{padding-left:29px}
+
+/* Informational notices never intercept drawing or chat clicks. */
+#toast{pointer-events:none}
 /* Shared by the intro and game clients, after their theme styles. */
 #settings-dialog{box-sizing:border-box;width:85vw;height:85dvh;max-width:85vw;max-height:85dvh;padding:clamp(14px,2.3vw,32px);overflow:hidden}
 #settings-dialog[open]{display:flex;flex-direction:column;gap:16px}
@@ -891,6 +894,8 @@ body.playing[data-layout=classic][data-mobile=true].room-owner #guess{padding-le
 #admin-reset-confirm{max-width:calc(100vw - 32px);padding:24px}#admin-reset-confirm h2{font-size:17px}
 #settings-sound .volume-control input[type=range]::-webkit-slider-thumb{box-sizing:border-box}
 #settings-sound .volume-control input[type=range]::-moz-range-thumb{box-sizing:border-box}
+
+#admin-connection-log{max-height:220px;overflow:auto;padding-left:24px;font-size:11px;line-height:1.5;overflow-wrap:anywhere}#admin-connection-log li{margin:5px 0}
 /* Shared social surfaces follow the selected game theme. */
 .friend-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#000;vertical-align:middle;margin-left:3px}
 .friend-pulse{animation:friend-pulse 1.4s ease-in-out infinite}
@@ -1322,6 +1327,13 @@ body.voicemail-browsing #global-chat-form,body.voicemail-browsing #room-list{dis
 #voicemail-help{display:none}body.voicemail #voicemail-help{display:block}body.voicemail #telephone-help{display:none}
 
 .voicemail-admin-more{margin-top:12px}.voicemail-admin{margin-top:16px;padding-top:12px;border-top:1px solid #999}
+
+/* Keep claim/Done on the right and secondary actions on the left. */
+body.voicemail .telephone-actions>div{margin-left:auto}body.voicemail .telephone-actions>.voicemail-release,body.voicemail .telephone-actions>.voicemail-end{order:-1}body.voicemail .telephone-actions>.voicemail-end{margin-right:auto}body.voicemail .telephone-actions>[data-phone-part="progress"]{display:none}
+.voicemail-recorder{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;box-sizing:border-box;margin:10px 0;padding:10px;background:var(--soft,#ffffde);border:1px solid #999}.voicemail-recorder[hidden]{display:none}.voicemail-recorder legend{font-size:12px;font-weight:bold}.voicemail-recorder audio{width:100%;height:36px}.voicemail-recorder-buttons{display:flex;gap:8px}.voicemail-recorder p{flex-basis:100%;margin:0}.voicemail-recorder select{max-width:100%}.voicemail-prompt-audio{height:30px;max-width:300px;vertical-align:middle}.voicemail-prompt-audio[hidden],.voicemail-speak-prompt[hidden]{display:none}.voicemail-browser-buttons{display:flex;gap:10px}
+body.voicemail-creating .telephone-stage{padding:24px}body.voicemail-creating #create-form{max-width:850px;width:100%;margin:auto}body.voicemail-creating #create-form h2{display:none}body.voicemail-creating #create-form>label{display:block;margin:14px 0 6px}body.voicemail-creating #title{width:100%;box-sizing:border-box}body.voicemail-creating .telephone-creation-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}body.voicemail-creating .telephone-creation-fields label{display:flex;flex-direction:column;gap:7px}body.voicemail-creating .telephone-creation-fields input{max-width:180px}@media(max-width:680px){body.voicemail-creating .telephone-creation-fields{grid-template-columns:1fr}.voicemail-recorder{padding:8px}}
+
+body.voicemail .telephone-actions{flex-direction:row;flex-wrap:wrap;align-items:center}
 /* Shared by play, Connect and intro settings. No arbitrary user CSS is applied. */
 :root{--editor-classic-metal:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ibGlnaHQiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2YwZjBmMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzkyOTI5MiIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJkYXJrIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNlNGU0ZTQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4Njg2ODYiLz48L2xpbmVhckdyYWRpZW50PjxwYXR0ZXJuIGlkPSJyb3dzIiB3aWR0aD0iMSIgaGVpZ2h0PSIzIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDF2MkgweiIvPjwvcGF0dGVybj48bWFzayBpZD0ibWFzayI+PHBhdGggZmlsbD0idXJsKCNyb3dzKSIgZD0iTTAgMGgxMDAwMDB2MTAwMDAwSDB6Ii8+PC9tYXNrPjwvZGVmcz48cmVjdCBmaWxsPSJ1cmwoI2RhcmspIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIi8+PHJlY3QgZmlsbD0idXJsKCNsaWdodCkiIG1hc2s9InVybCgjbWFzaykiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiLz48L3N2Zz4=');--editor-logo:url('/apps/ursketch/media/53160c12c3b4aa4d/images/ursketch-logo.png');--editor-frost:url('/apps/ursketch/media/55bf0d888085d0d4/themes/winter/frost.jpg')}
 .theme-editor-launch{display:flex;align-items:center;gap:8px;margin-top:18px}.theme-editor-launch small{font-size:12px}

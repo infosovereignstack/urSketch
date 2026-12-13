@@ -1,21 +1,21 @@
 {
   "play.css": {
-    "version": "0.59.2",
-    "current": "play-2cfd3bd7c4a6f531.css",
-    "previous": "play-4a53f7ead1d2964c.css"
+    "version": "0.60.0",
+    "current": "play-7df9d3550b584ccd.css",
+    "previous": "play-2cfd3bd7c4a6f531.css"
   },
   "play.js": {
-    "version": "0.59.2",
-    "current": "play-b7b9e332ac4a3c8c.js",
-    "previous": "play-c5bc667d14a427eb.js"
+    "version": "0.60.0",
+    "current": "play-25bdf750f7f6a4a7.js",
+    "previous": "play-b7b9e332ac4a3c8c.js"
   },
   "intro.css": {
-    "version": "0.59.2",
+    "version": "0.60.0",
     "current": "intro-8afc55ddd8befdf3.css",
-    "previous": "intro-d1de13fb453a638e.css"
+    "previous": "intro-8afc55ddd8befdf3.css"
   },
   "intro.js": {
-    "version": "0.59.2",
+    "version": "0.60.0",
     "current": "intro-b028204a1c283da6.js",
     "previous": "intro-b028204a1c283da6.js"
   }

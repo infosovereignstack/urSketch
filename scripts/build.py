@@ -90,7 +90,7 @@ html=html.replace('</style>',(ROOT/'web/settings-layout.css').read_text()+(ROOT/
 for name in ('skip', 'done'):
     uri = 'data:image/svg+xml;base64,' + base64.b64encode((ROOT / f'web/hint-{name}.svg').read_bytes()).decode()
     html = html.replace(f'DEFAULT_HINT_{name.upper()}_IMAGE', uri)
-html=html.replace('/* URSKETCH_TELURPHONE */',((ROOT/'web/telephone-screens.js').read_text()+'\n'+(ROOT/'web/telurphone.js').read_text()+'\n'+(ROOT/'web/voicemail.js').read_text()).replace('/* URSKETCH_TELEPHONE_EXAMPLES */null',json.dumps(telephone_prompts)))
+html=html.replace('/* URSKETCH_TELURPHONE */',((ROOT/'web/telephone-screens.js').read_text()+'\n'+(ROOT/'web/telurphone.js').read_text()+'\n'+(ROOT/'web/voicemail-audio.js').read_text()+'\n'+(ROOT/'web/voicemail.js').read_text()).replace('/* URSKETCH_TELEPHONE_EXAMPLES */null',json.dumps(telephone_prompts)))
 html = html.replace('/* URSKETCH_DRAWING */', 'window.URSKETCH_SHIP=URSKETCH_SHIP_VALUE;/* URSKETCH_DRAWING */', 1)
 html=html.replace('/* URSKETCH_SCREENSHOT */', '')
 characters=json.loads((ROOT/'web/characters.json').read_text())

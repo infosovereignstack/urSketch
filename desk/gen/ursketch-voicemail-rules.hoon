@@ -12,7 +12,7 @@
 ?>  !(same-title:v 'Voicemail with friends' 'A kitten riding a bicycle')
 =.  r  (join:v r ~nec b)
 =.  r  (reserve:v r ~zod 'first' stamp)
-?>  =((expiry:v (need claim.r)) (add stamp ~m3))
+?>  =((expiry:v (need claim.r)) (add stamp ~h1))
 ?>  ?=(~ (mole |.((reserve:v r ~nec 'second' stamp))))
 =.  r  (ready:v r ~zod 'first' stamp)
 ?>  =(deadline:(need claim.r) (add stamp ~s120))
@@ -40,7 +40,7 @@
 ::  Exercise the real agent with synthetic state; returned cards are not executed.
 =/  bowl=bowl:gall  *bowl:gall
 =.  bowl  bowl(our host:v, src ~bud, now stamp)
-=/  saved=state:v  [%0 (~(put by *(map @t thread:v)) 'vm-test' r) ~]
+=/  saved=state:v  [%1 (~(put by *(map @t thread:v)) 'vm-test' r) ~ ~ ~]
 =/  initial=agent:gall  ~(. agent bowl)
 =/  restored  (on-load:initial !>(saved))
 =/  claimant=agent:gall  +.restored
@@ -73,7 +73,7 @@
 =/  dr=thread:v  r(entries (scag 1 entries.r), used (silt ~[~zod]), claim ~)
 =.  dr  (reserve:v dr ~nec 'ink' stamp)
 =.  dr  (ready:v dr ~nec 'ink' stamp)
-=/  drawing-state=state:v  [%0 (~(put by *(map @t thread:v)) 'vm-test' dr) ~]
+=/  drawing-state=state:v  [%1 (~(put by *(map @t thread:v)) 'vm-test' dr) ~ ~ ~]
 =/  painter=agent:gall  +:(on-load:~(. agent bowl(src ~nec)) !>(drawing-state))
 =/  ink-json=json  (need (de:json:html '{"action":"draw","host":"~picter-dozzod-sarhut","room":"vm-test","request":"ink","nonce":"ink","lines":[[0,0,3,10,10,100,100,100,false,0,"pen:1"]],"width":1000,"height":700}'))
 =/  painted  (on-poke:painter %json !>(ink-json))
@@ -85,7 +85,7 @@
 ?>  ?=([%give %fact *] ink-fact)
 ?>  =(~[/thread/vm-test/~nec] -.+.+.ink-fact)
 ::  A real expired alarm releases the claim and never adds an entry.
-=/  late=agent:gall  ~(. +.painted bowl(src ~nec, now (add stamp ~s421)))
+=/  late=agent:gall  ~(. +.painted bowl(src ~nec, now (add stamp ~s3601)))
 =/  alarm-path=wire  /turn/vm-test/[(scot %ud token.drawn)]/[(scot %da (expiry:v (need claim.drawn)))]
 =/  elapsed  (on-arvo:late alarm-path [%behn %wake ~])
 =/  elapsed-state=state:v  !<(state:v on-save:+.elapsed)

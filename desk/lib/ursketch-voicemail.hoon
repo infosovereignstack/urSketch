@@ -4,7 +4,10 @@
 +$  person  [name=@t avatar=avatar]
 +$  reservation  [who=@p nonce=@t deadline=@da until=@da loaded=@ud need=@ud hash=@ud draft=draft:t ids=(set @t)]
 +$  thread  [title=@t owner=@p people=(map @p person) used=(set @p) removed=(set @p) hops=@ud writing=@ud drawing=@ud guessing=@ud entries=(list entry:t) token=@ud claim=(unit reservation) ended=? created=@da]
-+$  state  [%0 threads=(map @t thread) inbox=(map @t json)]
++$  old-state  [%0 threads=(map @t thread) inbox=(map @t json)]
++$  clip  [upload=@t mime=@t data=@t size=@ud voice=@t lang=@t text=@t]
++$  backup  [remaining=@ud paused=? at=@da lines=(list line) text=@t]
++$  state  [%1 threads=(map @t thread) inbox=(map @t json) clips=(map [room=@t key=@t] clip) backups=(map [room=@t nonce=@t] backup)]
 ::  Groups' native DM action, also used by the room-feedback integration.
 +$  dm-action  dm-action:fb
 ++  turn-notification
@@ -33,8 +36,7 @@
 ++  expiry
   |=  c=reservation
   ^-  @da
-  ?:  =(deadline.c ~2000.1.1)  until.c
-  deadline.c
+  until.c
 ++  owns
   |=  [r=thread who=@p nonce=@t now=@da]
   ^-  ?
@@ -61,14 +63,14 @@
     r
   =/  previous=(unit entry:t)  (last-entry:t entries.r)
   =/  lines=(list line)  ?~(previous ~ lines.u.previous)
-  r(token +(token.r), claim `[who nonce ~2000.1.1 (add now ~m3) 0 (lent lines) (mug lines) empty-draft:t ~])
+  r(token +(token.r), claim `[who nonce ~2000.1.1 (add now ~h1) 0 (lent lines) (mug lines) empty-draft:t ~])
 ++  loaded
   |=  [r=thread who=@p nonce=@t upto=@ud hash=@ud now=@da]
   ^-  thread
   ?>  (owns r who nonce now)
   =/  c=reservation  (need claim.r)
   ?>  ?&(=(hash hash.c) (lte upto need.c) (lte upto (add loaded.c 320)))
-  r(claim `c(loaded (max upto loaded.c), until ?:(?&((gth upto loaded.c) =(deadline.c ~2000.1.1)) (add now ~m3) until.c)))
+  r(claim `c(loaded (max upto loaded.c)))
 ++  ready
   |=  [r=thread who=@p nonce=@t now=@da]
   ^-  thread
@@ -84,12 +86,16 @@
 ++  finish
   |=  [r=thread who=@p nonce=@t now=@da]
   ^-  thread
+  (finish-spoken r who nonce now %.n)
+++  finish-spoken
+  |=  [r=thread who=@p nonce=@t now=@da spoken=?]
+  ^-  thread
   ?>  (owns r who nonce now)
   =/  c=reservation  (need claim.r)
   ?>  !=(deadline.c ~2000.1.1)
   =/  d=draft:t  draft.c
   =/  draw=?  =((task r) 'draw')
-  ?>  ?:(draw ?=(^ lines.d) (gth (met 3 text.d) 0))
+  ?>  ?:(draw ?=(^ lines.d) ?|((gth (met 3 text.d) 0) ?&(spoken =((task r) 'describe'))))
   ?>  ?|(!=((task r) 'write') !(same-title title.r text.d))
   =/  p=person  (~(got by people.r) who)
   =/  e=entry:t  [who name.p avatar.p ?:(draw %drawing %text) text.d lines.d width.d height.d]
