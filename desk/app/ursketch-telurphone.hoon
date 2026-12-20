@@ -443,6 +443,24 @@
     =.  s  s(rooms (~(put by rooms.s) rid r), last ?:(=(src.bowl our.bowl) `[our.bowl rid] last.s), leases (~(put by leases.s) [rid src.bowl] (add now.bowl ~m2)))
     [(snoc (snoc (publish rid %.n) lobby-card) (lease-alarm rid src.bowl (add now.bowl ~m2))) s]
   ?>  member
+  ?:  =(action 'chat')
+    ?>  present:(~(got by people.r) src.bowl)
+    ?>  (lte (met 3 (text:w j 'request')) 150)
+    =/  text=@t  (text:w j 'text')
+    ?>  ?&((gth (met 3 text) 0) (lte (met 3 text) 2.000) (levy (trip text) |=(c=@tD (gte c 32))))
+    =/  sender=person:t  (~(got by people.r) src.bowl)
+    =/  packet=json
+      (obj:w ~[['kind' s+'telephone-chat'] ['id' s+(text:w j 'request')] ['ship' s+(scot %p src.bowl)] ['name' s+name.sender] ['text' s+text] ['at' (numb:w (div (mul (sub now.bowl ~1970.1.1) 1.000) ~s1))]])
+    =/  paths=(set path)  (silt (turn ~(tap by sup.bowl) |=([d=duct who=@p p=path] p)))
+    =/  cards=(list card:agent:gall)
+      %+  murn  ~(tap in paths)
+      |=  p=path
+      ?.  ?=([?(%room %stream) @ @ ~] p)  ~
+      ?.  =(i.t.p rid)  ~
+      =/  viewer=@p  (slav %p i.t.t.p)
+      ?.  (lien (present:t r) |=(peer=@p =(peer viewer)))  ~
+      `[%give %fact ~[p] %json !>(packet)]
+    [cards s]
   ?:  =(action 'sync')
     =/  stream=?  (bo:dejs:format (~(gut by p.j) 'stream' b+%.n))
     =.  s

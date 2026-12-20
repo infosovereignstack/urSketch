@@ -383,23 +383,23 @@
     "bytes": 65883,
     "sha256": "b028204a1c283da6b18f7835174faf5fc0a83adc48afcb66263445ec3a23cd53"
   },
-  "web/play-25bdf750f7f6a4a7.js": {
-    "url": "/apps/ursketch/media/25bdf750f7f6a4a7/web/play-25bdf750f7f6a4a7.js",
-    "mime": "text/javascript; charset=utf-8",
-    "bytes": 426436,
-    "sha256": "25bdf750f7f6a4a758a8b3ba89300d95f7f996214c1fa181009763cf04631c99"
-  },
   "web/play-347e1965fd3368b1.js": {
     "url": "/apps/ursketch/media/347e1965fd3368b1/web/play-347e1965fd3368b1.js",
     "mime": "text/javascript; charset=utf-8",
     "bytes": 426551,
     "sha256": "347e1965fd3368b1b239b124ae78deb269d04771ff22ed418801f74e9eeddaab"
   },
-  "web/play-7df9d3550b584ccd.css": {
-    "url": "/apps/ursketch/media/7df9d3550b584ccd/web/play-7df9d3550b584ccd.css",
+  "web/play-34aa90c434a132a5.js": {
+    "url": "/apps/ursketch/media/34aa90c434a132a5/web/play-34aa90c434a132a5.js",
+    "mime": "text/javascript; charset=utf-8",
+    "bytes": 428486,
+    "sha256": "34aa90c434a132a5621617ab251f006947665be5237190e429514b255e5f3fe4"
+  },
+  "web/play-90caa3d985ee5d0c.css": {
+    "url": "/apps/ursketch/media/90caa3d985ee5d0c/web/play-90caa3d985ee5d0c.css",
     "mime": "text/css; charset=utf-8",
-    "bytes": 260830,
-    "sha256": "7df9d3550b584ccda6afc2b1dfaf7dd796efb523f3b61128483114178c04b36d"
+    "bytes": 261687,
+    "sha256": "90caa3d985ee5d0cc541c5963809a4aac57e702aff6434d006e0aabbcc1b88eb"
   },
   "web/play-a2d09bd885302390.css": {
     "url": "/apps/ursketch/media/a2d09bd885302390/web/play-a2d09bd885302390.css",

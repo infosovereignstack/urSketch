@@ -1186,7 +1186,7 @@ body.playing.telephone[data-layout=classic] #players .telephone-profile{border:0
 body.playing.telephone[data-tool-arrangement=default] .drawing-panel:not(.classic-positioned){position:fixed!important;left:calc(var(--solo-board-left,20vw) + 8px)!important;top:calc(var(--solo-board-top,80px) + 8px)!important}
 #telephone-help{display:none}body.telephone #telephone-help{display:block}body.telephone #regular-game-help{display:none}
 
-body.telephone.telephone-busy :is(#canvas,#drawing-palettes){pointer-events:none}
+/* Local drawing remains interactive while room operations await the host. */
 
 [data-phone-part="roster-toggle"]{display:none}
 @media(max-width:680px){
@@ -1213,6 +1213,11 @@ body.playing.telephone #artist-secret>span:first-child{display:block;max-width:1
 .telephone-creation{margin:14px 0;padding:14px;border:2px groove #ddd;min-width:0}.telephone-creation legend{font-size:13px;font-weight:bold;padding:0 5px}
 .telephone-creation-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.telephone-creation-fields label{display:flex;flex-direction:column;gap:7px;font-size:12px}.telephone-creation-fields input{width:100%;min-width:0}.telephone-name-note{font-size:11px;line-height:1.5}
 @media(max-width:680px){.telephone-creation-fields{grid-template-columns:1fr}}
+
+/* Compact room chat stays beneath the roster, outside the drawing surface. */
+.telephone-room-chat[hidden]{display:none!important}
+.telephone-room-chat{flex:0 0 180px;min-height:120px;max-height:32%;display:flex;flex-direction:column;gap:5px;padding:6px;box-sizing:border-box;border-top:1px solid #888;background:var(--paper,#ccc);color:var(--ink,#000)}
+.telephone-room-chat h3{font-size:12px;font-weight:normal;margin:0}.telephone-chat-log{flex:1;min-height:0;overflow:auto;background:var(--soft,#ffffdc);border:2px inset #ddd;padding:4px;font-size:11px;overflow-wrap:anywhere}.telephone-chat-log p{margin:0 0 4px;line-height:1.4}.telephone-chat-form{display:flex;gap:4px;min-width:0}.telephone-chat-form input{width:0;min-width:0;flex:1;font:inherit;font-size:11px;padding:4px}.telephone-chat-form button{font-size:10px!important;padding:3px 5px!important}
 /* Portrait social panel; the active urSketch theme supplies its surfaces. */
 #friends-dialog{box-sizing:border-box;width:min(430px,calc(100vw - 20px));height:min(820px,92dvh);max-height:92dvh;padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 #friends-dialog:not([open]){display:none}

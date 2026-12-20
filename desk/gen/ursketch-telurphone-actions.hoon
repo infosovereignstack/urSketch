@@ -28,6 +28,19 @@
   ?~  rest  a
   =/  result  (send a i.rest 'join' 0 ~)
   $(rest t.rest, a +.result)
+::  Room chat has no effect on game state and rejects nonparticipants/control text.
+=/  chatted  (send active ~nec 'chat' 0 ~[['text' s+'Hello room']])
+=/  unchanged=agent:gall  +.chatted
+?>  =(on-save:active on-save:unchanged)
+=/  watched=bowl:gall
+  bowl(sup (~(gas by sup.bowl) ~[[~[/one] [~zod /stream/phone-test/~zod]] [~[/two] [~nec /room/phone-test/~nec]] [~[/other] [~bud /stream/another-room/~bud]] [~[/outsider] [~sampel /stream/phone-test/~sampel]]]))
+=/  watched-agent=agent:gall  ~(. active watched)
+=/  delivered  (on-poke:watched-agent %json !>((obj:w ~[['action' s+'chat'] ['host' s+'~zod'] ['room' s+'phone-test'] ['request' s+'chat-test'] ['text' s+'Hello friends']])))
+::  Two authorized room streams and the sender ACK; no drawing or task payloads.
+?>  =(3 (lent -.delivered))
+
+?>  ?=(~ (mole |.((send active ~sampel 'chat' 0 ~[['text' s+'Not a member']]))))
+?>  ?=(~ (mole |.((send active ~nec 'chat' 0 ~[['text' s+'bad\0atext']]))))
 ?>  ?=(~ (mole |.((send active ~nec 'start' 0 ~))))
 =/  begun  (send active ~zod 'start' 0 ~)
 =/  active=agent:gall  +.begun
