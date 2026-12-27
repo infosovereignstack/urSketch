@@ -1,5 +1,5 @@
 ::  Host-authoritative telurphone. Every watcher receives only their own task.
-/+  *ursketch-types, t=ursketch-telurphone, w=ursketch-wire, g=ursketch-game, d=ursketch-telurphone-delivery, cs=ursketch-telurphone-servers, *ursketch-social-config
+/+  *ursketch-types, t=ursketch-telurphone, w=ursketch-wire, px=ursketch-proxy, g=ursketch-game, d=ursketch-telurphone-delivery, cs=ursketch-telurphone-servers, *ursketch-social-config
 =|  s=state:t
 ^-  agent:gall
 =<
@@ -69,6 +69,7 @@
       =/  target=@p  (slav %p i.t.path)
       ?.  (~(has by wex.bowl) [path target %ursketch-telurphone])
         [~[[%pass path %agent [target %ursketch-telurphone] %watch t.t.path]] this]
+      ?:  (unanswered:px bowl path target %ursketch-telurphone)  [~ this]
       ?:  ?=([%proxy @ ?(%room %stream) @ @ ~] path)
         =/  request=json  (obj:w ~[['action' s+'sync'] ['host' s+(scot %p target)] ['room' s+i.t.t.t.path] ['request' s+'proxy-sync'] ['stream' b+=(i.t.t.path %stream)]])
         [~[[%pass /refresh %agent [target %ursketch-telurphone] %poke %json !>(request)]] this]
@@ -98,6 +99,7 @@
     |=  =path
     ?.  ?=([%proxy @ *] path)  [~ this]
     ?:  (lien ~(tap by sup.bowl) |=([d=duct who=ship p=(list @ta)] =(p path)))  [~ this]
+    ?:  (unanswered:px bowl path (slav %p i.t.path) %ursketch-telurphone)  [~ this]
     [~[[%pass path %agent [(slav %p i.t.path) %ursketch-telurphone] %leave ~]] this]
   ++  on-peek  |=(path ~)
   ++  on-agent
@@ -122,7 +124,7 @@
       %kick
         =.  s  s(proxies (~(del by proxies.s) wire))
         [~[[%give %kick ~[wire] ~]] this]
-      %watch-ack  ?~(p.sign [~ this] [~[[%give %kick ~[wire] ~]] this])
+      %watch-ack  [(answer:px bowl wire %ursketch-telurphone ?=(^ p.sign)) this]
     ==
   ++  on-arvo
     |=  [=wire =sign-arvo]

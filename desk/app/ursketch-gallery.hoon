@@ -1,4 +1,4 @@
-/+  *ursketch-types, aw=ursketch-wire, gh=ursketch-gallery-host
+/+  *ursketch-types, aw=ursketch-wire, px=ursketch-proxy, gh=ursketch-gallery-host
 |%
 +$  card  card:agent:gall
 +$  state-0  [%0 archives=(map @t json) mine=(map @t json) images=(map @t octs) proxies=(map path json) pending=(map @t json)]
@@ -66,6 +66,7 @@
       ?>  =(src.bowl our.bowl)
       =/  target=@p  (slav %p i.t.path)
       ?>  !=(target our.bowl)
+      ?:  (unanswered:px bowl path target %ursketch-gallery)  [~ this]
       [~[[%pass path %agent [target %ursketch-gallery] %watch t.t.path]] this]
     ?:  ?=([%mine @ ~] path)
       ?>  =(src.bowl (slav %p i.t.path))
@@ -81,6 +82,7 @@
     |=  =path
     ?.  ?=([%proxy @ *] path)  [~ this]
     ?:  (lien ~(tap by sup.bowl) |=([d=duct who=ship p=(list @ta)] =(p path)))  [~ this]
+    ?:  (unanswered:px bowl path (slav %p i.t.path) %ursketch-gallery)  [~ this]
     [~[[%pass path %agent [(slav %p i.t.path) %ursketch-gallery] %leave ~]] this]
   ++  on-peek  |=(path ~)
   ++  on-agent
@@ -101,7 +103,7 @@
     ?+  -.sign  [~ this]
       %fact  [~[[%give %fact ~[wire] %json !>(!<(json q.cage.sign))]] this]
       %kick  [~[[%give %kick ~[wire] ~]] this]
-      %watch-ack  ?~(p.sign [~ this] [~[[%give %kick ~[wire] ~]] this])
+      %watch-ack  [(answer:px bowl wire %ursketch-gallery ?=(^ p.sign)) this]
     ==
   ++  on-arvo
     |=  [=wire =sign-arvo]

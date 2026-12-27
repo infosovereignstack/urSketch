@@ -1,4 +1,4 @@
-/+  *ursketch-types, ursketch-game, ursketch-assets, ursketch-wire, ursketch-media, ursketch-room-extras, ursketch-servers, ursketch-admins, fb=ursketch-feedback, rl=ursketch-room-log, fd=ursketch-free-draw, opts=ursketch-room-options
+/+  *ursketch-types, ursketch-game, ursketch-assets, ursketch-wire, px=ursketch-proxy, ursketch-media, ursketch-room-extras, ursketch-servers, ursketch-admins, fb=ursketch-feedback, rl=ursketch-room-log, fd=ursketch-free-draw, opts=ursketch-room-options
 |%
 +$  card  card:agent:gall
 +$  state-0  [%0 rooms=(map @t old-room)]
@@ -576,6 +576,7 @@
     [~ state]
   =/  target=@p  (slav %p i.t.path)
   =.  proxies  (~(del by proxies) path)
+  ?:  (unanswered:px bowl path target %ursketch)  [~ state]
   [~[[%pass path %agent [target %ursketch] %leave ~]] state]
 ++  peek
   |=  =path
@@ -617,9 +618,7 @@
       %kick
         =.  proxies  (~(del by proxies) wire)
         [~[[%give %kick ~[wire] ~]] state]
-      %watch-ack
-        ?~  p.sign  [~ state]
-        [~[[%give %kick ~[wire] ~]] state]
+      %watch-ack  [(answer:px bowl wire %ursketch ?=(^ p.sign)) state]
     ==
   ?.  ?=([%relay @ ~] wire)  [~ state]
   ?.  ?=(%poke-ack -.sign)  [~ state]

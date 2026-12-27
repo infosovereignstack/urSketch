@@ -383,12 +383,6 @@
     "bytes": 65883,
     "sha256": "b028204a1c283da6b18f7835174faf5fc0a83adc48afcb66263445ec3a23cd53"
   },
-  "web/play-347e1965fd3368b1.js": {
-    "url": "/apps/ursketch/media/347e1965fd3368b1/web/play-347e1965fd3368b1.js",
-    "mime": "text/javascript; charset=utf-8",
-    "bytes": 426551,
-    "sha256": "347e1965fd3368b1b239b124ae78deb269d04771ff22ed418801f74e9eeddaab"
-  },
   "web/play-34aa90c434a132a5.js": {
     "url": "/apps/ursketch/media/34aa90c434a132a5/web/play-34aa90c434a132a5.js",
     "mime": "text/javascript; charset=utf-8",
@@ -400,11 +394,5 @@
     "mime": "text/css; charset=utf-8",
     "bytes": 261687,
     "sha256": "90caa3d985ee5d0cc541c5963809a4aac57e702aff6434d006e0aabbcc1b88eb"
-  },
-  "web/play-a2d09bd885302390.css": {
-    "url": "/apps/ursketch/media/a2d09bd885302390/web/play-a2d09bd885302390.css",
-    "mime": "text/css; charset=utf-8",
-    "bytes": 260826,
-    "sha256": "a2d09bd885302390546b63686537ad24e635d8c66d0484a3cc769b5d13741fb6"
   }
 }

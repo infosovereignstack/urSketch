@@ -1,5 +1,5 @@
 ::  Host-owned Free Draw sessions, with private invitations and authenticated peers.
-/+  *ursketch-types, ursketch-wire, ursketch-game, ursketch-words, st=ursketch-studio, *ursketch-social-config
+/+  *ursketch-types, ursketch-wire, px=ursketch-proxy, ursketch-game, ursketch-words, st=ursketch-studio, *ursketch-social-config
 =+  initial=empty:st
 =|  s=state:st
 =.  s  initial
@@ -81,6 +81,7 @@
     ?:  (lien ~(tap by sup.bowl) |=([duct who=ship p=(list @ta)] =(p path)))  [~ this]
     =.  s  s(proxies (~(del by proxies.s) path))
     ?.  (~(has by wex.bowl) [path (slav %p i.t.path) %ursketch-studio])  [~ this]
+    ?:  (unanswered:px bowl path (slav %p i.t.path) %ursketch-studio)  [~ this]
     [~[[%pass path %agent [(slav %p i.t.path) %ursketch-studio] %leave ~]] this]
   ++  on-peek  |=(path ~)
   ++  on-agent
@@ -98,9 +99,8 @@
         =.  s  s(proxies (~(del by proxies.s) wire))
         [~[[%give %kick ~[wire] ~]] this]
       %watch-ack
-        ?~  p.sign  [~ this]
-        =.  s  s(proxies (~(del by proxies.s) wire))
-        [~[[%give %kick ~[wire] ~]] this]
+        =?  s  ?=(^ p.sign)  s(proxies (~(del by proxies.s) wire))
+        [(answer:px bowl wire %ursketch-studio ?=(^ p.sign)) this]
     ==
   ++  on-arvo
     |=  [=wire =sign-arvo]

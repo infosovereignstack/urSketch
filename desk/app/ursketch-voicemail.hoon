@@ -1,5 +1,5 @@
 ::  One durable asynchronous chain, one atomic claimant, private bounded assets.
-/+  *ursketch-types, v=ursketch-voicemail, t=ursketch-telurphone, w=ursketch-wire, g=ursketch-game
+/+  *ursketch-types, v=ursketch-voicemail, t=ursketch-telurphone, w=ursketch-wire, px=ursketch-proxy, g=ursketch-game
 =|  s=state:v
 ^-  agent:gall
 =<
@@ -78,6 +78,7 @@
       [~[[%give %fact ~[path] %json !>((obj:w ~[['kind' s+'voicemail-checkpoint'] ['found' b+?=(^ old)] ['remaining' (numb:w remaining.b)] ['text' s+text.b] ['from' (numb:w from)] ['count' (numb:w (lent lines.b))] ['lines' a+(turn (scag 320 (slag from lines.b)) pack:w)]]))]] this]
     ?:  ?=([%proxy @ *] path)
       ?>  ?&(=(src.bowl our.bowl) =((slav %p i.t.path) host:v))
+      ?:  (unanswered:px bowl path host:v %ursketch-voicemail)  [~ this]
       [~[[%pass path %agent [host:v %ursketch-voicemail] %watch t.t.path]] this]
     ?:  =(path /events)
       ?>  =(src.bowl our.bowl)
@@ -120,6 +121,7 @@
   ++  on-leave
     |=  =path
     ?:  ?=([%proxy @ *] path)
+      ?:  (unanswered:px bowl path host:v %ursketch-voicemail)  [~ this]
       [~[[%pass path %agent [host:v %ursketch-voicemail] %leave ~]] this]
     [~ this]
   ++  on-agent
@@ -131,7 +133,7 @@
     ?+  -.sign  [~ this]
       %fact  [~[[%give %fact ~[wire] %json q.cage.sign]] this]
       %kick  [~[[%give %kick ~[wire] ~]] this]
-      %watch-ack  ?~(p.sign [~ this] [~[[%give %kick ~[wire] ~]] this])
+      %watch-ack  [(answer:px bowl wire %ursketch-voicemail ?=(^ p.sign)) this]
     ==
   ++  on-arvo
     |=  [=wire =sign-arvo]
