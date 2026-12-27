@@ -525,7 +525,7 @@
         cards
       =.  cards
         ?:  !close  cards
-        (welp cards (close-cards rid src.bowl token.r (text j 'request') ?:(=(act 'chat') 'That looks like an answer! Enter guesses in the Game box.' (cat 3 guess-text ' is close!')) ?:(=(act 'chat') 'chat' 'game')))
+        (welp cards (close-cards rid src.bowl token.r (text j 'request') ?:(=(act 'chat') 'That looks like an answer! Enter guesses in the Game box.' (close-feedback:ursketch-game guess-text answer.r)) ?:(=(act 'chat') 'chat' 'game')))
       ::  Lobby summaries contain membership and phase, not guesses or chat.
       =/  members=(list @p)  (turn players.r |=(p=player who.p))
       =.  cards

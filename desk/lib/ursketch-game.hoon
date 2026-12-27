@@ -249,138 +249,63 @@
   |=  text=@t
   ^-  @t
   (crip (skip (cuss (trip text)) |=(c=@tD =(c ' '))))
-::  Conservative noun inflection; alternate phrases are explicit, never substrings.
-++  ends
-  |=  [word=@t ending=@t]
-  ^-  ?
-  =/  size=@ud  (met 3 ending)
-  ?&((gte (met 3 word) size) =((cut 3 [(sub (met 3 word) size) size] word) ending))
-++  without-end
-  |=  [word=@t count=@ud]
+::  Issue #2: literal, case-insensitive containment preserves spaces/punctuation.
+++  guess-case
+  |=  text=@t
   ^-  @t
-  (cut 3 [0 (sub (met 3 word) count)] word)
-++  plural
-  |=  word=@t
-  ^-  @t
-  =.  word  (crip (cass (trip word)))
-  ::  Constant tables are branches, not maps or sets rebuilt per guess.
-  =/  found=(unit @t)
-    ?+  word  ~
-      %mouse   `'mice'
-      %person  `'people'
-      %man     `'men'
-      %woman   `'women'
-      %child   `'children'
-      %tooth   `'teeth'
-      %foot    `'feet'
-      %goose   `'geese'
-      %ox      `'oxen'
-      %knife   `'knives'
-      %life    `'lives'
-      %wife    `'wives'
-      %leaf    `'leaves'
-      %wolf    `'wolves'
-      %shelf   `'shelves'
-      %half    `'halves'
-      %calf    `'calves'
-      %loaf    `'loaves'
-      %thief   `'thieves'
-      %scarf   `'scarves'
-      %elf     `'elves'
-      %potato  `'potatoes'
-      %tomato  `'tomatoes'
-      %hero    `'heroes'
-      %echo    `'echoes'
-    ==
-  ?^  found  u.found
-  ?:  (lth (met 3 word) 3)  ''
-  ?:  ?=(?(%news %series %species %sheep %deer %fish %rice %chess) word)  ''
-  ?:  (ends word 'y')
-    =/  previous=@t  (cut 3 [(sub (met 3 word) 2) 1] word)
-    ?:  ?=(?(%a %e %i %o %u) previous)  (cat 3 word 's')
-    (cat 3 (without-end word 1) 'ies')
-  ?:  ?|((ends word 'ch') (ends word 'sh') (ends word 'ss') (ends word 'x') (ends word 'z'))
-    (cat 3 word 'es')
-  ?:  (ends word 's')
-    ?:  ?=(?(%bus %gas %lens %atlas %canvas %alias %virus %walrus %cactus %octopus %status) word)  (cat 3 word 'es')
-    ''
-  (cat 3 word 's')
-++  same-answer
-  |=  [guess=@t answer=@t]
+  (crip (cuss (trip text)))
+++  contains-guess
+  |=  [guess=@t phrase=@t]
   ^-  ?
-  =/  a=@t  (normalize guess)
-  =/  b=@t  (normalize answer)
-  ?:  =(a b)  %.y
-  ?:  ?&(!=('' a) =(a (normalize (plural b))))  %.y
-  ?.  ?&(!=(b '') =(b (normalize (plural a))))  %.n
-  ?:  ?=(?(%'NEWS' %'SERIES' %'SPECIES' %'SHEEP' %'DEER' %'FISH' %'RICE' %'CHESS') b)  %.n
-  ?:  (lien words |=(w=@t =((normalize w) a)))  %.y
-  ::  Unknown custom nouns may use regular plurals too. Ambiguous -e stems
-  ::  need a known word, so "buse"/"boxe"/"partie" do not earn points.
-  ?:  ?&((ends a 'IE') (ends b 'IES'))  %.n
-  ?:  ?&((ends a 'E') ?|((ends b 'SES') (ends b 'XES') (ends b 'ZES') (ends b 'CHES') (ends b 'SHES')))  %.n
-  %.y
-::  Accept the complete answer anywhere in the normalized guess, including
-::  compounds and inflections. The host remains authoritative for scoring.
+  ?&(!=('' phrase) ?=(^ (find (trip (guess-case phrase)) (trip (guess-case guess)))))
 ++  correct-guess
   |=  [guess=@t answer=@t]
   ^-  ?
-  ?:  (same-answer guess answer)  %.y
-  =/  full=@t  (normalize answer)
-  ?&(!=('' full) ?=(^ (find (trip full) (trip (normalize guess)))))
-++  edit-distance
-  |=  [left=tape right=tape]
-  ^-  @ud
-  =/  n=@ud  (lent left)
-  =/  m=@ud  (lent right)
-  =/  i=@ud  1
-  =/  previous=(list @ud)  (gulf 0 m)
-  =/  older=(list @ud)  previous
-  |-  ^-  @ud
-  ?:  (gth i n)  (snag m previous)
-  =/  next=(list @ud)
-    =/  j=@ud  1
-    =/  row=(list @ud)  ~[i]
-    |-  ^-  (list @ud)
-    ?:  (gth j m)  (flop row)
-    =/  cost=@ud  ?:(=((snag (dec i) left) (snag (dec j) right)) 0 1)
-    =/  value=@ud
-      (min (add cost (snag (dec j) previous)) (min +((snag j previous)) +((snag 0 row))))
-    =.  value
-      ?:  ?&  (gth i 1)
-              (gth j 1)
-              =((snag (dec i) left) (snag (sub j 2) right))
-              =((snag (sub i 2) left) (snag (dec j) right))
-          ==
-        (min value +((snag (sub j 2) older)))
-      value
-    $(j +(j), row [value row])
-  $(i +(i), older previous, previous next)
-++  close-guess
-  |=  [guess=@t answer=@t]
-  ^-  ?
-  ?:  (correct-guess guess answer)  %.n
-  (near-guess guess answer)
-::  +near-guess: +close-guess for a guess already known to be incorrect.
+  (contains-guess guess answer)
+::  Preserve first appearance and punctuation when splitting on whitespace.
+++  phrase-words
+  |=  phrases=(list @t)
+  ^-  (list @t)
+  =/  source=tape  (trip (rap 3 (join ' ' phrases)))
+  =/  word=tape  ~
+  =/  found=(list @t)  ~
+  |-  ^-  (list @t)
+  ?~  source
+    (flop ?~(word found [(crip (flop word)) found]))
+  ?:  ?|(?&((gte i.source 9) (lte i.source 13)) =(i.source 32))
+    $(source t.source, word ~, found ?~(word found [(crip (flop word)) found]))
+  $(source t.source, word [i.source word])
+++  matching-words
+  |=  [guess=@t phrases=(list @t)]
+  ^-  (list @t)
+  =/  words=(list @t)  (phrase-words phrases)
+  =/  found=(list @t)  ~
+  =/  seen=(set @t)  ~
+  |-  ^-  (list @t)
+  ?~  words  (flop found)
+  =/  folded=@t  (guess-case i.words)
+  ?:  ?|((~(has in seen) folded) !(contains-guess guess i.words))
+    $(words t.words)
+  $(words t.words, found [i.words found], seen (~(put in seen) folded))
 ++  near-guess
   |=  [guess=@t answer=@t]
   ^-  ?
-  =/  a=tape  (trip (normalize guess))
-  =/  b=tape  (trip (normalize answer))
-  =/  n=@ud  (lent a)
-  =/  m=@ud  (lent b)
-  ?.  ?&((gte m 3) (gte n 2))  %.n
-  =/  large=@ud  (max n m)
-  =/  small=@ud  (min n m)
-  =/  allowed=@ud  (max 1 (div large 4))
-  ?:  ?&((lte (sub large small) allowed) (lte (edit-distance a b) allowed))  %.y
-  =/  span=@ud  (max 3 (max (div +(large) 2) (div (add (mul small 6) 9) 10)))
-  ?:  (gth span small)  %.n
-  =/  short=tape  ?:(=(small n) a b)
-  =/  long=tape  ?:(=(small n) b a)
-  %+  lien  (gulf 0 (sub small span))
-  |=  offset=@ud
-  ?=(^ (find (scag span (slag offset short)) long))
+  ?:  ?=(^ (matching-words guess ~[answer]))  %.y
+  %+  lien  (phrase-words ~[answer])
+  |=  word=@t
+  (contains-guess guess (crip (scag 3 (trip word))))
+++  close-guess
+  |=  [guess=@t answer=@t]
+  ^-  ?
+  ?&(!(correct-guess guess answer) (near-guess guess answer))
+++  close-feedback
+  |=  [guess=@t answer=@t]
+  ^-  @t
+  =/  found=(list @t)  (matching-words guess ~[answer])
+  ?~  found  (cat 3 guess ' is close!')
+  =/  quoted=(list @t)
+    (turn found |=(word=@t (cat 3 '\22' (cat 3 word '\22'))))
+  (cat 3 'You have found the words ' (rap 3 (join ', ' quoted)))
 ++  unveil
   |=(r=room =(difficulty.settings.r 'unveil'))
 ++  veiled
